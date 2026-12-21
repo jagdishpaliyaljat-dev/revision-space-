@@ -109,6 +109,9 @@ import com.example.data.Topic
 import com.example.data.UserProfile
 import com.example.data.WithdrawalRequest
 import com.example.data.formatDurationSpent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import com.example.ui.theme.AppMotion
 import com.example.ui.theme.AppPalette
 import com.example.viewmodel.RevisionViewModel
 import java.text.SimpleDateFormat
@@ -559,107 +562,90 @@ fun AdminUser360Screen(
                 }
             }
 
-            // 5. Active Tab Content
-            when (selectedTab) {
-                0 -> {
-                    item {
-                        OverviewAccountCard(userProfile = userProfile)
-                    }
-                    item {
-                        OverviewDataSummaryCard(
-                            subjects = subjects.size,
-                            chapters = chapters.size,
-                            topics = topics.size,
-                            exams = exams.size,
-                            tests = tests.size,
-                            referrals = referrals.size,
-                            withdrawals = withdrawals.size
-                        )
-                    }
-                    item {
-                        OverviewFocusSettingsCard(userProfile = userProfile)
-                    }
-                }
+            // 5. Active Tab Content (smooth animated transition between 360° tabs)
+            item {
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = { AppMotion.tabContentTransform() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateContentSize(),
+                    label = "user_360_tab_content"
+                ) { tabIndex ->
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        when (tabIndex) {
+                            0 -> {
+                                OverviewAccountCard(userProfile = userProfile)
+                                OverviewDataSummaryCard(
+                                    subjects = subjects.size,
+                                    chapters = chapters.size,
+                                    topics = topics.size,
+                                    exams = exams.size,
+                                    tests = tests.size,
+                                    referrals = referrals.size,
+                                    withdrawals = withdrawals.size
+                                )
+                                OverviewFocusSettingsCard(userProfile = userProfile)
+                            }
 
-                1 -> {
-                    item {
-                        StudyProgressOverviewCard(subjects = subjects, chapters = chapters, topics = topics)
-                    }
-                    if (exams.isNotEmpty()) {
-                        item {
-                            StudyExamsCard(exams = exams)
-                        }
-                    }
-                    if (subjects.isNotEmpty()) {
-                        item {
-                            StudySubjectsCard(subjects = subjects, chapters = chapters, topics = topics)
-                        }
-                    }
-                    if (topics.isNotEmpty()) {
-                        item {
-                            StudyTopicsCard(topics = topics)
-                        }
-                    }
-                    if (subjects.isEmpty() && topics.isEmpty() && exams.isEmpty()) {
-                        item { Empty360Card("No study data synced for this user yet.") }
-                    }
-                }
+                            1 -> {
+                                StudyProgressOverviewCard(subjects = subjects, chapters = chapters, topics = topics)
+                                if (exams.isNotEmpty()) {
+                                    StudyExamsCard(exams = exams)
+                                }
+                                if (subjects.isNotEmpty()) {
+                                    StudySubjectsCard(subjects = subjects, chapters = chapters, topics = topics)
+                                }
+                                if (topics.isNotEmpty()) {
+                                    StudyTopicsCard(topics = topics)
+                                }
+                                if (subjects.isEmpty() && topics.isEmpty() && exams.isEmpty()) {
+                                    Empty360Card("No study data synced for this user yet.")
+                                }
+                            }
 
-                2 -> {
-                    item {
-                        AnalyticsSummaryCard(userProfile = userProfile, studyLogs = studyLogs, tests = tests)
-                    }
-                    if (studyLogs.isNotEmpty()) {
-                        item {
-                            AnalyticsStudyLogsCard(studyLogs = studyLogs.take(14))
-                        }
-                    }
-                    if (tests.isNotEmpty()) {
-                        item {
-                            AnalyticsTestsCard(tests = tests)
-                        }
-                    }
-                    if (studyLogs.isEmpty() && tests.isEmpty()) {
-                        item { Empty360Card("No study logs or mock test records found yet.") }
-                    }
-                }
+                            2 -> {
+                                AnalyticsSummaryCard(userProfile = userProfile, studyLogs = studyLogs, tests = tests)
+                                if (studyLogs.isNotEmpty()) {
+                                    AnalyticsStudyLogsCard(studyLogs = studyLogs.take(14))
+                                }
+                                if (tests.isNotEmpty()) {
+                                    AnalyticsTestsCard(tests = tests)
+                                }
+                                if (studyLogs.isEmpty() && tests.isEmpty()) {
+                                    Empty360Card("No study logs or mock test records found yet.")
+                                }
+                            }
 
-                3 -> {
-                    item {
-                        WalletSummaryCard(userProfile = userProfile, referrals = referrals, withdrawals = withdrawals)
-                    }
-                    if (withdrawals.isNotEmpty()) {
-                        item {
-                            WalletWithdrawalsCard(withdrawals = withdrawals)
-                        }
-                    }
-                    if (referrals.isNotEmpty()) {
-                        item {
-                            WalletReferralsCard(referrals = referrals)
-                        }
-                    }
-                    if (coinHistory.isNotEmpty()) {
-                        item {
-                            WalletCoinHistoryCard(history = coinHistory.take(40))
-                        }
-                    }
-                    if (withdrawals.isEmpty() && referrals.isEmpty() && coinHistory.isEmpty()) {
-                        item { Empty360Card("No wallet transactions, referrals, or withdrawal requests yet.") }
-                    }
-                }
+                            3 -> {
+                                WalletSummaryCard(userProfile = userProfile, referrals = referrals, withdrawals = withdrawals)
+                                if (withdrawals.isNotEmpty()) {
+                                    WalletWithdrawalsCard(withdrawals = withdrawals)
+                                }
+                                if (referrals.isNotEmpty()) {
+                                    WalletReferralsCard(referrals = referrals)
+                                }
+                                if (coinHistory.isNotEmpty()) {
+                                    WalletCoinHistoryCard(history = coinHistory.take(40))
+                                }
+                                if (withdrawals.isEmpty() && referrals.isEmpty() && coinHistory.isEmpty()) {
+                                    Empty360Card("No wallet transactions, referrals, or withdrawal requests yet.")
+                                }
+                            }
 
-                4 -> {
-                    item {
-                        AuditStatusCard(
-                            userProfile = userProfile,
-                            onBanToggle = { showBanDialog = true }
-                        )
-                    }
-                    if (userAuditLogs.isEmpty()) {
-                        item { Empty360Card("No admin audit logs recorded for this user.") }
-                    } else {
-                        items(userAuditLogs) { log ->
-                            AuditLogCard(log = log)
+                            4 -> {
+                                AuditStatusCard(
+                                    userProfile = userProfile,
+                                    onBanToggle = { showBanDialog = true }
+                                )
+                                if (userAuditLogs.isEmpty()) {
+                                    Empty360Card("No admin audit logs recorded for this user.")
+                                } else {
+                                    userAuditLogs.forEach { log ->
+                                        AuditLogCard(log = log)
+                                    }
+                                }
+                            }
                         }
                     }
                 }

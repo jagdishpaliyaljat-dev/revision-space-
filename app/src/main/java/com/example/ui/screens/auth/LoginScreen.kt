@@ -4,8 +4,15 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -177,6 +184,24 @@ fun LoginScreen(
 
     val busy = isLoading || awaitingGoogle
 
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
+    val heroAlpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = tween(durationMillis = 360, easing = EaseOutCubic),
+        label = "login_hero_alpha"
+    )
+    val heroOffsetY by animateFloatAsState(
+        targetValue = if (entered) 0f else 28f,
+        animationSpec = tween(durationMillis = 380, easing = EaseOutCubic),
+        label = "login_hero_offset"
+    )
+    val sheetOffsetY by animateFloatAsState(
+        targetValue = if (entered) 0f else 90f,
+        animationSpec = tween(durationMillis = 420, easing = EaseOutCubic),
+        label = "login_sheet_offset"
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -223,7 +248,9 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 24.dp)
+                    .alpha(heroAlpha)
+                    .graphicsLayer { translationY = heroOffsetY },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -291,7 +318,10 @@ fun LoginScreen(
 
             // Bottom Elevated Auth Sheet (light/dark adaptive)
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { translationY = sheetOffsetY }
+                    .animateContentSize(animationSpec = tween(220, easing = EaseOutCubic)),
                 shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp,

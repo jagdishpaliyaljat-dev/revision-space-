@@ -267,31 +267,55 @@ fun AppNavigation(
             startDestination = SplashRoute,
             modifier = Modifier.padding(bottom = if (showBottomBar) innerPadding.calculateBottomPadding() else 0.dp),
             enterTransition = {
-                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
+                androidx.compose.animation.fadeIn(
+                    animationSpec = androidx.compose.animation.core.tween(210, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
                 androidx.compose.animation.slideInHorizontally(
-                    initialOffsetX = { 140 },
-                    animationSpec = androidx.compose.animation.core.tween(180)
+                    initialOffsetX = { fullWidth -> (fullWidth * 0.14f).toInt() },
+                    animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
+                androidx.compose.animation.scaleIn(
+                    initialScale = 0.96f,
+                    animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
                 )
             },
             exitTransition = {
-                androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(140)) +
+                androidx.compose.animation.fadeOut(
+                    animationSpec = androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
                 androidx.compose.animation.slideOutHorizontally(
-                    targetOffsetX = { -140 },
-                    animationSpec = androidx.compose.animation.core.tween(140)
+                    targetOffsetX = { fullWidth -> -(fullWidth * 0.10f).toInt() },
+                    animationSpec = androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
+                androidx.compose.animation.scaleOut(
+                    targetScale = 0.98f,
+                    animationSpec = androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing)
                 )
             },
             popEnterTransition = {
-                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
+                androidx.compose.animation.fadeIn(
+                    animationSpec = androidx.compose.animation.core.tween(210, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
                 androidx.compose.animation.slideInHorizontally(
-                    initialOffsetX = { -140 },
-                    animationSpec = androidx.compose.animation.core.tween(180)
+                    initialOffsetX = { fullWidth -> -(fullWidth * 0.12f).toInt() },
+                    animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
+                androidx.compose.animation.scaleIn(
+                    initialScale = 0.97f,
+                    animationSpec = androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
                 )
             },
             popExitTransition = {
-                androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(140)) +
+                androidx.compose.animation.fadeOut(
+                    animationSpec = androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
                 androidx.compose.animation.slideOutHorizontally(
-                    targetOffsetX = { 140 },
-                    animationSpec = androidx.compose.animation.core.tween(140)
+                    targetOffsetX = { fullWidth -> (fullWidth * 0.14f).toInt() },
+                    animationSpec = androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                ) +
+                androidx.compose.animation.scaleOut(
+                    targetScale = 0.96f,
+                    animationSpec = androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing)
                 )
             }
         ) {
