@@ -350,7 +350,7 @@ open class RevisionRepository {
 
     open suspend fun generateTestDataIfEmpty() {
         try {
-            com.example.data.DatabaseSeeder.purgeDemoData()
+            com.example.data.DatabaseSeeder.generate()
         } catch (e: Exception) {
             e.printStackTrace()
         }

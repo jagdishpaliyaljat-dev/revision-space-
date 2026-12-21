@@ -2057,7 +2057,7 @@ fun addTopic(chapterId: String, name: String, notes: String, tags: List<String> 
     fun injectQADummyData(context: android.content.Context, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) = launchSafe {
         _qaTestLog.value = emptyList()
         _qaTestProgress.value = 0f
-        com.example.data.DatabaseSeeder.generate(
+        com.example.data.DatabaseSeeder.generateComprehensive(
             viewModel = this@RevisionViewModel,
             context = context,
             onSuccess = onSuccess,
