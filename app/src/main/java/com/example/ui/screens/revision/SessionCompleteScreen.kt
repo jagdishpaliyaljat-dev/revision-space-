@@ -246,7 +246,7 @@ fun SessionCompleteScreen(
                             .offset(x = (-16).dp, y = (-16).dp)
                             .size(38.dp)
                             .shadow(4.dp, CircleShape)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .padding(2.dp)
                             .background(TrophyBadgeGreen, CircleShape),
                         contentAlignment = Alignment.Center
@@ -700,7 +700,7 @@ fun PremiumCard(
             ),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
         shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, Color(0xFFE7EAF3))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             // Premium brand accent strip

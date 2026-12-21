@@ -112,7 +112,7 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                     ) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", modifier = Modifier.size(19.dp))
@@ -134,7 +134,7 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
                                 modifier = Modifier
                                     .padding(end = 8.dp)
                                     .size(40.dp)
-                                    .background(Color.White, CircleShape)
+                                    .background(MaterialTheme.colorScheme.surface, CircleShape)
                                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             ) {
                                 Icon(Icons.Outlined.Download, contentDescription = "Download Reports", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
@@ -488,7 +488,7 @@ fun StatCard(
 fun FocusInsightsCard(metrics: AnalyticsMetrics) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
@@ -542,7 +542,7 @@ fun InsightItem(icon: ImageVector, title: String, value: String, iconColor: Colo
 fun DailyStudyHoursChart(metrics: AnalyticsMetrics) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
@@ -570,7 +570,7 @@ fun SubjectTimeDonutChart(metrics: AnalyticsMetrics) {
 
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
@@ -633,7 +633,7 @@ fun SubjectTimeDonutChart(metrics: AnalyticsMetrics) {
 fun StreaksCard(modifier: Modifier = Modifier, metrics: AnalyticsMetrics, isStreakSystemEnabled: Boolean = true) {
     Card(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
@@ -695,7 +695,7 @@ fun ExamReadinessCard(metrics: AnalyticsMetrics) {
     
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
@@ -738,7 +738,7 @@ fun ExamReadinessCard(metrics: AnalyticsMetrics) {
 fun RevisionStats(modifier: Modifier = Modifier, metrics: AnalyticsMetrics) {
     Card(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
@@ -781,7 +781,7 @@ fun PremiumSubjectCard(prog: com.example.data.SubjectProgress, onClick: () -> Un
 
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {

@@ -423,7 +423,7 @@ fun RevisionItemCard(topic: com.example.data.TopicWithSubjectAndChapter, onClick
         Card(
             modifier = Modifier.fillMaxWidth().scale(cardScale),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(2.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {

@@ -140,7 +140,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             .testTag("streak_back_button")
                     ) {
@@ -168,7 +168,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("streak_stats_card"),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -235,7 +235,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                     .fillMaxWidth()
                     .testTag("streak_badges_card"),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
@@ -353,7 +353,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("streak_heatmap_card"),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -531,7 +531,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                     }
                 },
                 shape = RoundedCornerShape(24.dp),
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             )
         }
     }
