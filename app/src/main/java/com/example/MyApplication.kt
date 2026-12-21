@@ -41,6 +41,8 @@ class MyApplication : Application() {
                 .setApplicationId(BuildConfig.FIREBASE_APP_ID)
                 .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
                 .setApiKey(BuildConfig.FIREBASE_API_KEY)
+                .setStorageBucket(BuildConfig.FIREBASE_STORAGE_BUCKET)
+                .setGcmSenderId(BuildConfig.FIREBASE_MESSAGING_SENDER_ID)
                 .build()
             com.google.firebase.FirebaseApp.initializeApp(this, options)
             android.util.Log.i(
