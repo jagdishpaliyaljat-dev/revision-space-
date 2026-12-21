@@ -76,9 +76,15 @@ fun LoginScreen(
                 onSignInFailed("Google didn't return a sign-in token. Please try again, or continue as guest.")
             }
         } catch (e: ApiException) {
-            onSignInFailed("Google sign-in failed (code ${e.statusCode}). You can still continue as guest.")
+            val msg = when (e.statusCode) {
+                10 -> "Google sign-in config error (code 10). Is app ke liye Firebase/Google Cloud me Android OAuth client (package + SHA-1) missing/mismatch hai. Abhi Guest mode use karein."
+                12501 -> "Sign-in cancel ho gaya."
+                7 -> "Network error. Internet check karke dobara try karein."
+                else -> "Google sign-in failed (code ${e.statusCode}). Aap Guest mode me continue kar sakte hain."
+            }
+            onSignInFailed(msg)
         } catch (e: Exception) {
-            onSignInFailed("Sign-in failed: ${e.localizedMessage ?: "unknown error"}. You can still continue as guest.")
+            onSignInFailed("Sign-in failed: ${e.localizedMessage ?: "unknown error"}. Aap Guest mode me continue kar sakte hain.")
         }
     }
 
