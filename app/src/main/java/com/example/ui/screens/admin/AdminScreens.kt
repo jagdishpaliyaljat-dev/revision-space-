@@ -1209,6 +1209,14 @@ fun UsersTab(viewModel: RevisionViewModel, navController: NavController) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(if (user.name.isNotBlank()) user.name else user.email, fontWeight = FontWeight.SemiBold, color = TextPrimaryAdmin, maxLines = 1)
                             Text(if (user.name.isNotBlank()) user.email else "No name provided", fontSize = 12.sp, color = TextSecondaryAdmin, maxLines = 1)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "${user.totalCoins} coins • ${user.currentStreak}d streak • ${user.totalRevisions} rev",
+                                fontSize = 11.sp,
+                                color = PrimaryAdmin.copy(alpha = 0.85f),
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1
+                            )
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             if (user.isBanned) {
@@ -1225,6 +1233,10 @@ fun UsersTab(viewModel: RevisionViewModel, navController: NavController) {
                                 }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
+                            Surface(color = PrimaryAdmin.copy(alpha = 0.12f), shape = RoundedCornerShape(999.dp)) {
+                                Text("360° View", color = PrimaryAdmin, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
                             val dateString = if (user.createdAtMs > 0) {
                                 SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date(user.createdAtMs))
                             } else "Unknown"
@@ -1680,7 +1692,7 @@ fun AdminChartCard(title: String, pointsSource: List<Float>, isGradient: Boolean
 @Composable
 fun AdminUserDetailScreenWrapper(viewModel: RevisionViewModel, navController: NavController, backStackEntry: NavBackStackEntry) {
     val route = backStackEntry.toRoute<AdminUserDetailRoute>()
-    AdminUserDetailScreen(viewModel, navController, route.userId, route.email)
+    AdminUser360Screen(viewModel, navController, route.userId, route.email)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

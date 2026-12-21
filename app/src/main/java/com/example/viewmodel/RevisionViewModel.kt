@@ -1370,6 +1370,14 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
 
     fun getAdminSubjects(targetUserId: String) = repository.getAdminSubjects(targetUserId)
     fun getAdminTopics(targetUserId: String) = repository.getAdminTopics(targetUserId)
+    fun getAdminChapters(targetUserId: String) = repository.getAdminChapters(targetUserId)
+    fun getAdminExams(targetUserId: String) = repository.getAdminExams(targetUserId)
+    fun getAdminSubjectTests(targetUserId: String) = repository.getAdminSubjectTests(targetUserId)
+    fun getAdminFlashcards(targetUserId: String) = repository.getAdminFlashcards(targetUserId)
+    fun getAdminStudyLogs(targetUserId: String) = repository.getAdminStudyLogs(targetUserId)
+    fun getAdminCoinHistory(targetUserId: String) = repository.getAdminCoinHistory(targetUserId)
+    fun getAdminReferrals(targetUserId: String) = repository.getAdminReferrals(targetUserId)
+    fun getAdminWithdrawals(targetUserId: String) = repository.getAdminWithdrawals(targetUserId)
 
     suspend fun addSubjectSuspend(name: String, colorHex: String = "#0061A4", examId: String = "", icon: String = "book", totalTopicsExpected: Int = 0) {
         repository.insertSubject(name, colorHex, examId, icon, totalTopicsExpected)

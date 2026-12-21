@@ -2639,6 +2639,110 @@ open class RevisionRepository {
         awaitClose { listener.remove() }
     }
 
+    fun getAdminChapters(targetUserId: String): Flow<List<Chapter>> = callbackFlow {
+        val listener = db.collection("chapters").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(Chapter::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminExams(targetUserId: String): Flow<List<ExamCountdown>> = callbackFlow {
+        val listener = db.collection("exams").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(ExamCountdown::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminSubjectTests(targetUserId: String): Flow<List<SubjectTest>> = callbackFlow {
+        val listener = db.collection("subject_tests").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(SubjectTest::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list.sortedByDescending { it.dateMs })
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminFlashcards(targetUserId: String): Flow<List<Flashcard>> = callbackFlow {
+        val listener = db.collection("flashcards").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(Flashcard::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminStudyLogs(targetUserId: String): Flow<List<StudyLog>> = callbackFlow {
+        val listener = db.collection("study_logs").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(StudyLog::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list.sortedByDescending { it.dateString })
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminCoinHistory(targetUserId: String): Flow<List<CoinTransaction>> = callbackFlow {
+        val listener = db.collection("coin_history").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(CoinTransaction::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list.sortedByDescending { it.timestampMs })
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminReferrals(targetUserId: String): Flow<List<ReferralRecord>> = callbackFlow {
+        val listener = db.collection("referrals").whereEqualTo("referrerId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(ReferralRecord::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list.sortedByDescending { it.createdAtMs })
+            }
+        awaitClose { listener.remove() }
+    }
+
+    fun getAdminWithdrawals(targetUserId: String): Flow<List<WithdrawalRequest>> = callbackFlow {
+        val listener = db.collection("withdrawal_requests").whereEqualTo("userId", targetUserId)
+            .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(WithdrawalRequest::class.java)?.copy(id = doc.id) } catch (e: Exception) { null } } ?: emptyList()
+                trySend(list.sortedByDescending { it.createdAtMs })
+            }
+        awaitClose { listener.remove() }
+    }
+
     open suspend fun recordStudyTime(dateRaw: String, isRevision: Boolean, durationMs: Long) {
         if (userId.isEmpty()) return
         val rDb = roomDb
