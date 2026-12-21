@@ -3559,6 +3559,22 @@ open class RevisionRepository {
         }
     }
 
+    /**
+     * Server-side admin check backed by Firestore security rules
+     * (`users/{uid}.role == "Admin"`). Never hardcode admin credentials on the client.
+     */
+    open suspend fun isCurrentUserAdmin(): Boolean {
+        val uid = auth?.currentUser?.uid ?: return false
+        return try {
+            kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                db.collection("users").document(uid).get().await()
+                    .getString("role") == "Admin"
+            } ?: false
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     open suspend fun signInWithGoogle(idToken: String) {
         try {
             val credential = GoogleAuthProvider.getCredential(idToken, null)

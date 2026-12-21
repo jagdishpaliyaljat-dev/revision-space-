@@ -448,7 +448,29 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            SectionLabel("Preferences")
+            SectionLabel("Preferences & Accounts")
+
+            // Google Sign-In item — becomes an account card once signed in.
+            SettingsItemRow(
+                icon = if (signedInEmail != null) Icons.Default.CheckCircle else Icons.Default.Login,
+                iconBg = MaterialTheme.colorScheme.surfaceVariant,
+                iconTint = MaterialTheme.colorScheme.primary,
+                title = "Google Sign-In",
+                subtitle = if (signedInEmail != null) {
+                    "Signed in as $signedInEmail"
+                } else {
+                    "Sign in to sync data to cloud"
+                },
+                testTag = "settings_google_signin_item",
+                onClick = {
+                    if (signedInEmail != null) {
+                        showAccountDialog = true
+                    } else {
+                        Toast.makeText(context, "Choose a Google account to continue", Toast.LENGTH_SHORT).show()
+                        navigateSafely(SignInRoute)
+                    }
+                }
+            )
 
             // Profile settings item
             SettingsItemRow(
@@ -813,6 +835,24 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                 subtitle = "Version ${BuildConfig.VERSION_NAME} • Space Repetition Revision System",
                 testTag = "settings_about_item",
                 onClick = { showAboutDialog = true }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+            SectionLabel("Account")
+
+            // Logout — same behaviour as the drawer, with a confirmation first.
+            SettingsItemRow(
+                icon = Icons.Default.Logout,
+                iconBg = MaterialTheme.colorScheme.errorContainer,
+                iconTint = MaterialTheme.colorScheme.error,
+                title = "Logout",
+                subtitle = if (signedInEmail != null) {
+                    "Sign out of $signedInEmail"
+                } else {
+                    "Sign out of this device"
+                },
+                testTag = "settings_logout_item",
+                onClick = { showLogoutDialog = true }
             )
 
             Spacer(modifier = Modifier.height(24.dp))

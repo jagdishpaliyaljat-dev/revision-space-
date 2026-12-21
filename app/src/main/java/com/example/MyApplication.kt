@@ -43,16 +43,9 @@ class MyApplication : Application() {
                 .setApiKey(BuildConfig.FIREBASE_API_KEY)
                 .build()
             com.google.firebase.FirebaseApp.initializeApp(this, options)
-            // Local-only mode: keep Firestore completely offline so no cloud sync occurs
-            // and all study data stays in the local Room database.
-            try {
-                com.google.firebase.firestore.FirebaseFirestore.getInstance().disableNetwork()
-            } catch (e: Exception) {
-                android.util.Log.w("MyApplication", "Could not disable Firestore network", e)
-            }
             android.util.Log.i(
                 "MyApplication",
-                "Local-only mode active (Firestore network disabled)"
+                "Firebase initialized for project ${BuildConfig.FIREBASE_PROJECT_ID}"
             )
         } catch (e: Exception) {
             android.util.Log.e("MyApplication", "Firebase initialization failed", e)

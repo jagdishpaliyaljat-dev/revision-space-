@@ -1817,6 +1817,18 @@ fun DashboardDrawerContent(
                     DrawerMenuItem2(icon = Icons.Default.HeadsetMic, iconTint = Color(0xFF3B82F6), iconBg = Color(0xFFEFF6FF), title = "Help & Support", subtitle = "Get help and support", onClick = { onNavigateToHelpAndSupport(); closeDrawer() })
 
                     DrawerMenuItem2(icon = Icons.Default.Settings, iconTint = Color(0xFF64748B), iconBg = Color(0xFFF1F5F9), title = "Settings", subtitle = "App preferences", onClick = { onNavigateToSettings(); closeDrawer() })
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
+
+                    Text(
+                        "ACCOUNT ACTIONS",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = DashTextGray,
+                        letterSpacing = 1.sp,
+                        modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
+                    )
+                    DrawerMenuItem2(icon = Icons.Default.Logout, iconTint = Color(0xFFEF4444), iconBg = Color(0xFFFFE4E6), title = "Logout", subtitle = "Sign out from your account", onClick = { onLogoutClick(); closeDrawer() })
                 }
                 
                 Spacer(modifier = Modifier.height(32.dp))

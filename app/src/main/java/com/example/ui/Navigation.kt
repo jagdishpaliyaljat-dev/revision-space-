@@ -298,11 +298,25 @@ fun AppNavigation(
             }
         ) {
         composable<SplashRoute> {
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
             SplashScreen(
                 isSetupComplete = true,
                 onTransitionComplete = {
-                    // Local-only mode: no login screen required; all data is stored locally in Room.
-                    navController.navigate(DashboardRoute) { popUpTo(SplashRoute) { inclusive = true } }
+                    scope.launch {
+                        val destination = try {
+                            val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                            when {
+                                currentUser != null && viewModel.isCurrentUserAdmin() -> AdminDashboardRoute
+                                currentUser != null -> DashboardRoute
+                                contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
+                                    .getBoolean("guest_continue", false) -> DashboardRoute
+                                else -> SignInRoute
+                            }
+                        } catch (e: Exception) {
+                            SignInRoute
+                        }
+                        navController.navigate(destination) { popUpTo(SplashRoute) { inclusive = true } }
+                    }
                 }
             )
         }
@@ -321,8 +335,9 @@ fun AppNavigation(
                             kotlinx.coroutines.withTimeoutOrNull(18000L) {
                                 viewModel.signInWithGoogle(idToken)
                             }
+                            val targetRoute = if (viewModel.isCurrentUserAdmin()) AdminDashboardRoute else DashboardRoute
                             isLoading = false
-                            navController.navigate(DashboardRoute) { popUpTo(SignInRoute) { inclusive = true } }
+                            navController.navigate(targetRoute) { popUpTo(SignInRoute) { inclusive = true } }
                         } catch (e: Exception) {
                             isLoading = false
                             val msg = e.message.orEmpty()
@@ -387,8 +402,8 @@ fun AppNavigation(
                         onNavigateToOfflineNotes = { navController.navigate(OfflineNotesRoute) },
                         onNavigateToNotifications = { navController.navigate(NotificationsRoute) },
                         onLogout = {
-                            // Local-only mode: no login wall to return to.
-                            navController.navigate(DashboardRoute) {
+                            // Logging out must return to the login screen, not the dashboard.
+                            navController.navigate(SignInRoute) {
                                 popUpTo(0) { inclusive = true }
                             }
                         },

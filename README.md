@@ -21,10 +21,11 @@ Smart study revision and progress tracking Android app built with Kotlin, Jetpac
 
 ## Storage & Auth Mode
 
-Revision Space runs in **local-only mode**:
-- Opens directly from Splash to Dashboard (**no login required**, logout buttons removed).
-- All study data is stored locally on-device in **Room (`offline_database`)** under `offline_user`.
-- Firestore network sync is disabled (`disableNetwork()`) in `MyApplication.kt`.
+Revision Space uses **Firebase Auth + Firestore** with local Room (`offline_database`) persistence:
+- Launch opens `SignInRoute` (or skips directly if already signed in / continued as guest).
+- After sign-in, the app checks Firestore `users/{uid}.role == "Admin"` (enforced server-side by `firestore.rules`).
+- Admin accounts open `AdminDashboardRoute`; regular users open `DashboardRoute`.
+- Logging out from any screen returns to `SignInRoute`.
 
 ## Environment Setup
 

@@ -2096,6 +2096,10 @@ fun addTopic(chapterId: String, name: String, notes: String, tags: List<String> 
         repository.signInWithGoogle(idToken)
     }
 
+    suspend fun isCurrentUserAdmin(): Boolean {
+        return repository.isCurrentUserAdmin()
+    }
+
     suspend fun signInAnonymously() {
         repository.signInAnonymously()
     }
