@@ -145,7 +145,7 @@ class BackupFormatTest {
             put("version", 1)
             put("tables", buildJsonObject { })
         }.toString()
-        assertFailure("was not created by Revision Space") { BackupFormat.decode(raw) }
+        assertFailure("was not created by SmartRevise") { BackupFormat.decode(raw) }
     }
 
     @Test

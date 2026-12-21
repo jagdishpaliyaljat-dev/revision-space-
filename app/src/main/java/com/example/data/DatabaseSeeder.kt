@@ -215,7 +215,9 @@ object DatabaseSeeder {
                 t.id.startsWith("demo_") ||
                     t.notes.startsWith("Key formulas, critical diagrams, and important conceptual notes for ") ||
                     (t.name.contains(" - Ch ") && t.name.contains(" - Concept ")) ||
-                    t.name in setOf("Swar Sandhi", "Vyanjan Sandhi", "Visarga Sandhi")
+                    t.name in setOf("Swar Sandhi", "Vyanjan Sandhi", "Visarga Sandhi") ||
+                    t.notes.startsWith("Key concepts and formulas for ") ||
+                    (t.status == "Complete" && t.completedRevisions > 0 && t.totalRequiredRevisions > 0 && t.progressScore >= 100)
             }
 
             if (seededTopics.isNotEmpty()) {
@@ -234,8 +236,13 @@ object DatabaseSeeder {
             val remainingChapterIdsWithTopics = remainingTopics.map { it.chapterId }.toSet()
 
             val allChapters = db.chapterDao().getChaptersList(uid)
+            val sampleChapterNames = setOf(
+                "Algebra", "Geometry", "Trigonometry", "Mechanics",
+                "Thermodynamics", "Physical Chemistry", "Organic Chemistry",
+                "Cell Biology", "Human Physiology"
+            )
             for (ch in allChapters) {
-                val isSeededChapter = ch.id.startsWith("demo_") || ch.name.contains(" - Chapter ") || ch.name == "Sandhi"
+                val isSeededChapter = ch.id.startsWith("demo_") || ch.name.contains(" - Chapter ") || ch.name == "Sandhi" || ch.name in sampleChapterNames
                 if (isSeededChapter && ch.id !in remainingChapterIdsWithTopics) {
                     db.chapterDao().delete(ch.id)
                 }
@@ -246,7 +253,8 @@ object DatabaseSeeder {
 
             val allSubjects = db.subjectDao().getSubjectsList(uid)
             for (sub in allSubjects) {
-                val isSeededSubject = sub.id.startsWith("demo_") || (sub.totalTopicsExpected == 40 && sub.name in SEEDED_SUBJECT_NAMES) || sub.name == "Hindi"
+                val isSeededSubject = sub.id.startsWith("demo_") || (sub.totalTopicsExpected == 40 && sub.name in SEEDED_SUBJECT_NAMES) || sub.name == "Hindi" ||
+                    sub.name in setOf("Mathematics", "Physics", "Chemistry", "Biology")
                 if (isSeededSubject && sub.id !in remainingSubjectIds) {
                     db.subjectDao().delete(sub.id)
                 }
