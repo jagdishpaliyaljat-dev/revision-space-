@@ -1,45 +1,44 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.rounded.Assignment
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +55,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AppPalette
@@ -64,12 +64,11 @@ val DashPurplePrimaryShared = AppPalette.Brand
 val DashTextGrayShared = AppPalette.InkSecondary
 
 /**
- * Premium floating dock bottom navigation bar for SmartRevise.
+ * Sleek Midnight Expanding Pill Bottom Navigation Bar.
  *
- * - Floating glass pill bar (68dp) with hairline gradient border and soft brand-tinted shadow.
- * - Elevated center Focus/Timer orb floating slightly above the dock with a glowing halo ring.
- * - Animated capsule indicator pill + spring icon scale + crisp micro labels.
- * - Fully adaptive for Light and Dark themes.
+ * - Floating dark midnight capsule with subtle luminous hairline border and soft violet shadow.
+ * - Active tab smoothly expands into a glowing violet-indigo pill showing Icon + Label.
+ * - Inactive tabs render as crisp, minimal outlined icons for maximum visual calm.
  */
 @Composable
 fun AppBottomNavigationBar(
@@ -80,198 +79,92 @@ fun AppBottomNavigationBar(
     onNavigateToTodoList: () -> Unit,
     onNavigateToProfile: () -> Unit
 ) {
-    val barShape = RoundedCornerShape(30.dp)
-    val surface = MaterialTheme.colorScheme.surface
-    val borderBrush = Brush.verticalGradient(
+    val barShape = RoundedCornerShape(32.dp)
+    val midnightBrush = Brush.verticalGradient(
         colors = listOf(
-            Color.White.copy(alpha = 0.28f),
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+            Color(0xFF1A1538),
+            Color(0xFF110E26)
         )
     )
-    val primary = AppPalette.Brand
+    val borderBrush = Brush.horizontalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.16f),
+            AppPalette.BrandLight.copy(alpha = 0.34f),
+            Color.White.copy(alpha = 0.12f)
+        )
+    )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp)
-            .padding(top = 14.dp, bottom = 10.dp),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        // Floating dock surface
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .shadow(
-                    elevation = 22.dp,
-                    shape = barShape,
-                    clip = false,
-                    ambientColor = primary.copy(alpha = 0.14f),
-                    spotColor = primary.copy(alpha = 0.24f)
-                )
-                .clip(barShape)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            surface.copy(alpha = 0.98f),
-                            surface.copy(alpha = 0.94f)
-                        )
-                    ),
-                    shape = barShape
-                )
-                .border(1.dp, borderBrush, barShape)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BottomTabItem(
-                    isSelected = selectedBottomNav == 0,
-                    label = "Home",
-                    activeIcon = Icons.Rounded.Home,
-                    inactiveIcon = Icons.Outlined.Home,
-                    onClick = onNavigateToHome,
-                    testTag = "home_tab"
-                )
-                BottomTabItem(
-                    isSelected = selectedBottomNav == 1,
-                    label = "Subjects",
-                    activeIcon = Icons.Rounded.Layers,
-                    inactiveIcon = Icons.Outlined.Layers,
-                    onClick = onNavigateToSubjects,
-                    testTag = "subjects_tab"
-                )
-
-                // Reserve center slot space for the floating Timer orb
-                Spacer(modifier = Modifier.weight(1.05f))
-
-                BottomTabItem(
-                    isSelected = selectedBottomNav == 3,
-                    label = "To-Do",
-                    activeIcon = Icons.Rounded.Assignment,
-                    inactiveIcon = Icons.Outlined.Assignment,
-                    onClick = onNavigateToTodoList,
-                    testTag = "todo_tab"
-                )
-                BottomTabItem(
-                    isSelected = selectedBottomNav == 4,
-                    label = "Profile",
-                    activeIcon = Icons.Rounded.Person,
-                    inactiveIcon = Icons.Outlined.Person,
-                    onClick = onNavigateToProfile,
-                    testTag = "profile_tab"
-                )
-            }
-        }
-
-        // Raised center Timer FAB orb floating above the dock
-        FloatingTimerOrb(
-            isSelected = selectedBottomNav == 2,
-            onClick = onNavigateToTimer,
-            testTag = "timer_tab",
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .offset(y = (-22).dp)
-        )
-    }
-}
-
-@Composable
-private fun FloatingTimerOrb(
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-    modifier: Modifier = Modifier
-) {
-    val haptic = LocalHapticFeedback.current
-    val scale by animateFloatAsState(
-        targetValue = if (isSelected) 1.09f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "orb_scale"
-    )
-    val lift by animateDpAsState(
-        targetValue = if (isSelected) (-3).dp else 0.dp,
-        animationSpec = tween(durationMillis = 200, easing = EaseOutCubic),
-        label = "orb_lift"
-    )
-
-    Box(
-        modifier = modifier
-            .offset(y = lift)
-            .size(66.dp)
-            .scale(scale)
-            .clickable(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            )
-            .testTag(testTag),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        // Outer soft luminous halo ring
-        Box(
+        Row(
             modifier = Modifier
-                .size(66.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            AppPalette.BrandLight.copy(alpha = if (isSelected) 0.34f else 0.18f),
-                            Color.Transparent
-                        )
-                    )
-                )
-        )
-
-        // Main gradient orb
-        Box(
-            modifier = Modifier
-                .size(56.dp)
+                .fillMaxWidth()
+                .height(64.dp)
                 .shadow(
-                    elevation = if (isSelected) 16.dp else 12.dp,
-                    shape = CircleShape,
+                    elevation = 24.dp,
+                    shape = barShape,
                     clip = false,
-                    ambientColor = AppPalette.Brand.copy(alpha = 0.40f),
-                    spotColor = AppPalette.Brand.copy(alpha = 0.55f)
+                    ambientColor = Color(0xFF09061A).copy(alpha = 0.55f),
+                    spotColor = AppPalette.Brand.copy(alpha = 0.42f)
                 )
-                .clip(CircleShape)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = if (isSelected) {
-                            listOf(Color(0xFF9333EA), Color(0xFF6366F1))
-                        } else {
-                            listOf(AppPalette.Brand, AppPalette.BrandDeep)
-                        }
-                    )
-                )
-                .border(
-                    width = 3.dp,
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
+                .clip(barShape)
+                .background(midnightBrush, barShape)
+                .border(1.dp, borderBrush, barShape)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Timer,
-                contentDescription = "Focus Timer",
-                tint = Color.White,
-                modifier = Modifier.size(25.dp)
+            ExpandingPillNavItem(
+                isSelected = selectedBottomNav == 0,
+                label = "Home",
+                activeIcon = Icons.Rounded.Home,
+                inactiveIcon = Icons.Outlined.Home,
+                onClick = onNavigateToHome,
+                testTag = "home_tab"
+            )
+            ExpandingPillNavItem(
+                isSelected = selectedBottomNav == 1,
+                label = "Subjects",
+                activeIcon = Icons.Rounded.Layers,
+                inactiveIcon = Icons.Outlined.Layers,
+                onClick = onNavigateToSubjects,
+                testTag = "subjects_tab"
+            )
+            ExpandingPillNavItem(
+                isSelected = selectedBottomNav == 2,
+                label = "Focus",
+                activeIcon = Icons.Rounded.Timer,
+                inactiveIcon = Icons.Outlined.Timer,
+                onClick = onNavigateToTimer,
+                testTag = "timer_tab"
+            )
+            ExpandingPillNavItem(
+                isSelected = selectedBottomNav == 3,
+                label = "To-Do",
+                activeIcon = Icons.Rounded.Assignment,
+                inactiveIcon = Icons.Outlined.Assignment,
+                onClick = onNavigateToTodoList,
+                testTag = "todo_tab"
+            )
+            ExpandingPillNavItem(
+                isSelected = selectedBottomNav == 4,
+                label = "Profile",
+                activeIcon = Icons.Rounded.Person,
+                inactiveIcon = Icons.Outlined.Person,
+                onClick = onNavigateToProfile,
+                testTag = "profile_tab"
             )
         }
     }
 }
 
 @Composable
-fun RowScope.BottomTabItem(
+private fun ExpandingPillNavItem(
     isSelected: Boolean,
     label: String,
     activeIcon: ImageVector,
@@ -280,75 +173,108 @@ fun RowScope.BottomTabItem(
     testTag: String
 ) {
     val haptic = LocalHapticFeedback.current
+    val pillShape = RoundedCornerShape(999.dp)
 
-    val tintColor by animateColorAsState(
-        targetValue = if (isSelected) AppPalette.Brand else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(durationMillis = 190, easing = EaseOutCubic),
-        label = "tab_tint"
-    )
-    val pillWidth by animateDpAsState(
-        targetValue = if (isSelected) 48.dp else 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "tab_pill_width"
-    )
-    val pillColor by animateColorAsState(
-        targetValue = if (isSelected) AppPalette.Brand.copy(alpha = 0.13f) else Color.Transparent,
-        animationSpec = tween(durationMillis = 190),
-        label = "tab_pill_color"
+    val iconTint by animateColorAsState(
+        targetValue = if (isSelected) Color.White else Color.White.copy(alpha = 0.56f),
+        animationSpec = tween(durationMillis = 180, easing = EaseOutCubic),
+        label = "nav_icon_tint"
     )
     val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.08f else 0.96f,
+        targetValue = if (isSelected) 1.06f else 0.96f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
+            dampingRatio = Spring.DampingRatioLowBouncy,
             stiffness = Spring.StiffnessMedium
         ),
-        label = "tab_icon_scale"
+        label = "nav_icon_scale"
     )
 
-    Column(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .clickable(
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            )
-            .testTag(testTag),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .width(if (isSelected) pillWidth.coerceAtLeast(36.dp) else 36.dp)
-                .height(30.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(pillColor),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (isSelected) activeIcon else inactiveIcon,
-                contentDescription = label,
-                tint = tintColor,
-                modifier = Modifier
-                    .size(21.dp)
-                    .scale(iconScale)
-            )
-        }
-        Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = label,
-            color = tintColor,
-            fontSize = 10.sp,
-            letterSpacing = 0.2.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1
+    val activeBackground = Brush.horizontalGradient(
+        colors = listOf(Color(0xFF7C3AED), Color(0xFF6366F1))
+    )
+
+    val itemModifier = Modifier
+        .then(
+            if (isSelected) {
+                Modifier
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = pillShape,
+                        clip = false,
+                        ambientColor = AppPalette.Brand.copy(alpha = 0.45f),
+                        spotColor = AppPalette.BrandLight.copy(alpha = 0.55f)
+                    )
+                    .clip(pillShape)
+                    .background(activeBackground, pillShape)
+                    .border(
+                        width = 0.8.dp,
+                        color = Color.White.copy(alpha = 0.24f),
+                        shape = pillShape
+                    )
+            } else {
+                Modifier.clip(pillShape)
+            }
         )
+        .clickable(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            },
+            indication = null,
+            interactionSource = remember { MutableInteractionSource() }
+        )
+        .animateContentSize(
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
+        )
+        .padding(
+            horizontal = if (isSelected) 15.dp else 11.dp,
+            vertical = 11.dp
+        )
+        .testTag(testTag)
+
+    Row(
+        modifier = itemModifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = if (isSelected) activeIcon else inactiveIcon,
+            contentDescription = label,
+            tint = iconTint,
+            modifier = Modifier
+                .size(21.dp)
+                .scale(iconScale)
+        )
+
+        AnimatedVisibility(
+            visible = isSelected,
+            enter = fadeIn(tween(180)) + expandHorizontally(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMedium
+                ),
+                expandFrom = Alignment.Start
+            ),
+            exit = fadeOut(tween(120)) + shrinkHorizontally(
+                animationSpec = tween(140),
+                shrinkTowards = Alignment.Start
+            )
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = label,
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.2.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip
+                )
+            }
+        }
     }
 }
