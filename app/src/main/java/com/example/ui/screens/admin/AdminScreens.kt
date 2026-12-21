@@ -1217,6 +1217,18 @@ fun UsersTab(viewModel: RevisionViewModel, navController: NavController) {
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            val lastActiveStr = if (user.lastActiveTimeMs > 0L) {
+                                "Last active: " + SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(user.lastActiveTimeMs))
+                            } else {
+                                "Last active: No activity yet"
+                            }
+                            Text(
+                                lastActiveStr,
+                                fontSize = 10.sp,
+                                color = TextSecondaryAdmin,
+                                maxLines = 1
+                            )
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             if (user.isBanned) {

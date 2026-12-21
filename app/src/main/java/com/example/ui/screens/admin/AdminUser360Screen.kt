@@ -777,6 +777,32 @@ private fun User360HeroCard(
                             )
                             Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy UID", tint = Color.White.copy(alpha = 0.65f), modifier = Modifier.size(12.dp))
                         }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Icon(
+                                Icons.Rounded.Schedule,
+                                contentDescription = null,
+                                tint = if (isOnline) Color(0xFF86EFAC) else Color.White.copy(alpha = 0.72f),
+                                modifier = Modifier.size(12.dp)
+                            )
+                            val lastActiveMs = userProfile?.lastActiveTimeMs ?: 0L
+                            val lastActiveLabel = if (lastActiveMs > 0L) {
+                                "Last active: ${formatTs(lastActiveMs)} (${formatRelativeTime(lastActiveMs)})"
+                            } else {
+                                "Last active: No activity yet"
+                            }
+                            Text(
+                                text = lastActiveLabel,
+                                color = if (isOnline) Color(0xFFDCFCE7) else Color.White.copy(alpha = 0.78f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
 
@@ -947,7 +973,12 @@ private fun InfoRow(label: String, value: String, valueColor: Color = MaterialTh
 private fun OverviewAccountCard(userProfile: UserProfile?) {
     SectionCard(title = "Account & Verification", icon = Icons.Rounded.Security) {
         InfoRow("Joined", formatTs(userProfile?.createdAtMs ?: 0L))
-        InfoRow("Last Active", formatTs(userProfile?.lastActiveTimeMs ?: 0L))
+        val lastActiveMs = userProfile?.lastActiveTimeMs ?: 0L
+        InfoRow(
+            "Last Active",
+            if (lastActiveMs > 0L) "${formatTs(lastActiveMs)} (${formatRelativeTime(lastActiveMs)})" else "No activity yet",
+            if (lastActiveMs > 0L && (System.currentTimeMillis() - lastActiveMs) < 60 * 60 * 1000L) SuccessGreen else MaterialTheme.colorScheme.onSurface
+        )
         InfoRow("Phone", userProfile?.phoneNumber?.takeIf { it.isNotBlank() } ?: "Not provided")
         InfoRow(
             "Email Verified",
@@ -1379,6 +1410,21 @@ private fun Empty360Card(message: String) {
 private fun formatTs(ms: Long): String {
     if (ms <= 0L) return "N/A"
     return SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(ms))
+}
+
+private fun formatRelativeTime(ms: Long): String {
+    if (ms <= 0L) return "Never"
+    val diffMs = (System.currentTimeMillis() - ms).coerceAtLeast(0L)
+    val minutes = diffMs / 60_000L
+    val hours = minutes / 60L
+    val days = hours / 24L
+    return when {
+        minutes < 1L -> "Just now"
+        minutes < 60L -> "${minutes}m ago"
+        hours < 24L -> "${hours}h ago"
+        days < 30L -> "${days}d ago"
+        else -> "${days / 30L}mo ago"
+    }
 }
 
 private fun formatDateOnly(ms: Long): String {
