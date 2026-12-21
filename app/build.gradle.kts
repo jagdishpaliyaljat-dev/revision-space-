@@ -18,7 +18,7 @@ android {
   val appVersionName = if (ciBuildNumber > 0) "1.0.$ciBuildNumber" else "1.0"
 
   defaultConfig {
-    applicationId = "com.aistudio.revisionspace.xjkrly"
+    applicationId = "com.smartrevise.app"
     minSdk = 24
     targetSdk = 36
     versionCode = appVersionCode
@@ -32,7 +32,7 @@ android {
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
       storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
+      keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
@@ -48,7 +48,9 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // signingConfig = signingConfigs.getByName("release")
+      if (!System.getenv("STORE_PASSWORD").isNullOrBlank()) {
+        signingConfig = signingConfigs.getByName("release")
+      }
     }
     debug {
       signingConfig = signingConfigs.getByName("debugConfig")

@@ -5,7 +5,7 @@ Smart study revision and progress tracking Android app built with Kotlin, Jetpac
 ## Project Info
 
 - **App Name:** Revision Space
-- **Application ID:** `com.aistudio.revisionspace.xjkrly`
+- **Application ID:** `com.smartrevise.app`
 - **Namespace:** `com.example`
 - **SDK:** `minSdk 24` · `targetSdk 36` · `compileSdk 36`
 - **Repository:** `jagdishpaliyaljat-dev/revision-space-`

@@ -9,7 +9,7 @@ This user works from a mobile/resource-constrained device. **Do not run full Gra
 ## Architecture Overview
 
 - **Module:** `:app` (`app/build.gradle.kts`)
-- **Application ID:** `com.aistudio.revisionspace.xjkrly` (`namespace = "com.example"`)
+- **Application ID:** `com.smartrevise.app` (`namespace = "com.example"`)
 - **UI:** Jetpack Compose + Material 3, type-safe `@Serializable` routes in `app/src/main/java/com/example/ui/Navigation.kt`
 - **Drawer:** `app/src/main/java/com/example/ui/components/AppDrawer.kt` — always import new routes from `com.example.ui.*`
 - **Local DB:** Room (`EntitiesAndDaos.kt`) via KSP2. Note that `SubjectDao.getSubjects(...)` returns `SubjectEntity` (do **not** call `.toEntity()` on an entity instance).

@@ -1,0 +1,80 @@
+name: Build Release AAB (Play Store)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bundle-release:
+    name: Assemble signed release AAB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Accept Android SDK licenses
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKMANAGER=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platform-tools" > /dev/null 2>&1 || true
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      - name: Prepare .env from example
+        run: |
+          if [ ! -f .env ]; then cp .env.example .env; fi
+
+      - name: Prepare upload keystore
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$UPLOAD_KEYSTORE_B64" ] || [ -z "$UPLOAD_STORE_PASSWORD" ] || [ -z "$UPLOAD_KEY_PASSWORD" ]; then
+            echo "::error::Missing upload keystore secrets (UPLOAD_KEYSTORE_B64, UPLOAD_STORE_PASSWORD, UPLOAD_KEY_PASSWORD). Refusing to build an unsigned or throwaway-signed Play Store bundle."
+            exit 1
+          fi
+          echo "$UPLOAD_KEYSTORE_B64" | base64 -d > my-upload-key.jks
+          echo "KEYSTORE_PATH=$PWD/my-upload-key.jks" >> "$GITHUB_ENV"
+          echo "STORE_PASSWORD=$UPLOAD_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=${UPLOAD_KEY_ALIAS:-upload}" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$UPLOAD_KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "=== UPLOAD_SHA1_BEGIN ==="
+          keytool -list -v -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias "${UPLOAD_KEY_ALIAS:-upload}" | grep 'SHA1:' | head -1
+          echo "=== UPLOAD_SHA1_END ==="
+
+      - name: Build release AAB
+        run: gradle :app:bundleRelease --stacktrace --no-daemon
+
+      - name: Upload AAB artifact
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: smartrevise-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Upload build reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-aab-build-reports
+          path: |
+            **/build/reports/**
+            **/build/outputs/logs/**
+          if-no-files-found: ignore
