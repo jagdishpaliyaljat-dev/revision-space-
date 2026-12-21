@@ -163,7 +163,6 @@ fun ProfileScreen(
     var isUploading by remember { mutableStateOf(false) }
     var showPhotoBottomSheet by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
-    var isSeedingMockData by remember { mutableStateOf(false) }
     var tempPhotoUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var previewUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var pendingAction by remember { mutableStateOf<String?>(null) }
@@ -662,68 +661,25 @@ fun ProfileScreen(
                 }
             }
 
-            // 4. Sample Mock Data & Account Actions
+            // 4. Account Actions
             item {
                 Spacer(modifier = Modifier.height(6.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(
-                        onClick = {
-                            if (!isSeedingMockData) {
-                                isSeedingMockData = true
-                                viewModel.injectQADummyData(
-                                    context = context,
-                                    onSuccess = {
-                                        isSeedingMockData = false
-                                        Toast.makeText(context, "Sample mock data loaded!", Toast.LENGTH_SHORT).show()
-                                    },
-                                    onFailure = { err ->
-                                        isSeedingMockData = false
-                                        Toast.makeText(context, "Failed: ${err.localizedMessage ?: "error"}", Toast.LENGTH_SHORT).show()
-                                    }
-                                )
-                            }
-                        },
-                        enabled = !isSeedingMockData,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                            .testTag("profile_load_mock_data_button"),
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, ProfilePurple.copy(alpha = 0.35f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ProfilePurple)
-                    ) {
-                        if (isSeedingMockData) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                color = ProfilePurple,
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Loading sample data...", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        } else {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Load Complete Sample Mock Data", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        }
-                    }
-
-                    Button(
-                        onClick = { showLogoutDialog = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp)
-                            .testTag("profile_logout_button"),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFEF4444).copy(alpha = 0.12f),
-                            contentColor = Color(0xFFDC2626)
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-                    ) {
-                        Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Log Out", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    }
+                Button(
+                    onClick = { showLogoutDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("profile_logout_button"),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFEF4444).copy(alpha = 0.12f),
+                        contentColor = Color(0xFFDC2626)
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                ) {
+                    Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Log Out", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
