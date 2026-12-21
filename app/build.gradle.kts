@@ -18,7 +18,7 @@ android {
   val appVersionName = if (ciBuildNumber > 0) "1.0.$ciBuildNumber" else "1.0"
 
   defaultConfig {
-    applicationId = "com.aistudio.revisionspace.iqizua"
+    applicationId = "com.aistudio.revisionspace.xjkrly"
     minSdk = 24
     targetSdk = 36
     versionCode = appVersionCode
