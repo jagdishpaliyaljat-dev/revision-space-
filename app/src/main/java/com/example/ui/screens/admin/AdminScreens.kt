@@ -57,7 +57,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-val PrimaryAdmin = Color(0xFF7C3AED)
+import com.example.ui.theme.AppPalette
+
+val PrimaryAdmin = AppPalette.Brand
 val BackgroundAdmin: Color
     @Composable get() = MaterialTheme.colorScheme.background
 val SurfaceAdmin: Color
@@ -188,7 +190,7 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                             modifier = Modifier
                                 .padding(start = 8.dp)
                                 .size(40.dp)
-                                .background(Color.White, CircleShape)
+                                .background(MaterialTheme.colorScheme.surface, CircleShape)
                                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         ) {
                             Icon(Icons.Default.Menu, "Menu", tint = TextPrimaryAdmin, modifier = Modifier.size(19.dp))
@@ -202,7 +204,7 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                             }
                         }, modifier = Modifier
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)) {
                             BadgedBox(
                                 badge = {
@@ -228,7 +230,7 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                         }, modifier = Modifier
                             .padding(end = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)) {
                             Icon(Icons.Default.ExitToApp, "Sign Out", tint = Color(0xFFEF4444))
                         }
@@ -543,7 +545,7 @@ fun CoinsAndRewardsTab(viewModel: RevisionViewModel) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
@@ -1497,7 +1499,7 @@ fun AnalyticsTab(viewModel: RevisionViewModel) {
     Column(modifier = Modifier.fillMaxSize()) {
         TabRow(
             selectedTabIndex = selectedAnalyticsTab,
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             contentColor = PrimaryAdmin,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -1898,7 +1900,7 @@ fun AdminUserDetailScreen(viewModel: RevisionViewModel, navController: NavContro
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                     ) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimaryAdmin, modifier = Modifier.size(19.dp))
@@ -1910,7 +1912,7 @@ fun AdminUserDetailScreen(viewModel: RevisionViewModel, navController: NavContro
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = "Edit User", tint = TextPrimaryAdmin, modifier = Modifier.size(19.dp))
