@@ -592,7 +592,7 @@ object DatabaseSeeder {
                         dateMs = now - 172800000,
                         marksObtained = 25f,
                         totalMarks = 30f,
-                        remarks = SEEDED_TEST_REMARKS[1]
+                        remarks = SEEDED_TEST_REMARKS.elementAt(1)
                     )
                 )
                 for (test in testData) {
@@ -606,11 +606,11 @@ object DatabaseSeeder {
                     UserProfileEntity(
                         id = uid,
                         name = "Demo User",
-                        email = "demo@revision.space",
+                        email = "demo@smartrevise.app",
                         phoneNumber = "+91-98765-43210",
                         createdAtMs = now - 2592000000L,
                         lastActiveTimeMs = now,
-                        studyTimeMinutes = totalStudyTime / 60000,
+                        studyTimeMinutes = (totalStudyTime / 60000).toInt(),
                         currentStreak = 12,
                         longestStreak = 45,
                         totalCoins = 250,
