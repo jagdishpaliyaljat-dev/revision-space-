@@ -108,9 +108,9 @@ fun SubjectsScreen(
                             shape = RoundedCornerShape(14.dp),
                             textStyle = MaterialTheme.typography.bodyMedium,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White,
-                                focusedBorderColor = Color(0xFF7C3AED),
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier
@@ -130,7 +130,7 @@ fun SubjectsScreen(
                                 "${activeSubjects.size} subjects \u2022 $totalTopicsCount topics",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF8A94A6)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -142,7 +142,7 @@ fun SubjectsScreen(
                         modifier = Modifier
                             .padding(start = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                     ) {
                         Icon(
@@ -162,7 +162,7 @@ fun SubjectsScreen(
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .size(40.dp)
-                            .background(Color.White, CircleShape)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                     ) {
                         Icon(
@@ -179,8 +179,8 @@ fun SubjectsScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showAddSubjectDialog = true },
-                containerColor = Color(0xFF7C3AED),
-                contentColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(18.dp),
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 icon = {
@@ -335,7 +335,7 @@ private fun SubjectsLibrarySummary(subjects: Int, topics: Int, completed: Int) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -505,7 +505,7 @@ fun ExpandableSubjectCard(
                         spotColor = customThemeColor.copy(alpha = 0.12f),
                         ambientColor = customThemeColor.copy(alpha = 0.06f)
                     ),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(22.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

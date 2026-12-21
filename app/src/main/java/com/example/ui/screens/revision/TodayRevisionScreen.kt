@@ -248,8 +248,8 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     .padding(start = 8.dp)
                                     .size(42.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White)
-                                    .border(1.dp, Color(0xFFE7EAF3), CircleShape)
+                                    .background(MaterialTheme.colorScheme.surface)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                                     .testTag("drawer_menu_button")
                             ) {
                                 Icon(
@@ -471,8 +471,8 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                 .fillMaxWidth()
                                 .testTag("todays_plan_card"),
                             shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            border = BorderStroke(1.dp, Color(0xFFE7EAF3)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
@@ -522,7 +522,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(18.dp))
-                                            .background(Color(0xFFF8F9FC))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant)
                                             .padding(vertical = 16.dp)
                                     ) {
                                         Column(
@@ -545,7 +545,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                             modifier = Modifier
                                                 .width(1.dp)
                                                 .height(40.dp)
-                                                .background(Color(0xFFE7EAF3))
+                                                .background(MaterialTheme.colorScheme.outlineVariant)
                                         )
                                         Column(
                                             modifier = Modifier.weight(1f),
@@ -633,8 +633,8 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            border = BorderStroke(1.dp, Color(0xFFE7EAF3)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(modifier = Modifier.padding(vertical = 6.dp)) {
@@ -887,7 +887,7 @@ fun QueueRowItem(
             modifier = Modifier
                 .size(26.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFF1F3F9)),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -986,7 +986,7 @@ fun OverdueRevisionsView(
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier.shadow(1.dp)
             )
@@ -1187,8 +1187,8 @@ fun OverdueTopicCard(
             .fillMaxWidth()
             .testTag("overdue_topic_card_${topic.topicId}"),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFE5E7EB))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1425,7 +1425,7 @@ fun PendingRevisionsView(
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier.shadow(1.dp)
             )
@@ -1564,8 +1564,8 @@ fun PendingTopicCard(
             .fillMaxWidth()
             .testTag("pending_topic_card_${topic.topicId}"),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFE5E7EB))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1818,9 +1818,9 @@ fun ShimmerSkeletonItem(modifier: Modifier = Modifier) {
     )
 
     val shimmerColors = listOf(
-        Color(0xFFE5E7EB),
+        MaterialTheme.colorScheme.outlineVariant,
         Color(0xFFF3F4F6),
-        Color(0xFFE5E7EB)
+        MaterialTheme.colorScheme.outlineVariant
     )
 
     val brush = androidx.compose.ui.graphics.Brush.linearGradient(
@@ -1935,7 +1935,7 @@ fun UpcomingRevisionsView(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 ),
                 modifier = Modifier.shadow(2.dp)
             )
@@ -2044,7 +2044,7 @@ fun UpcomingRevisionsView(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.surface
                             ),
                             shape = RoundedCornerShape(16.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -2169,7 +2169,7 @@ fun UpcomingRevisionsView(
                                 }
                                 .testTag("upcoming_topic_card_${topic.topicId}"),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.surface
                             ),
                             shape = RoundedCornerShape(16.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -2340,7 +2340,7 @@ fun UpcomingRevisionsView(
         ModalBottomSheet(
             onDismissRequest = { showFilterBottomSheet = false },
             sheetState = sheetState,
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
@@ -2649,7 +2649,7 @@ fun TodayRevisionsView(
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         }
@@ -2738,7 +2738,7 @@ fun TodayRevisionsView(
                 // 4. Summary Card
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(2.dp),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().testTag("today_summary_card")
@@ -2773,7 +2773,7 @@ fun TodayRevisionsView(
                                 modifier = Modifier
                                     .width(1.dp)
                                     .height(40.dp)
-                                    .background(Color(0xFFE5E7EB))
+                                    .background(MaterialTheme.colorScheme.outlineVariant)
                             )
 
                             Column(
@@ -2836,7 +2836,7 @@ fun TodayRevisionsView(
                     val estimatedTimeStr = remember(topic.estimatedRevisionTimeMins) { formatEstimatedTime(topic.estimatedRevisionTimeMins) }
 
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(1.dp),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier

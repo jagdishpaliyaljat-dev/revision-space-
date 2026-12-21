@@ -43,8 +43,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val DashPurplePrimaryShared = Color(0xFF6C4DFF)
-val DashTextGrayShared = Color(0xFF5B6478)
+import com.example.ui.theme.AppPalette
+
+val DashPurplePrimaryShared = AppPalette.Brand
+val DashTextGrayShared = AppPalette.InkSecondary
 
 /**
  * Premium floating bottom navigation — refined, mobile-friendly, minimal.
@@ -64,9 +66,9 @@ fun AppBottomNavigationBar(
     onNavigateToProfile: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val barShape = RoundedCornerShape(22.dp)
+    val barShape = RoundedCornerShape(24.dp)
     val surface = MaterialTheme.colorScheme.surface
-    val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
     val primary = MaterialTheme.colorScheme.primary
 
     Box(
@@ -89,8 +91,8 @@ fun AppBottomNavigationBar(
                     spotColor = primary.copy(alpha = 0.12f)
                 )
                 .clip(barShape)
-                .background(surface.copy(alpha = 0.95f), barShape)
-                .border(0.5.dp, borderColor, barShape)
+                .background(surface.copy(alpha = 0.97f), barShape)
+                .border(0.8.dp, borderColor, barShape)
         ) {
             Row(
                 modifier = Modifier
@@ -186,9 +188,7 @@ fun RowScope.TimerTabItem(
                     spotColor = DashPurplePrimaryShared.copy(alpha = 0.45f)
                 )
                 .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(Color(0xFF8B6CFF), Color(0xFF4B32D6))
-                    ),
+                    brush = AppPalette.BrandGradient,
                     shape = CircleShape
                 )
                 .border(2.5.dp, MaterialTheme.colorScheme.surface, CircleShape)

@@ -20,13 +20,13 @@ object AppPalette {
     val BrandSofter = Color(0xFFF5F3FF)
 
     // Neutrals (light theme)
-    val Ink = Color(0xFF1B1830)
-    val InkSecondary = Color(0xFF6B6580)
-    val InkMuted = Color(0xFF8A83A6)
-    val Background = Color(0xFFF7F5FF)
+    val Ink = Color(0xFF18152B)
+    val InkSecondary = Color(0xFF5E5873)
+    val InkMuted = Color(0xFF837C9E)
+    val Background = Color(0xFFF6F4FD)
     val Surface = Color(0xFFFFFFFF)
-    val SurfaceAlt = Color(0xFFF1EDFF)
-    val Border = Color(0xFFE4DCFF)
+    val SurfaceAlt = Color(0xFFF0ECFE)
+    val Border = Color(0xFFE6E0F8)
 
     // Semantic
     val Success = Color(0xFF22C55E)
@@ -39,12 +39,12 @@ object AppPalette {
     val InfoSoft = Color(0xFFE0E7FF)
 
     // Dark theme neutrals
-    val DarkBackground = Color(0xFF0B0B1A)
-    val DarkSurface = Color(0xFF151329)
-    val DarkSurfaceAlt = Color(0xFF191532)
-    val DarkBorder = Color(0xFF302653)
-    val DarkInk = Color(0xFFFFFFFF)
-    val DarkInkSecondary = Color(0xFFA7A2BD)
+    val DarkBackground = Color(0xFF0D0C1D)
+    val DarkSurface = Color(0xFF17152E)
+    val DarkSurfaceAlt = Color(0xFF211E3E)
+    val DarkBorder = Color(0xFF322B56)
+    val DarkInk = Color(0xFFF5F3FF)
+    val DarkInkSecondary = Color(0xFFB2ACC9)
 
     // Gradients
     val BrandGradient = Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFFA855F7)))
