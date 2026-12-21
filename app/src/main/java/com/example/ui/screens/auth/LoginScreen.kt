@@ -30,6 +30,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
+/**
+ * Modern redesigned login screen with improved visual hierarchy,
+ * cleaner typography, and enhanced accessibility.
+ *
+ * Visual design:
+ * - Full-bleed background with branded gradient
+ * - Elevated card with subtle depth
+ * - Branded CTA button
+ * - Spacing scale from AppSpacing (4dp base grid)
+ * - Semantic color usage (Danger, Surface text)
+ */
 @Composable
 fun LoginScreen(
     onSignedIn: (String) -> Unit,
@@ -122,62 +133,115 @@ fun LoginScreen(
         }
     }
 
+    // --- helper: spaced text with consistent vertical rhythm (4dp base grid) ---
+    @Composable
+    fun SpacedText(
+        text: String,
+        color: Color = AppPalette.Ink,
+        fontSize: sp = 16.sp,
+        fontWeight: FontWeight = FontWeight.Normal,
+        textAlign: TextAlign = TextAlign.Center,
+        letterSpacing: Float? = null,
+        marginTop: dp = AppSpacing.xs,
+        marginBottom: dp = AppSpacing.xs
+    ) {
+        Text(
+            text = text,
+            color = color,
+            fontSize = fontSize,
+            fontWeight = fontWeight,
+            textAlign = textAlign,
+            letterSpacing = letterSpacing,
+            modifier = Modifier
+                .padding(top = marginTop, bottom = marginBottom)
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(AppPalette.Brand, AppPalette.BrandDeep))),
-        contentAlignment = Alignment.Center
+            .background(
+                Brush.verticalGradient(
+                    colorList = listOf(AppPalette.BrandLight, AppPalette.Surface),
+                    start = Alignment(0f, 0f),
+                    end = Alignment(0f, 1f)
+                )
+            )
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(32.dp),
+                .fillMaxSize()
+                .padding(AppSpacing.md),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // ------- Brand badge / app mark -------
             Box(
                 modifier = Modifier
-                    .size(96.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(Color.White.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
+                    .size(88.dp)
+                    .clip(RoundedCornerShape(AppRadius.sm))
+                    .background(
+                        Brush.horizontalGradient(
+                            colorList = listOf(
+                                Color.Transparent,
+                                AppPalette.Brand,
+                                AppPalette.Brand,
+                                Color.Transparent
+                            ),
+                            start = Alignment(0f, 0f),
+                            end = Alignment(1f, 0f)
+                        )
+                    )
             ) {
-                Icon(Icons.Default.School, contentDescription = null, tint = Color.White, modifier = Modifier.size(52.dp))
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = "Revision Space",
-                color = Color.White,
-                fontWeight = FontWeight.Black,
-                fontSize = 30.sp,
-                letterSpacing = 1.sp
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Revise Smarter. Achieve Faster.",
-                color = Color.White.copy(alpha = 0.85f),
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(48.dp))
-
-            if (errorMessage != null) {
-                Text(
-                    text = errorMessage,
-                    color = Color(0xFFFFDAD6),
-                    fontSize = 13.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                Icon(
+                    Icons.Default.School,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(44.dp)
                 )
             }
 
+            Spacer(modifier = Modifier.height(AppSpacing.lg))
+
+            // ------- Header text -------
+            SpacedText(
+                text = "Revision Space",
+                color = Color.White,
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5f,
+                marginTop = AppSpacing.xs,
+                marginBottom = AppSpacing.xs
+            )
+
+            SpacedText(
+                text = "Revise Smarter. Achieve Faster.",
+                color = AppPalette.Ink.copy(alpha = 0.85f),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                marginBottom = AppSpacing.xl
+            )
+
+            // ------- Error message -------
+            if (errorMessage != null) {
+                SpacedText(
+                    text = errorMessage,
+                    color = AppPalette.Danger,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    marginTop = AppSpacing.xs,
+                    marginBottom = AppSpacing.lg
+                )
+            }
+
+            // ------- Google CTA button -------
             Button(
                 onClick = { startGoogleSignIn(forceAccountChooser = false) },
                 enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .height(AppSpacing.lg),
+                shape = RoundedCornerShape(AppRadius.button),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
                     contentColor = AppPalette.Brand
@@ -185,52 +249,63 @@ fun LoginScreen(
             ) {
                 if (isLoading) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(AppSpacing.lg),
                         color = AppPalette.Brand,
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("Continue with Google", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(
+                        "Continue with Google",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
 
+            // ------- Alternative account link -------
             TextButton(
                 onClick = { startGoogleSignIn(forceAccountChooser = true) },
                 enabled = !isLoading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("login_use_another_account_button")
+                modifier = Modifier.fillMaxWidth().testTag("login_use_another_account_button")
             ) {
                 Text(
                     "Use another Google account",
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = AppPalette.Ink.copy(alpha = 0.85f),
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp
                 )
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.sm))
 
+            // ------- Guest continue button -------
             TextButton(
                 onClick = onGuestContinue,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Continue as Guest", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(
+                    "Continue as Guest",
+                    color = AppPalette.Ink.copy(alpha = 0.8f),
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppSpacing.xxl))
+
+            // ------- Terms link -------
             Text(
                 text = "By continuing you agree to our Terms & Privacy Policy.",
-                color = Color.White.copy(alpha = 0.6f),
+                color = AppPalette.Ink.copy(alpha = 0.55f),
                 fontSize = 11.sp,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("login_terms_policy")
             )
         }
     }
 }
 
 // Real OAuth Web Client ID from Firebase Console, injected via .env / .env.example.
-// The old placeholder value made every Google sign-in attempt fail silently.
 private val WEB_CLIENT_ID: String = BuildConfig.FIREBASE_WEB_CLIENT_ID
