@@ -31,6 +31,7 @@ import com.example.ui.OfflineNotesRoute
 import com.example.ui.ProfileRoute
 import com.example.ui.SettingsRoute
 import com.example.ui.SubjectsRoute
+import com.example.ui.SyllabusRoute
 import com.example.ui.StreakDetailsRoute
 import com.example.ui.TimerRoute
 import com.example.ui.TodoListRoute

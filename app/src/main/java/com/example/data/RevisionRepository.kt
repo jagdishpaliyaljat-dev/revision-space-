@@ -530,7 +530,7 @@ open class RevisionRepository {
             val existing = existingList.find { it.id == subjectId }
             if (existing != null) {
                 val updated = existing.copy(examId = examId)
-                rDb.subjectDao().insert(updated.toEntity())
+                rDb.subjectDao().insert(updated)
             }
         }
         try {
