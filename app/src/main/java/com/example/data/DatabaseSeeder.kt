@@ -545,8 +545,11 @@ object DatabaseSeeder {
                     UserProfileEntity(
                         id = uid,
                         name = "Demo User",
+                        bio = "Focused aspirant revising smarter every day with SmartRevise.",
                         email = "demo@smartrevise.app",
                         phoneNumber = "+91-98765-43210",
+                        profilePictureUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
+                        profileImageUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
                         createdAtMs = now - 2592000000L,
                         lastActiveTimeMs = now,
                         studyTimeMinutes = (totalStudyTime / 60000).toInt(),

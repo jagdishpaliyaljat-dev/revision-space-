@@ -162,6 +162,8 @@ fun ProfileScreen(
     var showExamGoalDialog by remember { mutableStateOf(openExamGoal) }
     var isUploading by remember { mutableStateOf(false) }
     var showPhotoBottomSheet by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var isSeedingMockData by remember { mutableStateOf(false) }
     var tempPhotoUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var previewUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var pendingAction by remember { mutableStateOf<String?>(null) }
@@ -396,8 +398,15 @@ fun ProfileScreen(
                                 modifier = Modifier
                                     .size(96.dp)
                                     .clip(CircleShape)
+                                    .border(
+                                        width = 2.5.dp,
+                                        brush = com.example.ui.theme.AppPalette.BrandGradient,
+                                        shape = CircleShape
+                                    )
+                                    .padding(3.dp)
+                                    .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.surface)
-                                    .clickable { showEditProfileDialog = true },
+                                    .clickable { showPhotoBottomSheet = true },
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isUploading) {
@@ -424,32 +433,24 @@ fun ProfileScreen(
                                             androidx.compose.foundation.Image(
                                                 bitmap = bitmap,
                                                 contentDescription = "Profile Photo",
-                                                modifier = Modifier.size(96.dp).clip(CircleShape),
+                                                modifier = Modifier.fillMaxSize().clip(CircleShape),
                                                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
                                             )
                                         } else {
-                                            Box(
-                                                modifier = Modifier.size(96.dp).clip(CircleShape).background(ProfilePurpleLight),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(Icons.Default.Person, contentDescription = "Profile App Icon", tint = ProfilePurple, modifier = Modifier.size(50.dp))
-                                            }
+                                            DefaultProfileAvatar(name = safeProfile.name)
                                         }
                                     } else {
                                         coil.compose.AsyncImage(
                                             model = url,
                                             contentDescription = "Profile Photo",
-                                            modifier = Modifier.size(96.dp).clip(CircleShape),
-                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                            modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                            placeholder = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.app_icon),
+                                            error = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.app_icon)
                                         )
                                     }
                                 } else {
-                                    Box(
-                                        modifier = Modifier.size(96.dp).clip(CircleShape).background(ProfilePurpleLight),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Default.Person, contentDescription = "Profile App Icon", tint = ProfilePurple, modifier = Modifier.size(50.dp))
-                                    }
+                                    DefaultProfileAvatar(name = safeProfile.name)
                                 }
                             }
                             // Edit Camera Badges
@@ -661,8 +662,101 @@ fun ProfileScreen(
                 }
             }
 
+            // 4. Sample Mock Data & Account Actions
+            item {
+                Spacer(modifier = Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            if (!isSeedingMockData) {
+                                isSeedingMockData = true
+                                viewModel.injectQADummyData(
+                                    context = context,
+                                    onSuccess = {
+                                        isSeedingMockData = false
+                                        Toast.makeText(context, "Sample mock data loaded!", Toast.LENGTH_SHORT).show()
+                                    },
+                                    onFailure = { err ->
+                                        isSeedingMockData = false
+                                        Toast.makeText(context, "Failed: ${err.localizedMessage ?: "error"}", Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                        },
+                        enabled = !isSeedingMockData,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                            .testTag("profile_load_mock_data_button"),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, ProfilePurple.copy(alpha = 0.35f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ProfilePurple)
+                    ) {
+                        if (isSeedingMockData) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                color = ProfilePurple,
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Loading sample data...", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        } else {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Load Complete Sample Mock Data", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        }
+                    }
+
+                    Button(
+                        onClick = { showLogoutDialog = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("profile_logout_button"),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFEF4444).copy(alpha = 0.12f),
+                            contentColor = Color(0xFFDC2626)
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                    ) {
+                        Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Log Out", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
         }
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Log Out", fontWeight = FontWeight.Bold) },
+            text = { Text("Are you sure you want to log out from your account?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLogoutDialog = false
+                        viewModel.logout(context) {
+                            navController.navigate(SignInRoute) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
+                ) {
+                    Text("Log Out", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     // 5. Beautiful Edit Profile Modal Popup Dialog
@@ -1769,6 +1863,37 @@ fun ReferralSection(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DefaultProfileAvatar(name: String) {
+    val initials = remember(name) {
+        name.trim()
+            .split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.take(1).uppercase() }
+            .ifBlank { "SR" }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(CircleShape)
+            .background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors = listOf(Color(0xFF7C3AED), Color(0xFF4F46E5))
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = initials,
+            color = Color.White,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 30.sp,
+            letterSpacing = 1.sp
+        )
     }
 }
 
