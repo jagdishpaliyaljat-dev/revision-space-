@@ -29,7 +29,7 @@ Revision Space uses **Firebase Auth + Firestore** with local Room (`offline_data
 
 ## Environment Setup
 
-1. Copy `.env.example` to `.env` (gitignored) and set `GEMINI_API_KEY` and Firebase values.
+1. Copy `.env.example` to `.env` (gitignored) and set Firebase values.
 2. GitHub Actions requires the repository secret `DEBUG_KEYSTORE_B64` (base64-encoded `debug.keystore`) so CI builds keep a consistent signature for in-place updates without wiping app data.
 3. For Firebase Cloud Functions, run commands from `functions/`:
    - `npm run serve` — Start Firebase Functions emulator

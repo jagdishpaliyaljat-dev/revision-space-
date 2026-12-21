@@ -326,7 +326,7 @@ object BackupManager {
      * profile, so "Delete all data" really leaves nothing personal behind.
      *
      * The previous implementation only cleared 11 tables and silently kept the
-     * profile (name, coins, streaks, referral) and all offline notes.
+     * profile (name, coins, streaks, referral).
      */
     suspend fun wipeAllData(db: AppDatabase): Int = kotlinx.coroutines.withContext(
         kotlinx.coroutines.Dispatchers.IO

@@ -54,8 +54,6 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.toRoute
 import com.example.viewmodel.RevisionViewModel
-import com.example.viewmodel.AiViewModel
-import com.example.viewmodel.AiUiState
 import com.example.data.formatDurationSpent
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -103,11 +101,9 @@ fun Modifier.dashedBorder(
 
 @Composable
 fun TopicDetailScreenWrapper(viewModel: RevisionViewModel, navController: NavController, backStackEntry: NavBackStackEntry) {
-    val aiViewModel: AiViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val route = backStackEntry.toRoute<TopicDetailRoute>()
     TopicDetailScreen(
         viewModel = viewModel,
-        aiViewModel = aiViewModel,
         navController = navController,
         topicId = route.topicId,
         subjectId = route.subjectId,
@@ -121,7 +117,6 @@ fun TopicDetailScreenWrapper(viewModel: RevisionViewModel, navController: NavCon
 @Composable
 fun TopicDetailScreen(
     viewModel: RevisionViewModel,
-    aiViewModel: AiViewModel,
     navController: NavController,
     topicId: String,
     subjectId: String = "",
@@ -1223,13 +1218,6 @@ fun TopicDetailScreen(
                     }
                 }
                 
-                    // AI Revision Assistant section
-                    AiRevisionAssistant(
-                        topicName = topic.topicName,
-                        notes = topic.notes,
-                        viewModel = aiViewModel
-                    )
-
                     // Topic Details Card
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1282,8 +1270,6 @@ fun TopicDetailScreen(
                         TopicDetailRow(Icons.Outlined.Schedule, "Total Study Time (All)", totalStudyTimeAll, isPurple = true)
                         TopicDetailDivider()
                         TopicDetailRow(Icons.Outlined.Autorenew, "Total Revision Time (All)", totalRevisionTimeAll, isPurple = true)
-                        TopicDetailDivider()
-                        TopicDetailRow(Icons.Outlined.Assignment, "Notes", if (topic.notes.isNotBlank()) topic.notes else "No notes added")
                     }
                 }
                 
@@ -1397,7 +1383,6 @@ fun TopicDetailScreen(
                             name = topic.topicName,
                             difficulty = topic.difficulty,
                             estimatedRevisionTimeMins = topic.estimatedRevisionTimeMins,
-                            notes = topic.notes,
                             tags = updatedTags
                         )
                         showTagEditDialog = false
@@ -1408,7 +1393,6 @@ fun TopicDetailScreen(
             // Edit Topic Dialog Overlay
             if (showEditTopicDialog) {
                 var editTopicName by remember { mutableStateOf(topic.topicName) }
-                var editTopicNotes by remember { mutableStateOf(topic.notes) }
                 var editTopicTime by remember { mutableStateOf(topic.estimatedRevisionTimeMins.toString()) }
                 var editTopicDifficulty by remember { mutableStateOf(topic.difficulty) }
                 var editTopicTags by remember { mutableStateOf(topic.tags.joinToString(", ")) }
@@ -1427,19 +1411,6 @@ fun TopicDetailScreen(
                                 onValueChange = { editTopicName = it },
                                 label = { Text("Topic Name") },
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = TdPurplePrimary,
-                                    focusedLabelColor = TdPurplePrimary
-                                )
-                            )
-                            
-                            OutlinedTextField(
-                                value = editTopicNotes,
-                                onValueChange = { editTopicNotes = it },
-                                label = { Text("Notes (Optional)") },
-                                minLines = 2,
-                                maxLines = 4,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = TdPurplePrimary,
@@ -1506,7 +1477,6 @@ fun TopicDetailScreen(
                                         name = trimmedName,
                                         difficulty = editTopicDifficulty,
                                         estimatedRevisionTimeMins = finalTime,
-                                        notes = editTopicNotes.trim(),
                                         tags = finalTags
                                     )
                                     showEditTopicDialog = false
@@ -1733,7 +1703,6 @@ fun TopicDetailScreen(
             // Add Topic Dialog Overlay
             if (showAddTopicDialog) {
                 var name by remember { mutableStateOf("") }
-                var notes by remember { mutableStateOf("") }
                 var tagsInput by remember { mutableStateOf("") }
                 AlertDialog(
                     onDismissRequest = { showAddTopicDialog = false },
@@ -1746,18 +1715,6 @@ fun TopicDetailScreen(
                                 onValueChange = { name = it },
                                 label = { Text("Topic Name") },
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = TdPurplePrimary,
-                                    focusedLabelColor = TdPurplePrimary
-                                )
-                            )
-                            OutlinedTextField(
-                                value = notes,
-                                onValueChange = { notes = it },
-                                label = { Text("Notes (Optional)") },
-                                minLines = 2,
-                                maxLines = 4,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = TdPurplePrimary,
@@ -1782,7 +1739,7 @@ fun TopicDetailScreen(
                             onClick = {
                                 if (name.isNotBlank() && chapterId.isNotEmpty()) {
                                     val tagsList = tagsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                                    viewModel.addTopic(chapterId, name, notes, tagsList)
+                                    viewModel.addTopic(chapterId, name, tagsList)
                                     showAddTopicDialog = false
                                 }
                             },
@@ -1983,120 +1940,6 @@ fun TopicDetailRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label:
 @Composable
 fun TopicDetailDivider() {
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(TdSurfaceGray))
-}
-
-@Composable
-fun AiRevisionAssistant(
-    topicName: String,
-    notes: String,
-    viewModel: AiViewModel
-) {
-    val uiState by viewModel.summaryState.collectAsStateWithLifecycle()
-
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF3B82F6).copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = Color(0xFF3B82F6),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            "AI Revision Assistant",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = TdTextPrimary
-                        )
-                        Text(
-                            "Smart summary from your notes",
-                            fontSize = 11.sp,
-                            color = TdTextSecondary
-                        )
-                    }
-                }
-                
-                if (uiState is AiUiState.Success) {
-                    TextButton(onClick = { viewModel.resetState() }) {
-                        Text("Clear", color = Color(0xFF007BFF), fontSize = 12.sp)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            when (val state = uiState) {
-                is AiUiState.Idle -> {
-                    Text(
-                        "Get a smart AI-powered summary of your notes to speed up your revision.",
-                        fontSize = 13.sp,
-                        color = TdTextSecondary,
-                        lineHeight = 19.sp
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { viewModel.generateSummary(topicName, notes) },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007BFF)),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Generate AI Summary", fontWeight = FontWeight.Bold)
-                    }
-                }
-                is AiUiState.Loading -> {
-                    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color(0xFF007BFF))
-                    }
-                }
-                is AiUiState.Success -> {
-                    Text(
-                        state.text,
-                        fontSize = 14.sp,
-                        color = TdTextPrimary,
-                        lineHeight = 21.sp
-                    )
-                }
-                is AiUiState.Error -> {
-                    Text(
-                        state.message,
-                        color = Color.Red,
-                        fontSize = 13.sp
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = { viewModel.generateSummary(topicName, notes) },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007BFF))
-                    ) {
-                        Text("Retry")
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable

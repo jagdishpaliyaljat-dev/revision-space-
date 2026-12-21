@@ -34,7 +34,6 @@ fun ChapterEntity.toDomain(): Chapter = Chapter(
     progress = progress,
     lastRevisionDateMs = lastRevisionDateMs,
     importance = importance,
-    notes = notes,
     scoreObtained = scoreObtained,
     scoreTotal = scoreTotal,
     colorHex = colorHex,
@@ -58,7 +57,6 @@ fun Chapter.toEntity(): ChapterEntity = ChapterEntity(
     progress = progress,
     lastRevisionDateMs = lastRevisionDateMs,
     importance = importance,
-    notes = notes,
     scoreObtained = scoreObtained,
     scoreTotal = scoreTotal,
     colorHex = colorHex,
@@ -95,7 +93,6 @@ fun TopicEntity.toDomain(): Topic {
         chapterId = chapterId,
         subjectId = subjectId,
         name = name,
-        notes = notes,
         difficulty = difficulty,
         priority = priority,
         estimatedRevisionTimeMins = estimatedRevisionTimeMins,
@@ -154,7 +151,6 @@ fun Topic.toEntity(): TopicEntity {
         chapterId = chapterId,
         subjectId = subjectId,
         name = name,
-        notes = notes,
         difficulty = difficulty,
         priority = priority,
         estimatedRevisionTimeMins = estimatedRevisionTimeMins,
@@ -204,7 +200,6 @@ fun RevisionEntity.toDomain(): Revision = Revision(
     lastRevisionDateMs = lastRevisionDateMs,
     nextRevisionDateMs = nextRevisionDateMs,
     status = status,
-    notes = notes,
     studyDate = studyDate,
     studyTime = studyTime,
     duration = duration,
@@ -226,7 +221,6 @@ fun Revision.toEntity(): RevisionEntity = RevisionEntity(
     lastRevisionDateMs = lastRevisionDateMs,
     nextRevisionDateMs = nextRevisionDateMs,
     status = status,
-    notes = notes,
     studyDate = studyDate,
     studyTime = studyTime,
     duration = duration,
@@ -368,8 +362,7 @@ fun RevisionHistoryEntity.toDomain(): RevisionHistoryRecord = RevisionHistoryRec
     topicName = topicName,
     completedDateMs = completedDateMs,
     revisionNumber = revisionNumber,
-    durationMs = durationMs,
-    notes = notes
+    durationMs = durationMs
 )
 
 fun RevisionHistoryRecord.toEntity(): RevisionHistoryEntity = RevisionHistoryEntity(
@@ -379,8 +372,7 @@ fun RevisionHistoryRecord.toEntity(): RevisionHistoryEntity = RevisionHistoryEnt
     topicName = topicName,
     completedDateMs = completedDateMs,
     revisionNumber = revisionNumber,
-    durationMs = durationMs,
-    notes = notes
+    durationMs = durationMs
 )
 
 fun SubjectTestEntity.toDomain(): SubjectTest = SubjectTest(

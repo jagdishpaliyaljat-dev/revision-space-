@@ -97,7 +97,6 @@ fun DashboardScreen(
     onNavigateToWallet: () -> Unit,
     onNavigateToStreak: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToOfflineNotes: () -> Unit,
     onNavigateToNotifications: () -> Unit,
     
     onLogout: () -> Unit,
@@ -256,7 +255,6 @@ fun DashboardScreen(
                         DrawerDestination.Coins -> onNavigateToWallet()
                         DrawerDestination.Streak -> onNavigateToStreak()
                         DrawerDestination.Settings -> onNavigateToSettings()
-                        DrawerDestination.OfflineNotes -> onNavigateToOfflineNotes()
                         DrawerDestination.Language -> onNavigateToLanguage()
                         DrawerDestination.Help -> onNavigateToHelpAndSupport()
                     }
@@ -1601,7 +1599,6 @@ fun DashboardDrawerContent(
     onNavigateToWallet: () -> Unit,
     onNavigateToStreak: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToOfflineNotes: () -> Unit,
     onLogoutClick: () -> Unit,
     onNavigateToLanguage: () -> Unit,
     onNavigateToHelpAndSupport: () -> Unit
@@ -1753,7 +1750,6 @@ fun DashboardDrawerContent(
                         letterSpacing = 1.sp,
                         modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
                     )
-                    DrawerMenuItem2(icon = Icons.Default.SignalWifiOff, iconTint = Color(0xFF10B981), iconBg = Color(0xFFD1FAE5), title = "Offline Notes", subtitle = "Access notes locally", onClick = { onNavigateToOfflineNotes(); closeDrawer() })
                     DrawerMenuItem2(icon = Icons.Default.Language, iconTint = DashPurplePrimary, iconBg = MaterialTheme.colorScheme.primaryContainer, title = "Language", subtitle = "English", onClick = { onNavigateToLanguage(); closeDrawer() })
                     DrawerMenuItem2(icon = Icons.Default.HeadsetMic, iconTint = Color(0xFF3B82F6), iconBg = Color(0xFFEFF6FF), title = "Help & Support", subtitle = "Get help and support", onClick = { onNavigateToHelpAndSupport(); closeDrawer() })
 

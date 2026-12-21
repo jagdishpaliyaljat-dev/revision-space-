@@ -213,10 +213,8 @@ object DatabaseSeeder {
             val allTopics = db.topicDao().getTopicsList(uid)
             val seededTopics = allTopics.filter { t ->
                 t.id.startsWith("demo_") ||
-                    t.notes.startsWith("Key formulas, critical diagrams, and important conceptual notes for ") ||
                     (t.name.contains(" - Ch ") && t.name.contains(" - Concept ")) ||
                     t.name in setOf("Swar Sandhi", "Vyanjan Sandhi", "Visarga Sandhi") ||
-                    t.notes.startsWith("Key concepts and formulas for ") ||
                     (t.status == "Complete" && t.completedRevisions > 0 && t.totalRequiredRevisions > 0 && t.progressScore >= 100)
             }
 
@@ -374,7 +372,6 @@ object DatabaseSeeder {
                             progress = Random.nextFloat() * 100,
                             lastRevisionDateMs = now - Random.nextLong(86400000, 604800000),
                             importance = "Medium",
-                            notes = "Chapter notes for ${chapterDef.name}",
                             isArchived = false,
                             firstStudyDateMs = now - Random.nextLong(604800000, 2592000000L),
                             lastStudyDateMs = now - Random.nextLong(86400000, 604800000),
@@ -394,7 +391,6 @@ object DatabaseSeeder {
                                 chapterId = chapterId,
                                 subjectId = subjectId,
                                 name = topicDef.name,
-                                notes = "Key concepts and formulas for ${topicDef.name}.",
                                 difficulty = topicDef.difficulty,
                                 priority = topicDef.priority,
                                 status = "Complete",

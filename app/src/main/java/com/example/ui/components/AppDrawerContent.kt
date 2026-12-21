@@ -37,7 +37,7 @@ import com.example.viewmodel.RevisionViewModel
 
 /** Every place the hamburger menu can take the user. */
 enum class DrawerDestination {
-    Home, Subjects, Syllabus, Focus, Tasks, Analytics, Profile, Coins, Streak, Settings, OfflineNotes, Language, Help
+    Home, Subjects, Syllabus, Focus, Tasks, Analytics, Profile, Coins, Streak, Settings, Language, Help
 }
 
 /**
@@ -267,12 +267,6 @@ fun AppDrawerContent(
                 label = "Settings",
                 selected = route.contains("SettingsRoute"),
                 onClick = { goTo(DrawerDestination.Settings) }
-            )
-            DrawerNavItem(
-                icon = Icons.Outlined.SignalWifiOff,
-                label = "Offline notes",
-                selected = route.contains("OfflineNotesRoute"),
-                onClick = { goTo(DrawerDestination.OfflineNotes) }
             )
             DrawerNavItem(
                 icon = Icons.Outlined.Language,

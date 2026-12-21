@@ -7,6 +7,5 @@ data class ManualRevisionPayload(
     val dateMs: Long,
     val durationMins: Int,
     val revisionNumber: Int,
-    val notes: String,
     val status: String
 )

@@ -53,7 +53,6 @@ data class ChapterEntity(
     val progress: Float = 0f,
     val lastRevisionDateMs: Long = 0L,
     val importance: String = "Medium",
-    val notes: String = "",
     val scoreObtained: Float? = null,
     val scoreTotal: Float? = null,
     val colorHex: String = "",
@@ -74,7 +73,6 @@ data class TopicEntity(
     val chapterId: String = "",
     val subjectId: String = "",
     val name: String = "",
-    val notes: String = "",
     val difficulty: String = "Medium",
     val priority: String = "Medium",
     val estimatedRevisionTimeMins: Int = 30,
@@ -124,7 +122,6 @@ data class RevisionEntity(
     val lastRevisionDateMs: Long = 0L,
     val nextRevisionDateMs: Long = 0L,
     val status: String = "Pending",
-    val notes: String = "",
     val studyDate: String = "",
     val studyTime: String = "",
     val duration: Int = 0,
@@ -208,8 +205,7 @@ data class RevisionHistoryEntity(
     val topicName: String = "",
     val completedDateMs: Long = System.currentTimeMillis(),
     val revisionNumber: Int = 0,
-    val durationMs: Long = 0L,
-    val notes: String = ""
+    val durationMs: Long = 0L
 )
 
 @Entity(tableName = "subject_tests", indices = [Index(value = ["userId", "subjectId"])])

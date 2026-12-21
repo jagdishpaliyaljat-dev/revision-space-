@@ -27,7 +27,6 @@ import com.example.ui.DashboardRoute
 import com.example.ui.CoinHistoryRoute
 import com.example.ui.HelpAndSupportRoute
 import com.example.ui.LanguageRoute
-import com.example.ui.OfflineNotesRoute
 import com.example.ui.ProfileRoute
 import com.example.ui.SettingsRoute
 import com.example.ui.SubjectsRoute
@@ -57,7 +56,7 @@ val LocalAppDrawer = staticCompositionLocalOf<AppDrawerController> {
  *
  * The drawer content is the same one already used on the Dashboard, so every
  * screen gets an identical menu (profile header, coins/streak, settings,
- * offline notes, language, help and logout) without duplicating logic.
+ * language, help and logout) without duplicating logic.
  *
  * @param drawerEnabled when false (Dashboard), the drawer is not composed at all
  *        because the Dashboard already renders its own drawer.
@@ -103,7 +102,6 @@ fun AppDrawerHost(
                             DrawerDestination.Coins -> navController.navigateSafely(CoinHistoryRoute)
                             DrawerDestination.Streak -> navController.navigateSafely(StreakDetailsRoute)
                             DrawerDestination.Settings -> navController.navigateSafely(SettingsRoute)
-                            DrawerDestination.OfflineNotes -> navController.navigateSafely(OfflineNotesRoute)
                             DrawerDestination.Language -> navController.navigateSafely(LanguageRoute)
                             DrawerDestination.Help -> navController.navigateSafely(HelpAndSupportRoute)
                         }

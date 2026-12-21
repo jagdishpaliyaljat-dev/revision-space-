@@ -490,28 +490,15 @@ fun CalendarScreen(
 
                         // Edit Dialog
                         if (showEditDialog) {
-                            var editNotes by remember { mutableStateOf(rev.notes) }
                             AlertDialog(
                                 onDismissRequest = { showEditDialog = false },
                                 title = { Text("Edit Revision") },
                                 text = {
-                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedTextField(
-                                            value = editNotes,
-                                            onValueChange = { editNotes = it },
-                                            label = { Text("Notes") },
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
+                                    Text("No editable fields available for this revision.")
                                 },
                                 confirmButton = {
-                                    TextButton(onClick = {
-                                        viewModel.updateRevision(context, rev.copy(notes = editNotes))
-                                        showEditDialog = false
-                                        Toast.makeText(context, "Saving changes...", Toast.LENGTH_SHORT).show()
-                                    }) { Text("Save") }
-                                },
-                                dismissButton = { TextButton(onClick = { showEditDialog = false }) { Text("Cancel") } }
+                                    TextButton(onClick = { showEditDialog = false }) { Text("OK") }
+                                }
                             )
                         }
 

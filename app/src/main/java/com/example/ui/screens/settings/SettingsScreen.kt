@@ -909,7 +909,7 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
             title = { Text("Delete all data?", fontWeight = FontWeight.SemiBold, fontSize = 18.sp) },
             text = {
                 Text(
-                    "This erases every subject, topic, revision history, note and streak stored on this device. A safety copy is saved first, so you can bring it back from Backup & Restore.",
+                    "This erases every subject, topic, revision history and streak stored on this device. A safety copy is saved first, so you can bring it back from Backup & Restore.",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1504,7 +1504,7 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                         "• Topic is optional — a row can stop at the chapter.\n" +
                             "• Blank subject/chapter cells reuse the value above them.\n" +
                             "• Names are matched ignoring case, so importing twice never duplicates.\n" +
-                            "• Existing progress, notes and revision history are kept.",
+                            "• Existing progress and revision history are kept.",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

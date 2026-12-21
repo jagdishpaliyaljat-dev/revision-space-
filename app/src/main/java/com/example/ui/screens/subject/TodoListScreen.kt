@@ -599,7 +599,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            "Do you want to reschedule '${rev.notes.ifBlank { rev.topicName }}' to tomorrow?",
+                            "Do you want to reschedule '${rev.topicName}' to tomorrow?",
                             color = TodoTextDark
                         )
                         Text(
@@ -999,7 +999,7 @@ fun TodayTaskCard(
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 AnimatedStrikethroughText(
-                    text = revision.topicName.ifBlank { revision.notes },
+                    text = revision.topicName,
                     isCompleted = isCompleted || isCompleting,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,

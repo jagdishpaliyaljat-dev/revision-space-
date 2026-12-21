@@ -98,7 +98,6 @@ data class Chapter(
     var progress: Float = 0f,
     var lastRevisionDateMs: Long = 0L,
     var importance: String = "Medium", // "Low", "Medium", "High", "Very High"
-    var notes: String = "",
     var scoreObtained: Float? = null,
     var scoreTotal: Float? = null,
     var colorHex: String = "",
@@ -129,7 +128,6 @@ data class Topic(
     var chapterId: String = "",
     var subjectId: String = "",
     var name: String = "",
-    var notes: String = "",
     var difficulty: String = "Medium",
     var priority: String = "Medium",
     var estimatedRevisionTimeMins: Int = 30,
@@ -290,7 +288,6 @@ data class CoinTransaction(
 data class TopicWithSubjectAndChapter(
     var topicId: String = "",
     var topicName: String = "",
-    var notes: String = "",
     var difficulty: String = "Medium",
     var estimatedRevisionTimeMins: Int = 30,
     var status: String = "",
@@ -437,8 +434,7 @@ data class RevisionHistoryRecord(
     var topicName: String = "",
     var completedDateMs: Long = 0L,
     var revisionNumber: Int = 0,
-    var durationMs: Long = 0L,
-    var notes: String = ""
+    var durationMs: Long = 0L
 )
 
 data class RevisionNotification(
@@ -520,7 +516,6 @@ data class Revision(
     var lastRevisionDateMs: Long = 0L,
     var nextRevisionDateMs: Long = 0L,
     var status: String = "Pending",
-    var notes: String = "",
     var studyDate: String = "",
     var studyTime: String = "",
     var duration: Int = 0,

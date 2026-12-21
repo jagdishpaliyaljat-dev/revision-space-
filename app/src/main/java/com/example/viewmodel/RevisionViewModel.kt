@@ -463,7 +463,6 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                     val detail = TopicWithSubjectAndChapter(
                         topicId = topic.id,
                         topicName = topic.name,
-                        notes = topic.notes,
                         difficulty = topic.difficulty,
                         estimatedRevisionTimeMins = topic.estimatedRevisionTimeMins,
                         status = computedStatus,
@@ -1374,8 +1373,8 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         }
     }
 
-        fun addTopicFull(subjectId: String, chapterId: String, name: String, nextRevisionDateMs: Long, estimatedRevisionTimeMins: Int, notes: String) = launchSafe {
-        repository.insertTopicFull(subjectId, chapterId, name, nextRevisionDateMs, estimatedRevisionTimeMins, notes)
+        fun addTopicFull(subjectId: String, chapterId: String, name: String, nextRevisionDateMs: Long, estimatedRevisionTimeMins: Int) = launchSafe {
+        repository.insertTopicFull(subjectId, chapterId, name, nextRevisionDateMs, estimatedRevisionTimeMins)
     }
 
     fun addSubjectWithId(id: String, name: String, colorHex: String = "#0061A4", examId: String = "", icon: String = "book", totalTopicsExpected: Int = 0) = launchSafe {
@@ -1386,8 +1385,8 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         repository.insertChapterWithId(id, subjectId, name, importance)
     }
 
-    fun addTopicWithId(id: String, subjectId: String, chapterId: String, name: String, difficulty: String = "Medium", estimatedRevisionTimeMins: Int = 30, notes: String = "", tags: List<String> = emptyList()) = launchSafe {
-        repository.insertTopicWithId(id, subjectId, chapterId, name, difficulty, estimatedRevisionTimeMins, notes, tags)
+    fun addTopicWithId(id: String, subjectId: String, chapterId: String, name: String, difficulty: String = "Medium", estimatedRevisionTimeMins: Int = 30, tags: List<String> = emptyList()) = launchSafe {
+        repository.insertTopicWithId(id, subjectId, chapterId, name, difficulty, estimatedRevisionTimeMins, tags)
     }
 
     suspend fun createEmptyTopicSuspend(id: String, subjectId: String, chapterId: String, name: String): Boolean {
@@ -1399,7 +1398,6 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                 name = name,
                 difficulty = "Medium",
                 estimatedRevisionTimeMins = 30,
-                notes = "",
                 tags = emptyList()
             )
             true
@@ -1421,7 +1419,6 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         nextRevisionDateMs: Long,
         reminderTimeMins: Int,
         reminderTime: String,
-        notes: String,
         studyDate: String,
         studyTime: String,
         duration: Int,
@@ -1430,7 +1427,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
     ) = launchSafe {
         val rev = repository.insertRevisionWithId(
             id, subjectId, chapterId, topicId, subjectName, chapterName, topicName,
-            pattern, nextRevisionDateMs, reminderTimeMins, reminderTime, notes,
+            pattern, nextRevisionDateMs, reminderTimeMins, reminderTime,
             studyDate, studyTime, duration, priority, createdAt
         )
         if (rev != null) {
@@ -1438,8 +1435,8 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
     }
 
 
-    fun addRevision(context: android.content.Context, subjectId: String, chapterId: String, topicId: String, subjectName: String, chapterName: String, topicName: String, pattern: List<Int>, nextRevisionDateMs: Long, reminderTimeMins: Int, reminderTime: String, notes: String) = launchSafe {
-        val rev = repository.insertRevision(subjectId, chapterId, topicId, subjectName, chapterName, topicName, pattern, nextRevisionDateMs, reminderTimeMins, reminderTime, notes)
+    fun addRevision(context: android.content.Context, subjectId: String, chapterId: String, topicId: String, subjectName: String, chapterName: String, topicName: String, pattern: List<Int>, nextRevisionDateMs: Long, reminderTimeMins: Int, reminderTime: String) = launchSafe {
+        val rev = repository.insertRevision(subjectId, chapterId, topicId, subjectName, chapterName, topicName, pattern, nextRevisionDateMs, reminderTimeMins, reminderTime)
         if (rev != null) {
         }
     }
@@ -1456,16 +1453,16 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         repository.deleteRevision(revisionId)
     }
 
-fun addTopic(chapterId: String, name: String, notes: String, tags: List<String> = emptyList()) = launchSafe {
-        repository.insertTopic(chapterId, name, notes = notes, tags = tags)
+fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) = launchSafe {
+        repository.insertTopic(chapterId, name, tags = tags)
     }
     
-    fun addTopicWithSubjectContext(subjectId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, notes: String, tags: List<String> = emptyList()) = launchSafe {
-        repository.insertTopicWithSubjectId(subjectId, name, difficulty, estimatedRevisionTimeMins, notes, tags)
+    fun addTopicWithSubjectContext(subjectId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, tags: List<String> = emptyList()) = launchSafe {
+        repository.insertTopicWithSubjectId(subjectId, name, difficulty, estimatedRevisionTimeMins, tags)
     }
 
-    fun updateTopicDetails(topicId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, notes: String, tags: List<String> = emptyList()) = launchSafe {
-        repository.updateTopicDetails(topicId, name, difficulty, estimatedRevisionTimeMins, notes, tags)
+    fun updateTopicDetails(topicId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, tags: List<String> = emptyList()) = launchSafe {
+        repository.updateTopicDetails(topicId, name, difficulty, estimatedRevisionTimeMins, tags)
     }
 
     fun updateTopicSpacedRepetition(
@@ -1793,10 +1790,9 @@ fun addTopic(chapterId: String, name: String, notes: String, tags: List<String> 
         dateMs: Long,
         durationMins: Int,
         revisionNumber: Int,
-        notes: String,
         status: String
     ) = launchSafe {
-        repository.addManualRevision(topicId, dateMs, durationMins, revisionNumber, notes, status)
+        repository.addManualRevision(topicId, dateMs, durationMins, revisionNumber, status)
     }
     fun updateTopic(topic: com.example.data.Topic) = launchSafe {
         repository.updateTopic(topic)

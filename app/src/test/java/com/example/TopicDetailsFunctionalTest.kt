@@ -15,7 +15,6 @@ import com.example.services.RevisionEngine
 import com.example.ui.TimerRoute
 import com.example.ui.TopicDetailRoute
 import com.example.ui.screens.subject.TopicDetailScreen
-import com.example.viewmodel.AiViewModel
 import com.example.viewmodel.RevisionViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -392,7 +391,6 @@ class TopicDetailsFunctionalTest {
         }
 
         // Render TopicDetailScreen for Topic A and verify live data & buttons
-        val aiVm = AiViewModel()
         composeTestRule.setContent {
             val navController = rememberNavController()
             NavHost(
@@ -402,7 +400,6 @@ class TopicDetailsFunctionalTest {
                 composable<TopicDetailRoute> {
                     TopicDetailScreen(
                         viewModel = viewModel,
-                        aiViewModel = aiVm,
                         navController = navController,
                         topicId = "topic_A",
                         subjectId = "sub_1",

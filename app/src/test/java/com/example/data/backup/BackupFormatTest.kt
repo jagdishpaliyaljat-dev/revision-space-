@@ -42,15 +42,13 @@ class BackupFormatTest {
                 "masteryScore" to JsonPrimitive(85L),
                 "estimatedRevisionTimeMins" to JsonPrimitive(30L),
                 "nextRevisionDateMs" to JsonPrimitive(1_760_000_000_000L),
-                "notes" to JsonPrimitive(""),
                 "scoreObtained" to JsonNull
             ),
             linkedMapOf(
                 "id" to JsonPrimitive("topic-2"),
                 "subjectId" to JsonPrimitive("sub-1"),
                 "name" to JsonPrimitive("Friction"),
-                "progress" to JsonPrimitive(0.75),
-                "notes" to JsonPrimitive("Line 1\nLine 2, with \"quotes\" and a comma,")
+                "progress" to JsonPrimitive(0.75)
             )
         ),
         "study_logs" to emptyList()

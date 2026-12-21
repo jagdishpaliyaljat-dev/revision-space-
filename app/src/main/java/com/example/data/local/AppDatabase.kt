@@ -6,7 +6,6 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [
-        OfflineNote::class,
         SubjectEntity::class,
         ChapterEntity::class,
         TopicEntity::class,
@@ -20,12 +19,11 @@ import androidx.room.TypeConverters
         CoinTransactionEntity::class,
         AppNotificationEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 @TypeConverters(RoomConverters::class)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun offlineNoteDao(): OfflineNoteDao
     abstract fun subjectDao(): SubjectDao
     abstract fun chapterDao(): ChapterDao
     abstract fun topicDao(): TopicDao
@@ -100,6 +98,194 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS `flashcards`")
+            }
+        }
+
+        val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `offline_notes`")
+
+                // Recreate chapters without `notes`
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `chapters_new` (
+                        `id` TEXT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `subjectId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `isCompleted` INTEGER NOT NULL,
+                        `revisionCount` INTEGER NOT NULL,
+                        `progress` REAL NOT NULL,
+                        `lastRevisionDateMs` INTEGER NOT NULL,
+                        `importance` TEXT NOT NULL,
+                        `scoreObtained` REAL,
+                        `scoreTotal` REAL,
+                        `colorHex` TEXT NOT NULL,
+                        `icon` TEXT NOT NULL,
+                        `isArchived` INTEGER NOT NULL,
+                        `firstStudyDateMs` INTEGER,
+                        `lastStudyDateMs` INTEGER,
+                        `totalStudyTimeMs` INTEGER NOT NULL,
+                        `totalRevisionTimeMs` INTEGER NOT NULL,
+                        `nextRevisionDateMs` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO `chapters_new` (
+                        `id`, `userId`, `subjectId`, `name`, `isCompleted`, `revisionCount`,
+                        `progress`, `lastRevisionDateMs`, `importance`, `scoreObtained`, `scoreTotal`,
+                        `colorHex`, `icon`, `isArchived`, `firstStudyDateMs`, `lastStudyDateMs`,
+                        `totalStudyTimeMs`, `totalRevisionTimeMs`, `nextRevisionDateMs`, `status`
+                    )
+                    SELECT
+                        `id`, `userId`, `subjectId`, `name`, `isCompleted`, `revisionCount`,
+                        `progress`, `lastRevisionDateMs`, `importance`, `scoreObtained`, `scoreTotal`,
+                        `colorHex`, `icon`, `isArchived`, `firstStudyDateMs`, `lastStudyDateMs`,
+                        `totalStudyTimeMs`, `totalRevisionTimeMs`, `nextRevisionDateMs`, `status`
+                    FROM `chapters`
+                """.trimIndent())
+                db.execSQL("DROP TABLE `chapters`")
+                db.execSQL("ALTER TABLE `chapters_new` RENAME TO `chapters`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chapters_userId_subjectId_isArchived` ON `chapters` (`userId`, `subjectId`, `isArchived`)")
+
+                // Recreate topics without `notes`
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `topics_new` (
+                        `id` TEXT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `chapterId` TEXT NOT NULL,
+                        `subjectId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `difficulty` TEXT NOT NULL,
+                        `priority` TEXT NOT NULL,
+                        `estimatedRevisionTimeMins` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `studyTimeMs` INTEGER NOT NULL,
+                        `revisionTimeMs` INTEGER NOT NULL,
+                        `revisionCount` INTEGER NOT NULL,
+                        `lastRevisionDateMs` INTEGER NOT NULL,
+                        `nextRevisionDateMs` INTEGER NOT NULL,
+                        `masteryScore` INTEGER NOT NULL,
+                        `examIds` TEXT NOT NULL,
+                        `revisionPattern` TEXT NOT NULL,
+                        `startDateMs` INTEGER,
+                        `tags` TEXT NOT NULL,
+                        `firstStudyDate` INTEGER,
+                        `firstStudyTime` TEXT,
+                        `firstStudyDuration` INTEGER NOT NULL,
+                        `totalRevisions` INTEGER NOT NULL,
+                        `totalRevisionCount` INTEGER NOT NULL,
+                        `lastRevisionDate` INTEGER,
+                        `lastRevisionTime` TEXT,
+                        `lastRevisionDuration` INTEGER NOT NULL,
+                        `nextRevisionDate` INTEGER,
+                        `revisionStatus` TEXT NOT NULL,
+                        `progressPercentage` INTEGER NOT NULL,
+                        `expectedRevisionTime` INTEGER NOT NULL,
+                        `currentRevisionStage` INTEGER NOT NULL,
+                        `customSpacingPattern` TEXT NOT NULL,
+                        `studyCompleted` INTEGER NOT NULL,
+                        `completedRevisions` INTEGER NOT NULL,
+                        `totalRequiredRevisions` INTEGER NOT NULL,
+                        `progressScore` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO `topics_new` (
+                        `id`, `userId`, `chapterId`, `subjectId`, `name`, `difficulty`, `priority`,
+                        `estimatedRevisionTimeMins`, `status`, `studyTimeMs`, `revisionTimeMs`,
+                        `revisionCount`, `lastRevisionDateMs`, `nextRevisionDateMs`, `masteryScore`,
+                        `examIds`, `revisionPattern`, `startDateMs`, `tags`, `firstStudyDate`,
+                        `firstStudyTime`, `firstStudyDuration`, `totalRevisions`, `totalRevisionCount`,
+                        `lastRevisionDate`, `lastRevisionTime`, `lastRevisionDuration`, `nextRevisionDate`,
+                        `revisionStatus`, `progressPercentage`, `expectedRevisionTime`,
+                        `currentRevisionStage`, `customSpacingPattern`, `studyCompleted`,
+                        `completedRevisions`, `totalRequiredRevisions`, `progressScore`
+                    )
+                    SELECT
+                        `id`, `userId`, `chapterId`, `subjectId`, `name`, `difficulty`, `priority`,
+                        `estimatedRevisionTimeMins`, `status`, `studyTimeMs`, `revisionTimeMs`,
+                        `revisionCount`, `lastRevisionDateMs`, `nextRevisionDateMs`, `masteryScore`,
+                        `examIds`, `revisionPattern`, `startDateMs`, `tags`, `firstStudyDate`,
+                        `firstStudyTime`, `firstStudyDuration`, `totalRevisions`, `totalRevisionCount`,
+                        `lastRevisionDate`, `lastRevisionTime`, `lastRevisionDuration`, `nextRevisionDate`,
+                        `revisionStatus`, `progressPercentage`, `expectedRevisionTime`,
+                        `currentRevisionStage`, `customSpacingPattern`, `studyCompleted`,
+                        `completedRevisions`, `totalRequiredRevisions`, `progressScore`
+                    FROM `topics`
+                """.trimIndent())
+                db.execSQL("DROP TABLE `topics`")
+                db.execSQL("ALTER TABLE `topics_new` RENAME TO `topics`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_topics_userId_chapterId_subjectId` ON `topics` (`userId`, `chapterId`, `subjectId`)")
+
+                // Recreate revisions without `notes`
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `revisions_new` (
+                        `id` TEXT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `subjectId` TEXT NOT NULL,
+                        `chapterId` TEXT NOT NULL,
+                        `topicId` TEXT NOT NULL,
+                        `subjectName` TEXT NOT NULL,
+                        `chapterName` TEXT NOT NULL,
+                        `topicName` TEXT NOT NULL,
+                        `revisionCount` INTEGER NOT NULL,
+                        `pattern` TEXT NOT NULL,
+                        `lastRevisionDateMs` INTEGER NOT NULL,
+                        `nextRevisionDateMs` INTEGER NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `studyDate` TEXT NOT NULL,
+                        `studyTime` TEXT NOT NULL,
+                        `duration` INTEGER NOT NULL,
+                        `priority` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO `revisions_new` (
+                        `id`, `userId`, `subjectId`, `chapterId`, `topicId`, `subjectName`,
+                        `chapterName`, `topicName`, `revisionCount`, `pattern`, `lastRevisionDateMs`,
+                        `nextRevisionDateMs`, `status`, `studyDate`, `studyTime`, `duration`,
+                        `priority`, `createdAt`
+                    )
+                    SELECT
+                        `id`, `userId`, `subjectId`, `chapterId`, `topicId`, `subjectName`,
+                        `chapterName`, `topicName`, `revisionCount`, `pattern`, `lastRevisionDateMs`,
+                        `nextRevisionDateMs`, `status`, `studyDate`, `studyTime`, `duration`,
+                        `priority`, `createdAt`
+                    FROM `revisions`
+                """.trimIndent())
+                db.execSQL("DROP TABLE `revisions`")
+                db.execSQL("ALTER TABLE `revisions_new` RENAME TO `revisions`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_revisions_userId_topicId` ON `revisions` (`userId`, `topicId`)")
+
+                // Recreate revision_history without `notes`
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `revision_history_new` (
+                        `id` TEXT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `topicId` TEXT NOT NULL,
+                        `topicName` TEXT NOT NULL,
+                        `completedDateMs` INTEGER NOT NULL,
+                        `revisionNumber` INTEGER NOT NULL,
+                        `durationMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO `revision_history_new` (
+                        `id`, `userId`, `topicId`, `topicName`, `completedDateMs`, `revisionNumber`, `durationMs`
+                    )
+                    SELECT
+                        `id`, `userId`, `topicId`, `topicName`, `completedDateMs`, `revisionNumber`, `durationMs`
+                    FROM `revision_history`
+                """.trimIndent())
+                db.execSQL("DROP TABLE `revision_history`")
+                db.execSQL("ALTER TABLE `revision_history_new` RENAME TO `revision_history`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_revision_history_userId_completedDateMs` ON `revision_history` (`userId`, `completedDateMs`)")
             }
         }
     }

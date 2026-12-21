@@ -94,7 +94,6 @@ dependencies {
   implementation(libs.play.services.auth)
   implementation(libs.firebase.firestore)
   implementation(libs.firebase.storage)
-  implementation(libs.firebase.ai)
   implementation(libs.firebase.appcheck.playintegrity)
   implementation(libs.firebase.appcheck.debug)
   // implementation(libs.accompanist.permissions)

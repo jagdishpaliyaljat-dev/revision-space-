@@ -91,8 +91,7 @@ object BackupFormat {
         "subject_tests",
         "quick_tasks",
         "coin_transactions",
-        "app_notifications",
-        "offline_notes"
+        "app_notifications"
     )
 
     private val LABELS = mapOf(
@@ -107,8 +106,7 @@ object BackupFormat {
         "subject_tests" to "Test scores",
         "quick_tasks" to "To-do tasks",
         "coin_transactions" to "Coin history",
-        "app_notifications" to "Notifications",
-        "offline_notes" to "Offline notes"
+        "app_notifications" to "Notifications"
     )
 
     fun labelFor(table: String): String =

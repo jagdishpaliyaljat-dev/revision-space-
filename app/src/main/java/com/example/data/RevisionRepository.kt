@@ -734,7 +734,7 @@ open class RevisionRepository {
         }
     }
 
-        suspend fun insertTopicFull(subjectId: String, chapterId: String, name: String, nextRevisionDateMs: Long, estimatedRevisionTimeMins: Int, notes: String) {
+        suspend fun insertTopicFull(subjectId: String, chapterId: String, name: String, nextRevisionDateMs: Long, estimatedRevisionTimeMins: Int) {
         if (userId.isEmpty()) return
         val ref = db.collection("topics").document()
         val topic = Topic(
@@ -745,7 +745,6 @@ open class RevisionRepository {
             name = name,
             difficulty = "Medium",
             estimatedRevisionTimeMins = estimatedRevisionTimeMins,
-            notes = notes,
             nextRevisionDateMs = nextRevisionDateMs,
             status = "Pending"
         )
@@ -797,7 +796,6 @@ open class RevisionRepository {
         dateMs: Long,
         durationMins: Int,
         revisionNumber: Int,
-        notes: String,
         status: String
     ) {
         if (userId.isEmpty()) return
@@ -842,7 +840,6 @@ open class RevisionRepository {
             lastRevisionDateMs = if (isCompleted) dateMs else 0L,
             nextRevisionDateMs = if (isCompleted) 0L else dateMs,
             status = status,
-            notes = notes,
             createdAt = now
         )
         revRef.set(revision).await()
@@ -855,8 +852,7 @@ open class RevisionRepository {
                 revisionCount = revisionNumber,
                 lastRevisionDateMs = 0L,
                 nextRevisionDateMs = nextDate,
-                status = "Pending",
-                notes = ""
+                status = "Pending"
             )
             nextRef.set(nextRev).await()
 
@@ -884,7 +880,7 @@ open class RevisionRepository {
             recordStudyTime(dateStr, true, durationMs)
         }
     }
-    suspend fun insertRevision(subjectId: String, chapterId: String, topicId: String, subjectName: String, chapterName: String, topicName: String, pattern: List<Int>, nextRevisionDateMs: Long, reminderTimeMins: Int, reminderTime: String, notes: String): Revision? {
+    suspend fun insertRevision(subjectId: String, chapterId: String, topicId: String, subjectName: String, chapterName: String, topicName: String, pattern: List<Int>, nextRevisionDateMs: Long, reminderTimeMins: Int, reminderTime: String): Revision? {
         if (userId.isEmpty()) return null
         var sName = subjectName
         var cName = chapterName
@@ -910,7 +906,6 @@ open class RevisionRepository {
             topicName = topicName,
             pattern = pattern,
             nextRevisionDateMs = nextRevisionDateMs,
-            notes = notes,
             status = "Pending"
         )
         ref.set(rev).await()
@@ -1228,7 +1223,7 @@ open class RevisionRepository {
         } catch (e: Exception) {}
     }
 
-    open suspend fun insertTopic(chapterId: String, name: String, difficulty: String = "Medium", estimatedRevisionTimeMins: Int = 30, notes: String = "", tags: List<String> = emptyList()) {
+    open suspend fun insertTopic(chapterId: String, name: String, difficulty: String = "Medium", estimatedRevisionTimeMins: Int = 30, tags: List<String> = emptyList()) {
         if (userId.isEmpty()) return
         val rDb = roomDb
         var resolvedSubjectId = rDb?.chapterDao()?.getChapterById(chapterId)?.subjectId ?: ""
@@ -1243,7 +1238,7 @@ open class RevisionRepository {
             }
         }
         val topicId = java.util.UUID.randomUUID().toString()
-        val topic = Topic(id = topicId, userId = userId, chapterId = chapterId, subjectId = resolvedSubjectId, name = name, difficulty = difficulty, estimatedRevisionTimeMins = estimatedRevisionTimeMins, notes = notes, tags = tags)
+        val topic = Topic(id = topicId, userId = userId, chapterId = chapterId, subjectId = resolvedSubjectId, name = name, difficulty = difficulty, estimatedRevisionTimeMins = estimatedRevisionTimeMins, tags = tags)
         if (rDb != null) {
             rDb.topicDao().insert(topic.toEntity())
             return
@@ -1253,10 +1248,10 @@ open class RevisionRepository {
         } catch (e: Exception) {}
     }
 
-    suspend fun insertTopicWithSubjectId(subjectId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, notes: String = "", tags: List<String> = emptyList()) {
+    suspend fun insertTopicWithSubjectId(subjectId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, tags: List<String> = emptyList()) {
         if (userId.isEmpty()) return
         val topicId = java.util.UUID.randomUUID().toString()
-        val topic = Topic(id = topicId, userId = userId, subjectId = subjectId, name = name, difficulty = difficulty, estimatedRevisionTimeMins = estimatedRevisionTimeMins, notes = notes, tags = tags)
+        val topic = Topic(id = topicId, userId = userId, subjectId = subjectId, name = name, difficulty = difficulty, estimatedRevisionTimeMins = estimatedRevisionTimeMins, tags = tags)
         val rDb = roomDb
         if (rDb != null) {
             rDb.topicDao().insert(topic.toEntity())
@@ -1267,7 +1262,7 @@ open class RevisionRepository {
         } catch (e: Exception) {}
     }
 
-    open suspend fun updateTopicDetails(topicId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, notes: String, tags: List<String> = emptyList()) {
+    open suspend fun updateTopicDetails(topicId: String, name: String, difficulty: String, estimatedRevisionTimeMins: Int, tags: List<String> = emptyList()) {
         if (userId.isEmpty()) return
         val rDb = roomDb
         if (rDb != null) {
@@ -1277,7 +1272,6 @@ open class RevisionRepository {
                     name = name,
                     difficulty = difficulty,
                     estimatedRevisionTimeMins = estimatedRevisionTimeMins,
-                    notes = notes,
                     tags = tags
                 )
                 rDb.topicDao().insert(domain.toEntity())
@@ -1288,7 +1282,6 @@ open class RevisionRepository {
             "name" to name,
             "difficulty" to difficulty,
             "estimatedRevisionTimeMins" to estimatedRevisionTimeMins,
-            "notes" to notes,
             "tags" to tags
         )
         try {
@@ -2428,9 +2421,9 @@ open class RevisionRepository {
         ref.set(Chapter(id = id, userId = userId, subjectId = subjectId, name = name, importance = importance)).await()
     }
 
-    suspend fun insertTopicWithId(id: String, subjectId: String, chapterId: String, name: String, difficulty: String = "Medium", estimatedRevisionTimeMins: Int = 30, notes: String = "", tags: List<String> = emptyList()) {
+    suspend fun insertTopicWithId(id: String, subjectId: String, chapterId: String, name: String, difficulty: String = "Medium", estimatedRevisionTimeMins: Int = 30, tags: List<String> = emptyList()) {
         if (userId.isEmpty()) return
-        val topic = Topic(id = id, userId = userId, chapterId = chapterId, subjectId = subjectId, name = name, difficulty = difficulty, estimatedRevisionTimeMins = estimatedRevisionTimeMins, notes = notes, tags = tags)
+        val topic = Topic(id = id, userId = userId, chapterId = chapterId, subjectId = subjectId, name = name, difficulty = difficulty, estimatedRevisionTimeMins = estimatedRevisionTimeMins, tags = tags)
         roomDb?.topicDao()?.insert(topic.toEntity())
         try {
             db.collection("topics").document(id).set(topic).await()
@@ -2449,7 +2442,6 @@ open class RevisionRepository {
         nextRevisionDateMs: Long,
         reminderTimeMins: Int,
         reminderTime: String,
-        notes: String,
         studyDate: String,
         studyTime: String,
         duration: Int,
@@ -2481,7 +2473,6 @@ open class RevisionRepository {
             topicName = topicName,
             pattern = pattern,
             nextRevisionDateMs = nextRevisionDateMs,
-            notes = notes,
             status = "Pending",
             studyDate = studyDate,
             studyTime = studyTime,

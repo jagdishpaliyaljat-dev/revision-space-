@@ -52,7 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 
 // Routes
-@Serializable object OfflineNotesRoute
 @Serializable object SplashRoute
 @Serializable object OnboardingRoute
 @Serializable object SignInRoute
@@ -518,7 +517,6 @@ fun AppNavigation(
                         onNavigateToWallet = { navController.navigate(CoinHistoryRoute) },
                         onNavigateToStreak = { navController.navigate(StreakDetailsRoute) },
                         onNavigateToSettings = { navController.navigate(SettingsRoute) },
-                        onNavigateToOfflineNotes = { navController.navigate(OfflineNotesRoute) },
                         onNavigateToNotifications = { navController.navigate(NotificationsRoute) },
                         onLogout = {
                             // Logging out must return to the login screen, not the dashboard.
@@ -557,9 +555,6 @@ fun AppNavigation(
         }
         composable<TopicDetailRoute> { backStackEntry ->
             TopicDetailScreenWrapper(viewModel, navController, backStackEntry)
-        }
-        composable<OfflineNotesRoute> {
-            com.example.ui.screens.subject.OfflineNotesScreen(navController = navController)
         }
         composable<TimerRoute> { backStackEntry ->
             TimerScreenWrapper(viewModel, navController, backStackEntry)

@@ -229,7 +229,6 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
 
     if (showAddDialog) {
         var name by remember { mutableStateOf("") }
-        var notes by remember { mutableStateOf("") }
         var tagsInput by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -244,12 +243,6 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
-                        value = notes,
-                        onValueChange = { notes = it },
-                        label = { Text("Notes (Optional)") }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
                         value = tagsInput,
                         onValueChange = { tagsInput = it },
                         label = { Text("Tags (comma separated)") },
@@ -261,7 +254,7 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                 Button(onClick = {
                     if (name.isNotBlank()) {
                         val tagsList = tagsInput.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                        viewModel.addTopic(chapterId, name, notes, tagsList)
+                        viewModel.addTopic(chapterId, name, tagsList)
                         showAddDialog = false
                     }
                 }) { Text("Add") }
@@ -275,7 +268,6 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
     if (showEditDialogFromList) {
         editingTopic?.let { topic ->
             var name by remember { mutableStateOf(topic.topicName) }
-            var notes by remember { mutableStateOf(topic.notes) }
             var tagsInput by remember { mutableStateOf(topic.tags.joinToString(", ")) }
             var difficulty by remember { mutableStateOf(topic.difficulty) }
             var timeInput by remember { mutableStateOf(topic.estimatedRevisionTimeMins.toString()) }
@@ -293,12 +285,6 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                             onValueChange = { name = it },
                             label = { Text("Topic Name") },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            value = notes,
-                            onValueChange = { notes = it },
-                            label = { Text("Notes (Optional)") },
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
@@ -344,7 +330,6 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                                 name = trimmedName,
                                 difficulty = difficulty,
                                 estimatedRevisionTimeMins = finalTime,
-                                notes = notes.trim(),
                                 tags = tagsList
                             )
                             showEditDialogFromList = false
