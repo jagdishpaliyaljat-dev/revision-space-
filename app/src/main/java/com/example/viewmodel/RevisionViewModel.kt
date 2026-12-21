@@ -1264,7 +1264,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
             )
         }
     }.catch { e: Throwable -> e.printStackTrace() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, com.example.data.AdminDashboardMetrics())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.example.data.AdminDashboardMetrics())
 
     init {
         if (repository.roomDb == null) {

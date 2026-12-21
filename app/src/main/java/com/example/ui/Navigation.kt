@@ -267,31 +267,31 @@ fun AppNavigation(
             startDestination = SplashRoute,
             modifier = Modifier.padding(bottom = if (showBottomBar) innerPadding.calculateBottomPadding() else 0.dp),
             enterTransition = {
-                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(300)) +
+                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
                 androidx.compose.animation.slideInHorizontally(
-                    initialOffsetX = { 300 },
-                    animationSpec = androidx.compose.animation.core.tween(300)
+                    initialOffsetX = { 140 },
+                    animationSpec = androidx.compose.animation.core.tween(180)
                 )
             },
             exitTransition = {
-                androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(250)) +
+                androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(140)) +
                 androidx.compose.animation.slideOutHorizontally(
-                    targetOffsetX = { -300 },
-                    animationSpec = androidx.compose.animation.core.tween(250)
+                    targetOffsetX = { -140 },
+                    animationSpec = androidx.compose.animation.core.tween(140)
                 )
             },
             popEnterTransition = {
-                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(300)) +
+                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
                 androidx.compose.animation.slideInHorizontally(
-                    initialOffsetX = { -300 },
-                    animationSpec = androidx.compose.animation.core.tween(300)
+                    initialOffsetX = { -140 },
+                    animationSpec = androidx.compose.animation.core.tween(180)
                 )
             },
             popExitTransition = {
-                androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(250)) +
+                androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(140)) +
                 androidx.compose.animation.slideOutHorizontally(
-                    targetOffsetX = { 300 },
-                    animationSpec = androidx.compose.animation.core.tween(250)
+                    targetOffsetX = { 140 },
+                    animationSpec = androidx.compose.animation.core.tween(140)
                 )
             }
         ) {

@@ -67,28 +67,28 @@ fun SplashScreen(isSetupComplete: Boolean, onTransitionComplete: () -> Unit) {
 
     LaunchedEffect(Unit) {
         logoAppeared = true
-        delay(220)
+        delay(100)
         textAppeared = true
         progressStarted = true
     }
 
     LaunchedEffect(isSetupComplete, textAppeared) {
         if (isSetupComplete && textAppeared) {
-            delay(1050)
+            delay(420)
             exitStarted = true
-            delay(320)
+            delay(180)
             onTransitionComplete()
         }
     }
 
     val logoScale by animateFloatAsState(
         targetValue = when {
-            exitStarted -> 1.08f
+            exitStarted -> 1.06f
             logoAppeared -> 1f
-            else -> 0.72f
+            else -> 0.78f
         },
         animationSpec = tween(
-            durationMillis = if (exitStarted) 300 else 650,
+            durationMillis = if (exitStarted) 180 else 420,
             easing = if (exitStarted) FastOutSlowInEasing else EaseOutBack
         ),
         label = "splash_logo_scale"
@@ -96,25 +96,25 @@ fun SplashScreen(isSetupComplete: Boolean, onTransitionComplete: () -> Unit) {
 
     val contentAlpha by animateFloatAsState(
         targetValue = if (exitStarted) 0f else if (logoAppeared) 1f else 0f,
-        animationSpec = tween(durationMillis = if (exitStarted) 300 else 500),
+        animationSpec = tween(durationMillis = if (exitStarted) 180 else 320),
         label = "splash_content_alpha"
     )
 
     val textAlpha by animateFloatAsState(
         targetValue = if (exitStarted) 0f else if (textAppeared) 1f else 0f,
-        animationSpec = tween(durationMillis = 480, easing = EaseOutCubic),
+        animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
         label = "splash_text_alpha"
     )
 
     val textOffsetY by animateFloatAsState(
-        targetValue = if (textAppeared) 0f else 18f,
-        animationSpec = tween(durationMillis = 520, easing = EaseOutCubic),
+        targetValue = if (textAppeared) 0f else 14f,
+        animationSpec = tween(durationMillis = 320, easing = EaseOutCubic),
         label = "splash_text_offset"
     )
 
     val progressFraction by animateFloatAsState(
         targetValue = if (progressStarted) 1f else 0f,
-        animationSpec = tween(durationMillis = 980, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
         label = "splash_progress"
     )
 

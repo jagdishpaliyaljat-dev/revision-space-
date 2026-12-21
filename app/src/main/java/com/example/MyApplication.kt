@@ -60,10 +60,12 @@ class MyApplication : Application() {
         // best-effort in RevisionRepository (sign-in does not fail when a cached
         // document is missing) and Navigation treats offline errors as success.
 
-        try {
-            applyNotificationSchedules()
-        } catch (e: Exception) {
-            e.printStackTrace()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                applyNotificationSchedules()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.os.Bundle
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import android.os.Build
 import android.Manifest
 import android.content.pm.PackageManager
@@ -97,16 +99,19 @@ class MainActivity : ComponentActivity() {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val globalConfig by viewModel.globalConfig.collectAsState(initial = null)
                 val profile by viewModel.currentUserProfile.collectAsState(initial = null)
-                val metrics by viewModel.dashboardMetrics.collectAsState(initial = null)
-                
-                LaunchedEffect(metrics) {
-                    metrics?.let {
-                        try {
-                            me.leolin.shortcutbadger.ShortcutBadger.applyCount(context, it.todayDue.size)
-                        } catch (e: Exception) {
-                            e.printStackTrace()
+
+                // Collect only the due count so dashboard metric updates do not recompose the root UI tree.
+                LaunchedEffect(Unit) {
+                    viewModel.dashboardMetrics
+                        .map { it.todayDue.size }
+                        .distinctUntilChanged()
+                        .collect { dueCount ->
+                            try {
+                                me.leolin.shortcutbadger.ShortcutBadger.applyCount(context, dueCount)
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
                         }
-                    }
                 }
                 
                 var showGoalReachedNotification by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
