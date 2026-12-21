@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Revision Space Design Tokens (v2)
+ * SmartRevise Design Tokens (v2)
  * ---------------------------------------------------------------
  * Single source of truth for the visual language of the app.
  * Screens should prefer these tokens over raw hex values so that

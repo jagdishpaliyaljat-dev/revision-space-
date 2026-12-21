@@ -152,7 +152,7 @@ fun LoginScreen(
             }
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Revision Space",
+                text = "SmartRevise",
                 color = Color.White,
                 fontWeight = FontWeight.Black,
                 fontSize = 30.sp,

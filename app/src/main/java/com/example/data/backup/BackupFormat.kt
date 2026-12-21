@@ -19,7 +19,7 @@ import java.util.Locale
 class BackupFormatException(message: String) : IllegalArgumentException(message)
 
 /**
- * A validated, in-memory representation of a Revision Space backup file.
+ * A validated, in-memory representation of a SmartRevise backup file.
  *
  * Rows are stored as plain JSON values (no typed DTOs) so that the backup keeps
  * working when the database gains or loses columns in a future release: unknown
@@ -229,7 +229,7 @@ object BackupFormat {
 
         val magic = (root["format"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (magic != MAGIC) {
-            throw BackupFormatException("This file was not created by Revision Space.")
+            throw BackupFormatException("This file was not created by SmartRevise.")
         }
 
         val version = (root["version"] as? JsonPrimitive)?.intOrNull
@@ -239,7 +239,7 @@ object BackupFormat {
         }
         if (version > VERSION) {
             throw BackupFormatException(
-                "This backup was created by a newer version of Revision Space. Please update the app and try again."
+                "This backup was created by a newer version of SmartRevise. Please update the app and try again."
             )
         }
 

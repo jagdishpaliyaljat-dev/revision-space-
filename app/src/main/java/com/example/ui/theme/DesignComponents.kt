@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Shared polished UI primitives for Revision Space.
+ * Shared polished UI primitives for SmartRevise.
  * Keeps cards, section headers, icon badges, and empty states visually
  * consistent in both light and dark modes across every screen.
  */

@@ -140,7 +140,7 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(
-                            text = "Revision Space",
+                            text = "SmartRevise",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = PrimaryAdmin)
                         )
                         Text(

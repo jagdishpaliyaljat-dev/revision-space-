@@ -60,7 +60,7 @@ fun ForceUpdateScreen() {
             Spacer(modifier = Modifier.height(24.dp))
             Text("Update Required", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Your app version is no longer supported. Please update to the latest version to continue using Revision Space.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text("Your app version is no longer supported. Please update to the latest version to continue using SmartRevise.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

@@ -82,7 +82,7 @@ private val AppShapes = Shapes(
 @Composable
 fun RevisionSpaceTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
-  // Dynamic color stays off so the Revision Space brand remains recognisable.
+  // Dynamic color stays off so the SmartRevise brand remains recognisable.
   dynamicColor: Boolean = false,
   content: @Composable () -> Unit,
 ) {

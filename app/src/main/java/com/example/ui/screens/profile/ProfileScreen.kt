@@ -1754,10 +1754,10 @@ fun ReferralSection(
                         onClick = {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Join Revision Space")
+                                putExtra(Intent.EXTRA_SUBJECT, "Join SmartRevise")
                                 putExtra(
                                     Intent.EXTRA_TEXT,
-                                    "Elevate your study schedules and earn cash in Revision Space! Sign up using my referral code '$referralCode' to get Free Coins! Download now!"
+                                    "Elevate your study schedules and earn cash in SmartRevise! Sign up using my referral code '$referralCode' to get Free Coins! Download now!"
                                 )
                             }
                             context.startActivity(Intent.createChooser(shareIntent, "Share Referral Link"))

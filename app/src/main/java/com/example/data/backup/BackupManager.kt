@@ -198,7 +198,7 @@ object BackupManager {
                 if (read <= 0) break
                 total += read
                 if (total > MAX_FILE_BYTES) {
-                    throw BackupFormatException("This file is too large to be a Revision Space backup.")
+                    throw BackupFormatException("This file is too large to be a SmartRevise backup.")
                 }
                 out.write(buffer, 0, read)
             }

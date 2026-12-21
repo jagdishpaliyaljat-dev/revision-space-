@@ -625,7 +625,7 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                 subtitle = if (importInProgress) {
                     "Reading backup file…"
                 } else {
-                    "Restore from a Revision Space backup file"
+                    "Restore from a SmartRevise backup file"
                 },
                 testTag = "settings_import_data_item",
                 onClick = {
@@ -994,7 +994,7 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Column {
-                    Text("Revision Space", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                    Text("SmartRevise", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                     Text(
                         "Version ${BuildConfig.VERSION_NAME}",
                         fontSize = 11.sp,
@@ -1274,7 +1274,7 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                     Text(message, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Your current data was not changed. Choose a backup file created by Revision Space (Export Data).",
+                        "Your current data was not changed. Choose a backup file created by SmartRevise (Export Data).",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
