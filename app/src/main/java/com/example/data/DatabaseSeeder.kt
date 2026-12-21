@@ -5,7 +5,6 @@ import com.example.data.local.AppNotificationEntity
 import com.example.data.local.ChapterEntity
 import com.example.data.local.CoinTransactionEntity
 import com.example.data.local.ExamEntity
-import com.example.data.local.FlashcardEntity
 import com.example.data.local.StudyLogEntity
 import com.example.data.local.SubjectEntity
 import com.example.data.local.SubjectTestEntity
@@ -320,7 +319,6 @@ object DatabaseSeeder {
      * - Sample coin transactions (earnings + spending)
      * - Sample notifications (5 items)
      * - Sample user profile with realistic stats
-     * - Sample flashcards for key topics
      * - Sample exams (JEE, NEET, Rajasthan PSC)
      * - Sample subject tests
      */
@@ -409,71 +407,12 @@ object DatabaseSeeder {
                 }
             }
 
-            // 4. Insert sample flashcards for the first subject
-            logProgress("Seeding flashcards...", 0.2f)
             val subjectDao = db.subjectDao()
             val subjectList = subjectDao.getSubjectsList(uid)
             if (subjectList.isNotEmpty()) {
                 val subjectId = subjectList[0].id
-                val flashcardsToInsert = listOf(
-                    FlashcardEntity(
-                        id = java.util.UUID.randomUUID().toString(),
-                        userId = uid,
-                        subjectId = subjectId,
-                        chapterId = "",
-                        topicId = "",
-                        front = "What is a Linear Equation?",
-                        back = "An equation where the highest power of the variable is 1. Example: 2x + 3 = 7.",
-                        hint = "Basic algebraic definition",
-                        difficulty = "Easy",
-                        intervalDays = 1,
-                        easeFactor = 2.5f,
-                        repetitionCount = 0,
-                        lapses = 0,
-                        nextReviewDateMs = now + Random.nextLong(86400000, 604800000),
-                        lastReviewedMs = now - Random.nextLong(86400000, 604800000),
-                        createdAtMs = now - Random.nextLong(0, 2592000000L)
-                    ),
-                    FlashcardEntity(
-                        id = java.util.UUID.randomUUID().toString(),
-                        userId = uid,
-                        subjectId = subjectId,
-                        chapterId = "",
-                        topicId = "",
-                        front = "Pythagoras Theorem",
-                        back = "In a right-angled triangle, a² + b² = c², where c is the hypotenuse.",
-                        hint = "Right triangle relation",
-                        difficulty = "Medium",
-                        intervalDays = 3,
-                        easeFactor = 2.5f,
-                        repetitionCount = 2,
-                        lapses = 0,
-                        nextReviewDateMs = now + Random.nextLong(86400000, 1209600000L),
-                        lastReviewedMs = now - Random.nextLong(86400000, 604800000),
-                        createdAtMs = now - Random.nextLong(0, 2592000000L)
-                    ),
-                    FlashcardEntity(
-                        id = java.util.UUID.randomUUID().toString(),
-                        userId = uid,
-                        subjectId = subjectId,
-                        chapterId = "",
-                        topicId = "",
-                        front = "Photosynthesis Equation",
-                        back = "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (using light energy)",
-                        hint = "Chemical equation",
-                        difficulty = "Easy",
-                        intervalDays = 7,
-                        easeFactor = 2.5f,
-                        repetitionCount = 1,
-                        lapses = 0,
-                        nextReviewDateMs = now + Random.nextLong(1209600000, 2592000000L),
-                        lastReviewedMs = now - Random.nextLong(86400000, 604800000),
-                        createdAtMs = now - Random.nextLong(0, 2592000000L)
-                    )
-                )
-                db.flashcardDao().insertAll(flashcardsToInsert)
 
-                // 5. Insert study logs
+                // 4. Insert study logs
                 logProgress("Seeding study logs...", 0.3f)
                 for (logDef in SAMPLE_STUDY_LOGS) {
                     db.studyLogDao().insert(
@@ -491,7 +430,7 @@ object DatabaseSeeder {
                     )
                 }
 
-                // 6. Insert coin transactions
+                // 5. Insert coin transactions
                 logProgress("Seeding coin transactions...", 0.4f)
                 for (txnDef in SAMPLE_COIN_TRANSACTIONS) {
                     db.coinTransactionDao().insert(
@@ -506,7 +445,7 @@ object DatabaseSeeder {
                     )
                 }
 
-                // 7. Insert notifications
+                // 6. Insert notifications
                 logProgress("Seeding notifications...", 0.5f)
                 for (notifDef in SAMPLE_NOTIFICATIONS) {
                     db.appNotificationDao().insert(
@@ -527,7 +466,7 @@ object DatabaseSeeder {
                     )
                 }
 
-                // 8. Insert exams
+                // 7. Insert exams
                 logProgress("Seeding exam countdowns...", 0.6f)
                 val demoExams = listOf(
                     ExamEntity(
@@ -571,7 +510,7 @@ object DatabaseSeeder {
                     db.examDao().insert(exam)
                 }
 
-                // 9. Insert subject tests
+                // 8. Insert subject tests
                 logProgress("Seeding subject tests...", 0.7f)
                 val testData = listOf(
                     SubjectTestEntity(
