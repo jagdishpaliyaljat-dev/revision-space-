@@ -26,14 +26,10 @@ class BootReceiver : BroadcastReceiver() {
             val savedPaused = prefs.getBoolean("is_paused", false)
             val nowAbsolute = System.currentTimeMillis()
 
-            // Only start the foreground service if there is an active or paused timer session to restore
+            // Only start the timer service if there is an active or paused timer session to restore
             if (savedDuration > 0L && (savedAbsoluteTarget > nowAbsolute || savedPaused)) {
                 val serviceIntent = Intent(context, FocusTimerService::class.java)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(serviceIntent)
-                } else {
-                    context.startService(serviceIntent)
-                }
+                runCatching { context.startService(serviceIntent) }
             }
         } catch (e: Exception) {
             e.printStackTrace()

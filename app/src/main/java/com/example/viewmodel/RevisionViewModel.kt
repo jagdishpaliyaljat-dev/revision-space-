@@ -770,11 +770,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
             try {
                 context.startService(intent)
             } catch (e: Exception) {
-                try {
-                    androidx.core.content.ContextCompat.startForegroundService(context, intent)
-                } catch (e2: Exception) {
-                    e2.printStackTrace()
-                }
+                e.printStackTrace()
             }
         } catch (e: Exception) {
             // Context unavailable in unit tests; state flows are already updated above
@@ -1642,14 +1638,10 @@ fun addTopic(chapterId: String, name: String, notes: String, tags: List<String> 
         }
         try {
             context.startService(intent)
-        } catch (e: Exception ) {
-            try {
-                androidx.core.content.ContextCompat.startForegroundService(context, intent)
-            } catch (e2: Exception) {
-                e2.printStackTrace()
-                isRunning.value = false
-                isPaused.value = false
-            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            isRunning.value = false
+            isPaused.value = false
         }
     }
 
