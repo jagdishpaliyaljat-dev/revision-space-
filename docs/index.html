@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — SmartRevise</title>
+  <style>
+    :root {
+      --bg: #f6f4fd;
+      --surface: #ffffff;
+      --ink: #18152b;
+      --muted: #5e5873;
+      --brand: #6d28d9;
+      --border: #e6e0f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 24px 16px 48px;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+    }
+    .badge {
+      display: inline-block;
+      background: #ede9fe;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    h2 { margin: 28px 0 10px; font-size: 18px; color: var(--brand); }
+    p, li { font-size: 15px; color: #2b2740; }
+    ul { padding-left: 20px; }
+    code {
+      background: #f0ecfe;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    a { color: var(--brand); }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="badge">SmartRevise</span>
+    <h1>Privacy Policy</h1>
+    <p class="meta">
+      <strong>Last updated:</strong> December 21, 2026 &middot;
+      <strong>Package:</strong> <code>com.smartrevise.app</code> &middot;
+      <strong>Contact:</strong> <a href="mailto:zdpaliyal@gmail.com">zdpaliyal@gmail.com</a>
+    </p>
+
+    <h2>1. Overview</h2>
+    <p>
+      SmartRevise ("we", "our", or "us") is a study revision and progress tracking application designed
+      to help students organize subjects, schedule spaced repetition revisions, run focus sessions, and
+      track exam preparation. This Privacy Policy explains what information we collect, how we use it,
+      how it is stored, and how you can control or delete your data.
+    </p>
+
+    <h2>2. Information We Collect</h2>
+    <ul>
+      <li><strong>Account Information (optional &mdash; only when you sign in with Google):</strong> Name, email address, Google profile photo URL, and unique Firebase User ID (UID). If you choose <em>Continue as Guest</em>, your study data stays locally on your device.</li>
+      <li><strong>Study &amp; Productivity Data:</strong> Subjects, chapters, topics, revision schedules, exam countdowns, mock test scores, daily study logs, focus session counts, streaks, and in-app coin records.</li>
+      <li><strong>Profile Photo (optional):</strong> If you upload or take a profile picture, it is stored in Firebase Storage or encoded locally on your device solely to display inside your profile.</li>
+      <li><strong>Notifications &amp; App Activity:</strong> Optional push notification token (FCM) to deliver study reminders or announcements, and basic activity timestamps to maintain streaks and account security.</li>
+    </ul>
+    <p>We do <strong>not</strong> sell your personal data to third parties.</p>
+
+    <h2>3. How We Use Your Information</h2>
+    <ul>
+      <li>Provide core app features (spaced repetition scheduling, reminders, focus timers, analytics, and progress tracking).</li>
+      <li>Synchronize and back up your study data across devices when signed in.</li>
+      <li>Display leaderboards, streaks, badges, and referral progress inside the app.</li>
+      <li>Improve app reliability, security, and prevent abuse.</li>
+      <li>Respond to user support requests.</li>
+    </ul>
+
+    <h2>4. Third-Party Services</h2>
+    <p>SmartRevise relies on trusted Google services:</p>
+    <ul>
+      <li>Firebase Authentication (Google Sign-In)</li>
+      <li>Cloud Firestore (cloud database for signed-in accounts)</li>
+      <li>Firebase Storage (optional profile photo storage)</li>
+      <li>Google Play Services</li>
+    </ul>
+    <p>
+      Each service processes data under Google's Privacy Policy:
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a>
+    </p>
+
+    <h2>5. Offline Storage &amp; Security</h2>
+    <ul>
+      <li>Study data is stored locally on your device using Android Room (SQLite) so SmartRevise works offline.</li>
+      <li>Data transmitted to Firebase services is encrypted in transit using HTTPS/TLS.</li>
+      <li>Firestore security rules restrict users to reading and modifying only their own private study records.</li>
+    </ul>
+
+    <h2>6. Data Retention &amp; Account Deletion</h2>
+    <p>
+      You can clear demo/sample data, export backups, restore backups, or log out from inside the app at any time.
+      To request permanent deletion of your account and associated cloud data, email
+      <a href="mailto:zdpaliyal@gmail.com">zdpaliyal@gmail.com</a> with the subject line
+      <strong>"Account Deletion Request &mdash; SmartRevise"</strong> and your registered Google email address.
+      Requests are processed within 30 days. Uninstalling the app removes local device storage.
+    </p>
+
+    <h2>7. Children's Privacy</h2>
+    <p>
+      SmartRevise is intended for students aged 13 and older. We do not knowingly collect personal
+      information from children under 13 without parental consent. If you believe a child under 13
+      has provided personal data, please contact us so we can remove it promptly.
+    </p>
+
+    <h2>8. Changes to This Policy</h2>
+    <p>
+      We may update this Privacy Policy from time to time. Any updates will be published at this same URL
+      with a revised "Last updated" date.
+    </p>
+
+    <h2>9. Contact Us</h2>
+    <p>
+      Email: <a href="mailto:zdpaliyal@gmail.com">zdpaliyal@gmail.com</a><br />
+      App: SmartRevise (<code>com.smartrevise.app</code>)
+    </p>
+
+    <footer>
+      &copy; 2026 SmartRevise. All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>
