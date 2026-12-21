@@ -301,18 +301,8 @@ fun AppNavigation(
             SplashScreen(
                 isSetupComplete = true,
                 onTransitionComplete = {
-                    // Show the login screen on first launch so real Google sign-in can be used.
-                    // If the user is already signed in (or previously continued as guest), go
-                    // straight to the dashboard so they are never blocked by the login screen.
-                    val destination = try {
-                        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null ||
-                            contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-                                .getBoolean("guest_continue", false)
-                        ) DashboardRoute else SignInRoute
-                    } catch (e: Exception) {
-                        SignInRoute
-                    }
-                    navController.navigate(destination) { popUpTo(SplashRoute) { inclusive = true } }
+                    // Local-only mode: no login screen required; all data is stored locally in Room.
+                    navController.navigate(DashboardRoute) { popUpTo(SplashRoute) { inclusive = true } }
                 }
             )
         }
@@ -397,8 +387,8 @@ fun AppNavigation(
                         onNavigateToOfflineNotes = { navController.navigate(OfflineNotesRoute) },
                         onNavigateToNotifications = { navController.navigate(NotificationsRoute) },
                         onLogout = {
-                            // Logging out must return to the login screen, not the dashboard.
-                            navController.navigate(SignInRoute) {
+                            // Local-only mode: no login wall to return to.
+                            navController.navigate(DashboardRoute) {
                                 popUpTo(0) { inclusive = true }
                             }
                         },

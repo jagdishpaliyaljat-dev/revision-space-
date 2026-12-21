@@ -13,7 +13,7 @@ This user works from a mobile/resource-constrained device. **Do not run full Gra
 - **UI:** Jetpack Compose + Material 3, type-safe `@Serializable` routes in `app/src/main/java/com/example/ui/Navigation.kt`
 - **Drawer:** `app/src/main/java/com/example/ui/components/AppDrawer.kt` — always import new routes from `com.example.ui.*`
 - **Local DB:** Room (`EntitiesAndDaos.kt`) via KSP2. Note that `SubjectDao.getSubjects(...)` returns `SubjectEntity` (do **not** call `.toEntity()` on an entity instance).
-- **Sync/Backend:** Firebase Auth, Firestore (`firestore.rules`), Storage, AI, App Check, Cloud Functions (`functions/`).
+- **Storage & Auth:** **Local-only mode** — app launches directly from `SplashRoute` to `DashboardRoute` with no login screen or logout buttons. All study data is stored locally in Room (`offline_database`) under `"offline_user"`, and Firestore network sync is disabled in `MyApplication.kt`.
 - **Secrets:** Managed via Secrets Gradle Plugin reading `.env` (fallback `.env.example`).
 
 ## CI Workflow

@@ -19,6 +19,13 @@ Smart study revision and progress tracking Android app built with Kotlin, Jetpac
 - `public_apk/` — Published APK archive
 - `.github/workflows/build-apk.yml` — GitHub Actions CI for debug APK build & unit tests
 
+## Storage & Auth Mode
+
+Revision Space runs in **local-only mode**:
+- Opens directly from Splash to Dashboard (**no login required**, logout buttons removed).
+- All study data is stored locally on-device in **Room (`offline_database`)** under `offline_user`.
+- Firestore network sync is disabled (`disableNetwork()`) in `MyApplication.kt`.
+
 ## Environment Setup
 
 1. Copy `.env.example` to `.env` (gitignored) and set `GEMINI_API_KEY` and Firebase values.

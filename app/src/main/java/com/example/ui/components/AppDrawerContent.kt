@@ -287,22 +287,6 @@ fun AppDrawerContent(
                 onClick = { goTo(DrawerDestination.Help) }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-            DrawerDivider()
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // ---------- account ----------
-            DrawerNavItem(
-                icon = Icons.Outlined.Logout,
-                label = "Logout",
-                selected = false,
-                danger = true,
-                onClick = {
-                    onLogoutClick()
-                    closeDrawer()
-                }
-            )
-
             Spacer(modifier = Modifier.height(18.dp))
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
         }
