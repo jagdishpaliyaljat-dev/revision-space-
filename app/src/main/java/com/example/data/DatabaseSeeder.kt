@@ -14,6 +14,7 @@ import com.example.data.local.UserProfileEntity
 import com.example.viewmodel.RevisionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 object DatabaseSeeder {
     private val SEEDED_SUBJECT_NAMES = setOf(
