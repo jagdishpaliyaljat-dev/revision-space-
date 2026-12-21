@@ -34,6 +34,22 @@ open class RevisionRepository {
 
     val userIdFlow: Flow<String> = flowOf(userId)
 
+    /** Real-time Firebase Auth UID stream (used for Firestore admin/cloud reads without disturbing Room offline keys). */
+    val authUidFlow: Flow<String> = callbackFlow {
+        val firebaseAuth = auth
+        if (firebaseAuth == null) {
+            trySend("")
+            close()
+            return@callbackFlow
+        }
+        val listener = FirebaseAuth.AuthStateListener { fa ->
+            trySend(fa.currentUser?.uid.orEmpty())
+        }
+        trySend(firebaseAuth.currentUser?.uid.orEmpty())
+        firebaseAuth.addAuthStateListener(listener)
+        awaitClose { firebaseAuth.removeAuthStateListener(listener) }
+    }
+
     val globalConfig: Flow<GlobalAppConfig> = flowOf(GlobalAppConfig())
 
     suspend fun updateGlobalConfig(updates: Map<String, Any>) {
@@ -2502,18 +2518,29 @@ open class RevisionRepository {
         } catch (e: Exception) {}
     }
 
-    open fun getAllUsersProfiles(): Flow<List<UserProfile>> = userIdFlow.flatMapLatest { uid ->
-        if (uid.isEmpty()) flowOf(emptyList())
+    open fun getAllUsersProfiles(): Flow<List<UserProfile>> = authUidFlow.flatMapLatest { authUid ->
+        if (authUid.isEmpty()) flowOf(emptyList())
         else callbackFlow {
-            val listener = db.collection("users").whereEqualTo("id", uid).addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
-            if (error != null) {
-                trySend(emptyList())
-                return@addSnapshotListener
-            }
-            val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(UserProfile::class.java) } catch (e: Exception) { e.printStackTrace(); null } } ?: emptyList()
-            trySend(list)
-        }
-        awaitClose { listener.remove() }
+            val listener = db.collection("users")
+                .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                    if (error != null) {
+                        android.util.Log.e("RevisionRepository", "getAllUsersProfiles listener error", error)
+                        trySend(emptyList())
+                        return@addSnapshotListener
+                    }
+                    val list = snapshot?.documents?.mapNotNull { doc ->
+                        try {
+                            doc.toObject(UserProfile::class.java)?.let { profile ->
+                                if (profile.id.isBlank()) profile.copy(id = doc.id) else profile
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("RevisionRepository", "Failed parsing user doc ${doc.id}", e)
+                            null
+                        }
+                    }?.sortedByDescending { it.lastActiveTimeMs } ?: emptyList()
+                    trySend(list)
+                }
+            awaitClose { listener.remove() }
         }
     }
 
@@ -3296,19 +3323,29 @@ open class RevisionRepository {
         }
     }
 
-    fun getAdminLogs(): Flow<List<AdminLog>> = userIdFlow.flatMapLatest { uid ->
-        if (uid.isEmpty()) flowOf(emptyList())
+    fun getAdminLogs(): Flow<List<AdminLog>> = authUidFlow.flatMapLatest { authUid ->
+        if (authUid.isEmpty()) flowOf(emptyList())
         else callbackFlow {
-            val listener = db.collection("admin_logs").whereEqualTo("adminId", uid)
+            val listener = db.collection("admin_logs")
                 .addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
-                if (error != null) {
-                    trySend(emptyList())
-                    return@addSnapshotListener
+                    if (error != null) {
+                        android.util.Log.e("RevisionRepository", "getAdminLogs listener error", error)
+                        trySend(emptyList())
+                        return@addSnapshotListener
+                    }
+                    val list = snapshot?.documents?.mapNotNull { doc ->
+                        try {
+                            doc.toObject(AdminLog::class.java)?.let { log ->
+                                if (log.id.isBlank()) log.copy(id = doc.id) else log
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("RevisionRepository", "Failed parsing admin_log ${doc.id}", e)
+                            null
+                        }
+                    }?.sortedByDescending { it.timestampMs } ?: emptyList()
+                    trySend(list)
                 }
-                val list = snapshot?.documents?.mapNotNull { doc -> try { doc.toObject(AdminLog::class.java) } catch (e: Exception) { e.printStackTrace(); null } } ?: emptyList() ?: emptyList()
-                trySend(list)
-            }
-        awaitClose { listener.remove() }
+            awaitClose { listener.remove() }
         }
     }
 
