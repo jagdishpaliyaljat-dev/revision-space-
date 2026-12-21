@@ -79,7 +79,7 @@ fun AppBottomNavigationBar(
     onNavigateToTodoList: () -> Unit,
     onNavigateToProfile: () -> Unit
 ) {
-    val barShape = RoundedCornerShape(32.dp)
+    val barShape = RoundedCornerShape(38.dp)
     val midnightBrush = Brush.verticalGradient(
         colors = listOf(
             Color(0xFF1A1538),
@@ -98,13 +98,13 @@ fun AppBottomNavigationBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .height(77.dp)
                 .shadow(
                     elevation = 24.dp,
                     shape = barShape,
@@ -115,7 +115,7 @@ fun AppBottomNavigationBar(
                 .clip(barShape)
                 .background(midnightBrush, barShape)
                 .border(1.dp, borderBrush, barShape)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -230,8 +230,8 @@ private fun ExpandingPillNavItem(
             )
         )
         .padding(
-            horizontal = if (isSelected) 15.dp else 11.dp,
-            vertical = 11.dp
+            horizontal = if (isSelected) 18.dp else 13.dp,
+            vertical = 13.dp
         )
         .testTag(testTag)
 
@@ -245,7 +245,7 @@ private fun ExpandingPillNavItem(
             contentDescription = label,
             tint = iconTint,
             modifier = Modifier
-                .size(21.dp)
+                .size(25.dp)
                 .scale(iconScale)
         )
 
@@ -264,11 +264,11 @@ private fun ExpandingPillNavItem(
             )
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(7.dp))
                 Text(
                     text = label,
                     color = Color.White,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.2.sp,
                     maxLines = 1,
