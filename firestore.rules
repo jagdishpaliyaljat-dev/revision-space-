@@ -61,11 +61,6 @@ service cloud.firestore {
       allow create: if isSignedIn() && (request.auth.uid == request.resource.data.userId || isAdmin());
     }
 
-    match /flashcards/{flashcardId} {
-      allow read, update, delete: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
-      allow create: if isSignedIn() && (request.auth.uid == request.resource.data.userId || isAdmin());
-    }
-
     match /subject_tests/{testId} {
       allow read, update, delete: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
       allow create: if isSignedIn() && (request.auth.uid == request.resource.data.userId || isAdmin());

@@ -101,7 +101,6 @@ import com.example.data.AdminLog
 import com.example.data.Chapter
 import com.example.data.CoinTransaction
 import com.example.data.ExamCountdown
-import com.example.data.Flashcard
 import com.example.data.ReferralRecord
 import com.example.data.StudyLog
 import com.example.data.Subject
@@ -137,7 +136,6 @@ fun AdminUser360Screen(
     val topics by viewModel.getAdminTopics(userId).collectAsState(initial = emptyList())
     val exams by viewModel.getAdminExams(userId).collectAsState(initial = emptyList())
     val tests by viewModel.getAdminSubjectTests(userId).collectAsState(initial = emptyList())
-    val flashcards by viewModel.getAdminFlashcards(userId).collectAsState(initial = emptyList())
     val studyLogs by viewModel.getAdminStudyLogs(userId).collectAsState(initial = emptyList())
     val coinHistory by viewModel.getAdminCoinHistory(userId).collectAsState(initial = emptyList())
     val referrals by viewModel.getAdminReferrals(userId).collectAsState(initial = emptyList())
@@ -574,7 +572,6 @@ fun AdminUser360Screen(
                             topics = topics.size,
                             exams = exams.size,
                             tests = tests.size,
-                            flashcards = flashcards.size,
                             referrals = referrals.size,
                             withdrawals = withdrawals.size
                         )
@@ -586,7 +583,7 @@ fun AdminUser360Screen(
 
                 1 -> {
                     item {
-                        StudyProgressOverviewCard(subjects = subjects, chapters = chapters, topics = topics, flashcards = flashcards)
+                        StudyProgressOverviewCard(subjects = subjects, chapters = chapters, topics = topics)
                     }
                     if (exams.isNotEmpty()) {
                         item {
@@ -603,7 +600,7 @@ fun AdminUser360Screen(
                             StudyTopicsCard(topics = topics)
                         }
                     }
-                    if (subjects.isEmpty() && topics.isEmpty() && exams.isEmpty() && flashcards.isEmpty()) {
+                    if (subjects.isEmpty() && topics.isEmpty() && exams.isEmpty()) {
                         item { Empty360Card("No study data synced for this user yet.") }
                     }
                 }
@@ -1008,7 +1005,6 @@ private fun OverviewDataSummaryCard(
     topics: Int,
     exams: Int,
     tests: Int,
-    flashcards: Int,
     referrals: Int,
     withdrawals: Int
 ) {
@@ -1021,7 +1017,6 @@ private fun OverviewDataSummaryCard(
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MiniStat(Modifier.weight(1f), "Tests", "$tests")
-            MiniStat(Modifier.weight(1f), "Cards", "$flashcards")
             MiniStat(Modifier.weight(1f), "Referrals", "$referrals")
             MiniStat(Modifier.weight(1f), "Payouts", "$withdrawals")
         }
@@ -1060,16 +1055,12 @@ private fun OverviewFocusSettingsCard(userProfile: UserProfile?) {
 private fun StudyProgressOverviewCard(
     subjects: List<Subject>,
     chapters: List<Chapter>,
-    topics: List<Topic>,
-    flashcards: List<Flashcard>
+    topics: List<Topic>
 ) {
     val completed = topics.count { it.status.equals("REVISED", true) || it.status.equals("Complete", true) || it.studyCompleted }
     val progress = if (topics.isNotEmpty()) completed.toFloat() / topics.size else 0f
-    val now = System.currentTimeMillis()
-    val masteredCards = flashcards.count { it.repetitionCount >= 3 }
-    val dueCards = flashcards.count { it.nextReviewDateMs in 1..now }
 
-    SectionCard(title = "Syllabus & Flashcards", icon = Icons.Rounded.MenuBook) {
+    SectionCard(title = "Syllabus", icon = Icons.Rounded.MenuBook) {
         InfoRow("Overall Topic Completion", "${(progress * 100).toInt()}% ($completed / ${topics.size})")
         LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
@@ -1081,7 +1072,6 @@ private fun StudyProgressOverviewCard(
             trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
         InfoRow("Subjects / Chapters", "${subjects.size} subjects • ${chapters.size} chapters")
-        InfoRow("Flashcards", "${flashcards.size} total • $masteredCards mastered • $dueCards due")
     }
 }
 

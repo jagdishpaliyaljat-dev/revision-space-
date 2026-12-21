@@ -18,10 +18,9 @@ import androidx.room.TypeConverters
         SubjectTestEntity::class,
         QuickTaskEntity::class,
         CoinTransactionEntity::class,
-        AppNotificationEntity::class,
-        FlashcardEntity::class
+        AppNotificationEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 @TypeConverters(RoomConverters::class)
@@ -39,7 +38,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun quickTaskDao(): QuickTaskDao
     abstract fun coinTransactionDao(): CoinTransactionDao
     abstract fun appNotificationDao(): AppNotificationDao
-    abstract fun flashcardDao(): FlashcardDao
 
     companion object {
         val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
@@ -96,6 +94,12 @@ abstract class AppDatabase : RoomDatabase() {
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_userId_topicId` ON `flashcards` (`userId`, `topicId`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_userId_nextReviewDateMs` ON `flashcards` (`userId`, `nextReviewDateMs`)")
+            }
+        }
+
+        val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `flashcards`")
             }
         }
     }
