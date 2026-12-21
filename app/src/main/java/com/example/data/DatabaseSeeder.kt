@@ -325,6 +325,7 @@ object DatabaseSeeder {
     suspend fun generateComprehensive(
         viewModel: RevisionViewModel? = null,
         context: android.content.Context? = try { com.example.MyApplication.instance.applicationContext } catch (e: Throwable) { null },
+        preserveExistingProfile: Boolean = false,
         onSuccess: () -> Unit = {},
         onFailure: (Exception) -> Unit = {},
         logProgress: (String, Float) -> Unit = { _, _ -> }
@@ -538,35 +539,39 @@ object DatabaseSeeder {
                     db.subjectTestDao().insert(test)
                 }
 
-                // 10. Insert user profile
-                logProgress("Seeding user profile...", 0.8f)
-                val totalStudyTime = SAMPLE_STUDY_LOGS.sumOf { it.studyTimeMs }
-                db.userProfileDao().insert(
-                    UserProfileEntity(
-                        id = uid,
-                        name = "Demo User",
-                        bio = "Focused aspirant revising smarter every day with SmartRevise.",
-                        email = "demo@smartrevise.app",
-                        phoneNumber = "+91-98765-43210",
-                        profilePictureUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
-                        profileImageUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
-                        createdAtMs = now - 2592000000L,
-                        lastActiveTimeMs = now,
-                        studyTimeMinutes = (totalStudyTime / 60000).toInt(),
-                        currentStreak = 12,
-                        longestStreak = 45,
-                        totalCoins = 250,
-                        totalRevisions = 80,
-                        totalTestsAttempted = 2,
-                        averageAccuracy = 85f,
-                        airRank = 500,
-                        topicsCompleted = 16,
-                        badge = "Study Master",
-                        league = "Gold",
-                        rankPosition = 12,
-                        isRanked = true
+                // 10. Insert user profile (skip overwriting if preserving a real signed-in user profile)
+                val existingProfile = try { db.userProfileDao().getProfileSync(uid) } catch (e: Exception) { null }
+                val shouldWriteProfile = !preserveExistingProfile || existingProfile == null || existingProfile.name.isBlank()
+                if (shouldWriteProfile) {
+                    logProgress("Seeding user profile...", 0.8f)
+                    val totalStudyTime = SAMPLE_STUDY_LOGS.sumOf { it.studyTimeMs }
+                    db.userProfileDao().insert(
+                        UserProfileEntity(
+                            id = uid,
+                            name = "Demo User",
+                            bio = "Focused aspirant revising smarter every day with SmartRevise.",
+                            email = "demo@smartrevise.app",
+                            phoneNumber = "+91-98765-43210",
+                            profilePictureUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
+                            profileImageUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
+                            createdAtMs = now - 2592000000L,
+                            lastActiveTimeMs = now,
+                            studyTimeMinutes = (totalStudyTime / 60000).toInt(),
+                            currentStreak = 12,
+                            longestStreak = 45,
+                            totalCoins = 250,
+                            totalRevisions = 80,
+                            totalTestsAttempted = 2,
+                            averageAccuracy = 85f,
+                            airRank = 500,
+                            topicsCompleted = 16,
+                            badge = "Study Master",
+                            league = "Gold",
+                            rankPosition = 12,
+                            isRanked = true
+                        )
                     )
-                )
+                }
             }
 
             logProgress("Comprehensive demo data seeded successfully!", 1.0f)

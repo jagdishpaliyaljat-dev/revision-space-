@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.font.FontWeight
@@ -386,7 +387,74 @@ fun AppNavigation(
         }
         composable<DashboardRoute> {
             val globalConfig by viewModel.globalConfig.collectAsState(initial = null)
+            val isDemoMode by viewModel.isDemoMode.collectAsState(initial = false)
+            var showClearDemoDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
+            LaunchedEffect(Unit) {
+                viewModel.maybeAutoSeedDemoData(contextGlobal)
+            }
+
+            if (showClearDemoDialog) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { showClearDemoDialog = false },
+                    title = { Text("Clear demo data?", fontWeight = FontWeight.Bold) },
+                    text = { Text("This removes sample subjects, chapters, topics, and demo stats. Your own added data stays safe.") },
+                    confirmButton = {
+                        androidx.compose.material3.Button(
+                            onClick = {
+                                showClearDemoDialog = false
+                                viewModel.clearDemoData(contextGlobal) {
+                                    android.widget.Toast.makeText(contextGlobal, "Demo data cleared", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
+                        ) {
+                            Text("Clear Demo", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { showClearDemoDialog = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+
             Column(modifier = Modifier.fillMaxSize()) {
+                androidx.compose.animation.AnimatedVisibility(visible = isDemoMode) {
+                    androidx.compose.material3.Surface(
+                        color = Color(0xFF1E1248),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        androidx.compose.foundation.layout.Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Demo data active — edit or clear anytime",
+                                color = Color.White.copy(alpha = 0.92f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            androidx.compose.material3.TextButton(
+                                onClick = { viewModel.keepAndEditDemoData(contextGlobal) },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) {
+                                Text("Keep & Edit", color = Color(0xFFC4B5FD), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                            androidx.compose.material3.TextButton(
+                                onClick = { showClearDemoDialog = true },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) {
+                                Text("Clear", color = Color(0xFFFCA5A5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
                 if (globalConfig?.activeAnnouncementTitle?.isNotBlank() == true) {
                     androidx.compose.material3.Surface(color = Color(0xFF3B82F6), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp)) {
