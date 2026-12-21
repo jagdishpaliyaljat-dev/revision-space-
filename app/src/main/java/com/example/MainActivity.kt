@@ -76,6 +76,24 @@ class MainActivity : ComponentActivity() {
       _intentFlow.value = intent
   }
 
+  private val notificationPermissionLauncher = registerForActivityResult(
+      ActivityResultContracts.RequestPermission()
+  ) { /* User choice handled automatically by NotificationManager */ }
+
+  private fun requestNotificationPermissionIfNeeded() {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          val granted = ContextCompat.checkSelfPermission(
+              this,
+              Manifest.permission.POST_NOTIFICATIONS
+          ) == PackageManager.PERMISSION_GRANTED
+          if (!granted) {
+              runCatching {
+                  notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+              }
+          }
+      }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     configureAppCheck(this, intent)
@@ -87,6 +105,7 @@ class MainActivity : ComponentActivity() {
     
     enableEdgeToEdge()
     fetchFcmToken()
+    requestNotificationPermissionIfNeeded()
     
     try {
         setContent {
