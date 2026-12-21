@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 // Routes
 @Serializable object OfflineNotesRoute
 @Serializable object SplashRoute
+@Serializable object OnboardingRoute
 @Serializable object SignInRoute
 //@Serializable object SignInRoute
 @Serializable object DashboardRoute
@@ -326,19 +327,47 @@ fun AppNavigation(
                 isSetupComplete = true,
                 onTransitionComplete = {
                     scope.launch {
+                        val prefs = contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
+                        val onboardingDone = prefs.getBoolean("onboarding_completed", false)
+                        val destination = if (!onboardingDone) {
+                            OnboardingRoute
+                        } else {
+                            try {
+                                val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                                when {
+                                    currentUser != null && viewModel.isCurrentUserAdmin() -> AdminDashboardRoute
+                                    currentUser != null -> DashboardRoute
+                                    prefs.getBoolean("guest_continue", false) -> DashboardRoute
+                                    else -> SignInRoute
+                                }
+                            } catch (e: Exception) {
+                                SignInRoute
+                            }
+                        }
+                        navController.navigate(destination) { popUpTo(SplashRoute) { inclusive = true } }
+                    }
+                }
+            )
+        }
+        composable<OnboardingRoute> {
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            OnboardingScreen(
+                onFinish = {
+                    scope.launch {
+                        val prefs = contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
+                        prefs.edit().putBoolean("onboarding_completed", true).apply()
                         val destination = try {
                             val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
                             when {
                                 currentUser != null && viewModel.isCurrentUserAdmin() -> AdminDashboardRoute
                                 currentUser != null -> DashboardRoute
-                                contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-                                    .getBoolean("guest_continue", false) -> DashboardRoute
+                                prefs.getBoolean("guest_continue", false) -> DashboardRoute
                                 else -> SignInRoute
                             }
                         } catch (e: Exception) {
                             SignInRoute
                         }
-                        navController.navigate(destination) { popUpTo(SplashRoute) { inclusive = true } }
+                        navController.navigate(destination) { popUpTo(OnboardingRoute) { inclusive = true } }
                     }
                 }
             )
