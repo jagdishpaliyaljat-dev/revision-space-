@@ -390,7 +390,7 @@ fun AppNavigation(
             val isDemoMode by viewModel.isDemoMode.collectAsState(initial = false)
             var showClearDemoDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
-            LaunchedEffect(Unit) {
+            androidx.compose.runtime.LaunchedEffect(Unit) {
                 viewModel.maybeAutoSeedDemoData(contextGlobal)
             }
 
