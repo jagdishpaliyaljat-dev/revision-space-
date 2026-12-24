@@ -314,8 +314,10 @@ object BackupManager {
 
         if (mode == ImportMode.REPLACE) {
             runCatching {
-                if (db.userProfileDao().getProfileSync("offline_user") == null) {
-                    db.userProfileDao().insert(com.example.data.local.UserProfileEntity())
+                kotlinx.coroutines.runBlocking {
+                    if (db.userProfileDao().getProfileSync("offline_user") == null) {
+                        db.userProfileDao().insert(com.example.data.local.UserProfileEntity())
+                    }
                 }
             }
         }
