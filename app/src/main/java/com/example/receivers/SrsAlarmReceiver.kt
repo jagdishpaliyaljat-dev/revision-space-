@@ -169,7 +169,11 @@ class SrsAlarmReceiver : BroadcastReceiver() {
                     .addAction(android.R.drawable.ic_popup_sync, "Snooze 30 Min", snoozePending)
                     .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Skip Today", skipPending)
 
-                manager.notify(topicId.hashCode(), builder.build())
+                try {
+                    manager.notify(topicId.hashCode(), builder.build())
+                } catch (_: SecurityException) {
+                    // POST_NOTIFICATIONS denied or revoked
+                }
             }
         }
     }

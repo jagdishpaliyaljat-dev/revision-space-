@@ -258,8 +258,21 @@ fun ProfileScreen(
             val format = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
             val targetDate = format.parse(examGoalDateField)
             if (targetDate != null) {
-                val diff = targetDate.time - System.currentTimeMillis()
-                (diff / (1000 * 60 * 60 * 24)).coerceAtLeast(0)
+                val todayCal = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }
+                val targetCal = java.util.Calendar.getInstance().apply {
+                    time = targetDate
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }
+                val diffMs = targetCal.timeInMillis - todayCal.timeInMillis
+                kotlin.math.round(diffMs / 86400000.0).toLong().coerceAtLeast(0L)
             } else {
                 0L
             }

@@ -211,12 +211,9 @@ object DatabaseSeeder {
             val uid = "offline_user"
 
             val allTopics = db.topicDao().getTopicsList(uid)
-            val seededTopics = allTopics.filter { t ->
-                t.id.startsWith("demo_") ||
-                    (t.name.contains(" - Ch ") && t.name.contains(" - Concept ")) ||
-                    t.name in setOf("Swar Sandhi", "Vyanjan Sandhi", "Visarga Sandhi") ||
-                    (t.status == "Complete" && t.completedRevisions > 0 && t.totalRequiredRevisions > 0 && t.progressScore >= 100)
-            }
+            // Only remove rows explicitly tagged with the demo_ prefix so real user topics
+            // (including completed ones or common academic names) are never deleted.
+            val seededTopics = allTopics.filter { it.id.startsWith("demo_") }
 
             if (seededTopics.isNotEmpty()) {
                 val sharedPrefs = context?.getSharedPreferences("revision_app_prefs", android.content.Context.MODE_PRIVATE)
@@ -234,14 +231,8 @@ object DatabaseSeeder {
             val remainingChapterIdsWithTopics = remainingTopics.map { it.chapterId }.toSet()
 
             val allChapters = db.chapterDao().getChaptersList(uid)
-            val sampleChapterNames = setOf(
-                "Algebra", "Geometry", "Trigonometry", "Mechanics",
-                "Thermodynamics", "Physical Chemistry", "Organic Chemistry",
-                "Cell Biology", "Human Physiology"
-            )
             for (ch in allChapters) {
-                val isSeededChapter = ch.id.startsWith("demo_") || ch.name.contains(" - Chapter ") || ch.name == "Sandhi" || ch.name in sampleChapterNames
-                if (isSeededChapter && ch.id !in remainingChapterIdsWithTopics) {
+                if (ch.id.startsWith("demo_") && ch.id !in remainingChapterIdsWithTopics) {
                     db.chapterDao().delete(ch.id)
                 }
             }
@@ -251,23 +242,24 @@ object DatabaseSeeder {
 
             val allSubjects = db.subjectDao().getSubjectsList(uid)
             for (sub in allSubjects) {
-                val isSeededSubject = sub.id.startsWith("demo_") || (sub.totalTopicsExpected == 40 && sub.name in SEEDED_SUBJECT_NAMES) || sub.name == "Hindi" ||
-                    sub.name in setOf("Mathematics", "Physics", "Chemistry", "Biology")
-                if (isSeededSubject && sub.id !in remainingSubjectIds) {
+                if (sub.id.startsWith("demo_") && sub.id !in remainingSubjectIds) {
                     db.subjectDao().delete(sub.id)
                 }
             }
 
-            // Remove seeded demo tests & notifications via SQL
+            // Remove seeded demo tests & notifications scoped to this user and demo_ ID prefix
             val writableDb = db.openHelper.writableDatabase
-            SEEDED_TEST_REMARKS.forEach { remark ->
-                writableDb.execSQL("DELETE FROM subject_tests WHERE remarks = ?", arrayOf<Any>(remark))
-            }
-            SEEDED_NOTIFICATION_MESSAGES.forEach { msg ->
-                writableDb.execSQL("DELETE FROM app_notifications WHERE message = ?", arrayOf<Any>(msg))
-            }
+            writableDb.execSQL(
+                "DELETE FROM subject_tests WHERE userId = ? AND id LIKE 'demo_%'",
+                arrayOf<Any>(uid)
+            )
+            writableDb.execSQL(
+                "DELETE FROM app_notifications WHERE userId = ? AND id LIKE 'demo_%'",
+                arrayOf<Any>(uid)
+            )
+            db.invalidationTracker.refreshVersionsAsync()
 
-            // Reset seeded profile stats
+            // Reset seeded profile stats only when still at the exact seeded marker
             val profile = db.userProfileDao().getProfileSync(uid)
             if (profile != null && profile.longestStreak == 42 && profile.totalRevisions >= 1000) {
                 db.userProfileDao().insert(
@@ -447,7 +439,7 @@ object DatabaseSeeder {
                 for (notifDef in SAMPLE_NOTIFICATIONS) {
                     db.appNotificationDao().insert(
                         AppNotificationEntity(
-                            id = java.util.UUID.randomUUID().toString(),
+                            id = "demo_notif_${java.util.UUID.randomUUID()}",
                             userId = uid,
                             topicId = "",
                             title = notifDef.title,
@@ -467,37 +459,37 @@ object DatabaseSeeder {
                 logProgress("Seeding exam countdowns...", 0.6f)
                 val demoExams = listOf(
                     ExamEntity(
-                        id = "exam_math_001",
+                        id = "demo_exam_math_001",
                         userId = uid,
                         name = "JEE Main 2027",
                         examDateMs = now + 180L * 24 * 60 * 60 * 1000L,
                         targetStudyHours = 200,
                         createdAtMs = now,
-                        progress = 0.15f,
+                        progress = 15f,
                         category = "Engineering",
                         targetRank = "Top 1000",
                         totalSubjects = 4
                     ),
                     ExamEntity(
-                        id = "exam_phy_001",
+                        id = "demo_exam_phy_001",
                         userId = uid,
                         name = "NEET 2027",
                         examDateMs = now + 200L * 24 * 60 * 60 * 1000L,
                         targetStudyHours = 150,
                         createdAtMs = now,
-                        progress = 0.1f,
+                        progress = 10f,
                         category = "Medical",
                         targetRank = "AIR 500",
                         totalSubjects = 2
                     ),
                     ExamEntity(
-                        id = "exam_chem_001",
+                        id = "demo_exam_chem_001",
                         userId = uid,
                         name = "Rajasthan PSC 2026",
                         examDateMs = now + 90L * 24 * 60 * 60 * 1000L,
                         targetStudyHours = 80,
                         createdAtMs = now,
-                        progress = 0.4f,
+                        progress = 40f,
                         category = "State PCS",
                         targetRank = "Cutoff",
                         totalSubjects = 4
@@ -511,7 +503,7 @@ object DatabaseSeeder {
                 logProgress("Seeding subject tests...", 0.7f)
                 val testData = listOf(
                     SubjectTestEntity(
-                        id = "test_math_001",
+                        id = "demo_test_math_001",
                         userId = uid,
                         subjectId = subjectId,
                         testName = "Algebra Quiz - Linear Equations",
@@ -521,7 +513,7 @@ object DatabaseSeeder {
                         remarks = SEEDED_TEST_REMARKS.first()
                     ),
                     SubjectTestEntity(
-                        id = "test_phy_001",
+                        id = "demo_test_phy_001",
                         userId = uid,
                         subjectId = subjectId,
                         testName = "Physics Mechanics Test",

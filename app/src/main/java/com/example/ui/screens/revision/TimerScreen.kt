@@ -121,12 +121,22 @@ fun TimerScreen(
     val activeSavedChapterName by viewModel.activeTimerChapterName.collectAsStateWithLifecycle()
     val activeSavedSubjectId by viewModel.activeTimerSubjectId.collectAsStateWithLifecycle()
     val activeSavedSubjectName by viewModel.activeTimerSubjectName.collectAsStateWithLifecycle()
+    val useActiveSession = (viewModel.isTimerRunning.value || viewModel.timerElapsedMs.value > 0) &&
+        (topicId.isEmpty() || topicId == activeSavedTopicId)
     val effectiveTopicId = if (topicId.isNotEmpty()) topicId else activeSavedTopicId
-    
-    var currentSubjectId by remember(subjectId) { mutableStateOf(if (viewModel.isTimerRunning.value || viewModel.timerElapsedMs.value > 0) activeSavedSubjectId.ifEmpty { subjectId } else subjectId) }
-    var currentSubjectName by remember(subjectName) { mutableStateOf(if (viewModel.isTimerRunning.value || viewModel.timerElapsedMs.value > 0) activeSavedSubjectName.ifEmpty { subjectName } else subjectName) }
-    var currentChapterId by remember(chapterId) { mutableStateOf(if (viewModel.isTimerRunning.value || viewModel.timerElapsedMs.value > 0) activeSavedChapterId.ifEmpty { chapterId } else chapterId) }
-    var currentChapterName by remember(chapterName) { mutableStateOf(if (viewModel.isTimerRunning.value || viewModel.timerElapsedMs.value > 0) activeSavedChapterName.ifEmpty { chapterName } else chapterName) }
+
+    var currentSubjectId by remember(topicId, subjectId) {
+        mutableStateOf(if (useActiveSession) activeSavedSubjectId.ifEmpty { subjectId } else subjectId)
+    }
+    var currentSubjectName by remember(topicId, subjectName) {
+        mutableStateOf(if (useActiveSession) activeSavedSubjectName.ifEmpty { subjectName } else subjectName)
+    }
+    var currentChapterId by remember(topicId, chapterId) {
+        mutableStateOf(if (useActiveSession) activeSavedChapterId.ifEmpty { chapterId } else chapterId)
+    }
+    var currentChapterName by remember(topicId, chapterName) {
+        mutableStateOf(if (useActiveSession) activeSavedChapterName.ifEmpty { chapterName } else chapterName)
+    }
 
     val allTopics by viewModel.allTopicsWithDetails.collectAsStateWithLifecycle()
     val allChapters by viewModel.allChapters.collectAsStateWithLifecycle(emptyList())
@@ -954,16 +964,24 @@ fun TimerScreen(
                                 val mins = kotlin.math.ceil(actualElapsedMs / 60000.0).toInt().coerceAtLeast(1)
                                 coroutineScope.launch {
                                     try {
+                                        val earnedBaseCoins = (mins * globalConfig.coinsPerBaselineTime) / maxOf(1, globalConfig.activeTimeBaselineMinutes)
                                         if (effectiveTopicId.isNotEmpty()) {
-                                            viewModel.completeTopicTimerSessionSuspend(effectiveTopicId, actualElapsedMs)
+                                            val saved = viewModel.completeTopicTimerSessionSuspend(effectiveTopicId, actualElapsedMs)
+                                            if (!saved) {
+                                                android.widget.Toast.makeText(
+                                                    navController.context,
+                                                    "Could not save session. Please try again.",
+                                                    android.widget.Toast.LENGTH_SHORT
+                                                ).show()
+                                                return@launch
+                                            }
+                                            if (earnedBaseCoins > 0) {
+                                                val sessionId = "topic_${viewModel.activeTimerSessionId.value.ifEmpty { java.util.UUID.randomUUID().toString() }}"
+                                                viewModel.awardCoins(earnedBaseCoins, "Study Session (${mins} mins)", sessionId)
+                                            }
                                         } else {
                                             viewModel.savePomodoroSession("Completed", actualElapsedMs, true, "Focus")
                                             viewModel.resetTimer()
-                                        }
-                                        val earnedBaseCoins = (mins * globalConfig.coinsPerBaselineTime) / maxOf(1, globalConfig.activeTimeBaselineMinutes)
-                                        if (earnedBaseCoins > 0) {
-                                            val sessionId = java.util.UUID.randomUUID().toString()
-                                            viewModel.awardCoins(earnedBaseCoins, "Study Session (${mins} mins)", sessionId)
                                         }
                                         onSessionComplete(mins, 1, earnedBaseCoins)
                                     } finally {
@@ -1043,10 +1061,17 @@ fun TimerScreen(
                 Button(
                     onClick = {
                         if (isSavingCompletion) return@Button
+                        if (elapsedMs <= 0L) {
+                            android.widget.Toast.makeText(
+                                navController.context,
+                                "Start the timer before completing this session.",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            return@Button
+                        }
                         isSavingCompletion = true
                         viewModel.pauseTimer()
-                        val actualElapsedMs = if (elapsedMs > 0L) elapsedMs else (focusDurationMins * 60 * 1000L)
-                        val mins = kotlin.math.ceil(actualElapsedMs / 60000.0).toInt().coerceAtLeast(1)
+                        val actualElapsedMs = elapsedMs
                         coroutineScope.launch {
                             try {
                                 val saved = viewModel.completeTopicTimerSessionSuspend(effectiveTopicId, actualElapsedMs)

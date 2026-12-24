@@ -113,7 +113,7 @@ object RankManager {
 
         val myIndex = sortedUsers.indexOfFirst { it.id == profile.id }
         val rankPos = if (myIndex != -1) myIndex + 1 else sortedUsers.size + 1
-        val totalRanked = sortedUsers.size
+        val totalRanked = maxOf(sortedUsers.size, rankPos)
 
         val assignedLeague = getLeagueForPercentage(rankPos, totalRanked)
 

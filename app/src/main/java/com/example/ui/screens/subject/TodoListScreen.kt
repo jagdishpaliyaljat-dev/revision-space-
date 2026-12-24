@@ -117,11 +117,13 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
     cal.set(Calendar.MILLISECOND, 999)
     val endOfToday = cal.timeInMillis
 
-    val completedTodayRevisions = allRevisions.filter {
-        it.lastRevisionDateMs in startOfToday..endOfToday || it.status == "Completed"
-    }.distinctBy { it.topicId.ifEmpty { it.id } }
     val pendingOrOverdueTodayRevisions = allRevisions.filter {
         it.status == "Today" || it.status == "Overdue"
+    }.distinctBy { it.topicId.ifEmpty { it.id } }
+    val pendingRevisionKeys = pendingOrOverdueTodayRevisions.map { it.topicId.ifEmpty { it.id } }.toSet()
+    val completedTodayRevisions = allRevisions.filter {
+        (it.lastRevisionDateMs in startOfToday..endOfToday || it.status == "Completed") &&
+            it.topicId.ifEmpty { it.id } !in pendingRevisionKeys
     }.distinctBy { it.topicId.ifEmpty { it.id } }
     val upcomingRevisions = allRevisions.filter {
         it.status == "Upcoming"
@@ -346,7 +348,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                                     )
                                 }
-                                items(sortedPending, key = { "rev_${it.id}" }) { rev ->
+                                items(sortedPending, key = { "rev_pend_${it.id}" }) { rev ->
                                     val isOverdue = rev.status == "Overdue" || (rev.nextRevisionDateMs in 1 until startOfToday)
                                     val isCompleting = completingTaskIds.contains(rev.id)
                                     AnimatedVisibility(
@@ -485,7 +487,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                                         }
                                     }
                                 }
-                                items(sortedCompleted, key = { "rev_${it.id}" }) { rev ->
+                                items(sortedCompleted, key = { "rev_comp_${it.id}" }) { rev ->
                                     val isCompleting = completingTaskIds.contains(rev.id)
                                     AnimatedVisibility(
                                         visible = !isCompleting,

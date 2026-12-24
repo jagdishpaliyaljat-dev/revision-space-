@@ -91,17 +91,25 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         var chapterId = chapterIdFallback
         var chapterName = "Chapter"
         
+        // Wait briefly for Room topics to finish loading on cold start
+        if (!_isTopicsLoaded.value) {
+            kotlinx.coroutines.withTimeoutOrNull(4_000L) {
+                _isTopicsLoaded.first { it }
+            }
+        }
+
         // 1. Validate Topic
-                val topicDetails = allTopicsWithDetails.value.find { it.topicId == topicId }
+        val topicDetails = allTopicsWithDetails.value.find { it.topicId == topicId }
         val topicPlain = if (topicDetails == null) allTopics.value.find { it.id == topicId } else null
         
         if (topicDetails == null && topicPlain == null) {
             // Topic is deleted or invalid
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 android.widget.Toast.makeText(context, "This revision topic is no longer available.", android.widget.Toast.LENGTH_LONG).show()
-                navController.navigate(com.example.ui.TodayRevisionRoute()) {
+                navController.navigate(com.example.ui.DashboardRoute) {
                     popUpTo(navController.graph.id) { inclusive = true }
                 }
+                navController.navigate(com.example.ui.TodayRevisionRoute())
                 if (subjectId.isNotEmpty()) {
                     navController.navigate(com.example.ui.SubjectDetailsRoute(subjectId))
                 }
@@ -118,9 +126,10 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         if (subject == null) {
             // Subject deleted
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                navController.navigate(com.example.ui.TodayRevisionRoute()) {
+                navController.navigate(com.example.ui.DashboardRoute) {
                     popUpTo(navController.graph.id) { inclusive = true }
                 }
+                navController.navigate(com.example.ui.TodayRevisionRoute())
             }
             return@launchSafe
         }
@@ -130,20 +139,22 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         if (chapter == null) {
             // Chapter deleted
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                navController.navigate(com.example.ui.TodayRevisionRoute()) {
+                navController.navigate(com.example.ui.DashboardRoute) {
                     popUpTo(navController.graph.id) { inclusive = true }
                 }
+                navController.navigate(com.example.ui.TodayRevisionRoute())
                 navController.navigate(com.example.ui.SubjectDetailsRoute(subjectId))
             }
             return@launchSafe
         }
         chapterName = chapter.name
         
-        // 4. Navigate to deep stack safely
+        // 4. Navigate to deep stack safely (with DashboardRoute at root)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-            navController.navigate(com.example.ui.TodayRevisionRoute()) {
+            navController.navigate(com.example.ui.DashboardRoute) {
                 popUpTo(navController.graph.id) { inclusive = true }
             }
+            navController.navigate(com.example.ui.TodayRevisionRoute())
             navController.navigate(com.example.ui.SubjectDetailsRoute(subjectId))
             navController.navigate(com.example.ui.TopicListRoute(chapterId, chapterName))
             navController.navigate(com.example.ui.TopicDetailRoute(topicId, subjectId))
@@ -189,8 +200,15 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
     private val _goalReachedEvent = MutableSharedFlow<Unit>()
     val goalReachedEvent = _goalReachedEvent.asSharedFlow()
 
-    fun setDarkMode(enabled: Boolean ) {
+    fun setDarkMode(enabled: Boolean) {
         _isDarkMode.value = enabled
+        runCatching {
+            com.example.MyApplication.instance
+                .getSharedPreferences("revision_app_prefs", android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("dark_mode_enabled", enabled)
+                .apply()
+        }
     }
 
     fun clearLocalData() = launchSafe {
@@ -221,6 +239,11 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
     private val _isTopicsLoaded = MutableStateFlow(false)
     val isTopicsLoaded: StateFlow<Boolean> = _isTopicsLoaded.asStateFlow()
 
+    private val _adminAllUsers = MutableStateFlow<List<com.example.data.UserProfile>?>(null)
+
+    @Volatile
+    private var lastPersistedRankKey: String = ""
+
     val currentUserProfile = combine(
         repository.currentUserProfile,
         combine(
@@ -229,9 +252,9 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
             repository.allStudyLogs
         ) { ch, rev, lg -> Triple(ch, rev, lg) },
         combine(
-            repository.getAllUsersProfiles(),
+            _adminAllUsers,
             repository.globalConfig
-        ) { users, config -> Pair(users, config) }
+        ) { users, config -> Pair(users ?: emptyList(), config) }
     ) { rawProfile, triple, pair ->
         if (rawProfile == null) return@combine null
         val (chapters, revisions, logs) = triple
@@ -246,11 +269,14 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
             isLeaderboardEnabled = config.isLeaderboardEnabled
         )
 
-        if (evaluatedProfile.badge != rawProfile.badge ||
+        val rankKey = "${rawProfile.id}|${evaluatedProfile.badge}|${evaluatedProfile.league}|${evaluatedProfile.rankPosition}|${evaluatedProfile.isRanked}"
+        if (rankKey != lastPersistedRankKey && (
+            evaluatedProfile.badge != rawProfile.badge ||
             evaluatedProfile.league != rawProfile.league ||
             evaluatedProfile.rankPosition != rawProfile.rankPosition ||
             evaluatedProfile.isRanked != rawProfile.isRanked
-        ) {
+        )) {
+            lastPersistedRankKey = rankKey
             launchSafe {
                 repository.updateUserProfileFieldsOnly(
                     userId = rawProfile.id,
@@ -631,19 +657,10 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                     val wasFocus = currentSessionType.value == "Focus"
                     
                     if (wasFocus) {
-                        val durationMin = when (settings.selectedStudyMode) {
-                            "Study Mode" -> settings.studyModeDurationMins
-                            "Revision Mode" -> settings.revisionModeDurationMins
-                            "Practice Mode" -> settings.practiceModeDurationMins
-                            "Mock Test Mode" -> settings.mockTestModeDurationMins
-                            "Writing Practice Mode" -> settings.writingPracticeModeDurationMins
-                            else -> 45
-                        }
+                        val durationMin = getActiveModeDurationMins(settings)
                         val durationMs = durationMin * 60 * 1000L
                         savePomodoroSession("Completed", durationMs, true, "Focus")
                         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-
-                            
                             if (settings.autoStartBreak) {
                                 kotlinx.coroutines.delay(1000)
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
@@ -654,12 +671,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                             }
                         }
                     } else {
-                        val durationMin = settings.shortBreakDuration
-                        val durationMs = durationMin * 60 * 1000L
-                        
                         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-
-                            
                             if (settings.autoStartFocus) {
                                 kotlinx.coroutines.delay(1000)
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
@@ -669,7 +681,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                                     } else {
                                         activeTimerSessionCount.value = 1
                                     }
-                                    startTimer(activeTimerTopicId.value)
+                                    startTimer(topicId = activeTimerTopicId.value)
                                 }
                             }
                         }
@@ -681,11 +693,11 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
             timerState.collect { state ->
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                     isTimerRunning.value = (state == com.example.services.FocusTimerService.TimerState.STUDY || state == com.example.services.FocusTimerService.TimerState.BREAK)
-                    if (state == com.example.services.FocusTimerService.TimerState.COMPLETED ) {
+                    if (state == com.example.services.FocusTimerService.TimerState.COMPLETED) {
                         val durationMin = if (currentSessionType.value == "Break") {
                             currentUserProfile.value?.focusSettings?.shortBreakDuration ?: 5
                         } else {
-                            currentUserProfile.value?.focusSettings?.studyModeDurationMins ?: 45
+                            getActiveModeDurationMins(currentUserProfile.value?.focusSettings)
                         }
                         timerElapsedMs.value = durationMin * 60 * 1000L
                     }
@@ -698,26 +710,27 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                     val durationMin = if (currentSessionType.value == "Break") {
                         currentUserProfile.value?.focusSettings?.shortBreakDuration?.toLong() ?: 5L
                     } else {
-                        currentUserProfile.value?.focusSettings?.studyModeDurationMins?.toLong() ?: 45L
+                        getActiveModeDurationMins(currentUserProfile.value?.focusSettings).toLong()
                     }
                     val totalDuration = durationMin * 60 * 1000L
-                    if (remaining > 0 ) {
-                        timerElapsedMs.value = totalDuration - remaining
-                        
-                        val currentMins = (timerElapsedMs.value / 60000).toInt()
-                        if (currentMins > lastAwardedMins && currentSessionType.value != "Break") {
-                            val newCoins = currentMins - lastAwardedMins
-                            lastAwardedMins = currentMins
-                            awardCoins(
-                                amount = newCoins, 
-                                description = "Study Timer Reward (minute by minute)",
-                                sessionId = "timer_${java.util.UUID.randomUUID()}"
-                            )
-                        }
+                    if (remaining > 0) {
+                        timerElapsedMs.value = (totalDuration - remaining).coerceAtLeast(0L)
                     }
                 }
             }
         }
+    }
+
+    private fun getActiveModeDurationMins(settings: com.example.data.FocusSettings?): Int {
+        val s = settings ?: com.example.data.FocusSettings()
+        return when (s.selectedStudyMode) {
+            "Study Mode" -> s.studyModeDurationMins
+            "Revision Mode" -> s.revisionModeDurationMins
+            "Practice Mode" -> s.practiceModeDurationMins
+            "Mock Test Mode" -> s.mockTestModeDurationMins
+            "Writing Practice Mode" -> s.writingPracticeModeDurationMins
+            else -> s.studyModeDurationMins.takeIf { it > 0 } ?: 45
+        }.coerceAtLeast(1)
     }
 
     fun startTimer(
@@ -755,7 +768,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         isCompleted.value = false
         isTimerRunning.value = true
 
-        val durationMin = currentUserProfile.value?.focusSettings?.studyModeDurationMins?.toLong() ?: 45L
+        val durationMin = getActiveModeDurationMins(currentUserProfile.value?.focusSettings).toLong()
 
         try {
             val context = com.google.firebase.FirebaseApp.getInstance().applicationContext
@@ -1022,7 +1035,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
 
     val allCoinTransactions = repository.getAllCoinTransactions()
         .catch { e: Throwable -> e.printStackTrace() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val referrals = repository.referrals
         .catch { e: Throwable -> e.printStackTrace() }
@@ -1030,7 +1043,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
 
     val allReferrals = repository.getAllReferrals()
         .catch { e: Throwable -> e.printStackTrace() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val withdrawalRequests = repository.withdrawalRequests
         .catch { e: Throwable -> e.printStackTrace() }
@@ -1038,15 +1051,15 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
 
     val allWithdrawalRequests = repository.getAllWithdrawalRequests()
         .catch { e: Throwable -> e.printStackTrace() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val adminLogs = repository.getAdminLogs()
         .catch { e: Throwable -> e.printStackTrace() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val broadcastAnalytics = repository.getBroadcastAnalytics()
         .catch { e: Throwable -> e.printStackTrace() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun sendBroadcastNotification(title: String, message: String, audience: String, adminEmail: String, onResult: (Boolean, String) -> Unit) {
         launchSafe {
@@ -1237,7 +1250,6 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         )
     }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Lazily, ProfileStats())
 
-    private val _adminAllUsers = MutableStateFlow<List<com.example.data.UserProfile>?>(null)
     val adminAllUsers: StateFlow<List<com.example.data.UserProfile>?> = _adminAllUsers
 
     val adminDashboardMetrics: StateFlow<com.example.data.AdminDashboardMetrics> = _adminAllUsers.map { users ->
@@ -1660,6 +1672,14 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
     fun savePomodoroSession(status: String, durationMs: Long, isCompleted: Boolean, sessionType: String = currentSessionType.value) {
         val uid = repository.userId
         if (uid.isEmpty()) return
+
+        // Snapshot mutable timer state synchronously so a following resetTimer() cannot clear it
+        val snapTopicId = activeTimerTopicId.value
+        val snapChapterId = if (activeTimerChapterId.value.isNotEmpty()) activeTimerChapterId.value else snapTopicId
+        val snapChapterName = activeTimerChapterName.value
+        val snapSubjectId = activeTimerSubjectId.value
+        val snapSubjectName = activeTimerSubjectName.value
+        val snapSessionId = activeTimerSessionId.value.ifEmpty { java.util.UUID.randomUUID().toString() }
         
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val now = System.currentTimeMillis()
@@ -1672,8 +1692,8 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
             val todayLog = allStudyLogs.value.find { it.dateString == dateStr }
             val todayStudyTimeMs = (todayLog?.studyTimeMs ?: 0L) + (todayLog?.revisionTimeMs ?: 0L) + durationMs
             
-            val activeTopicId = activeTimerTopicId.value
-            val activeChapterId = if (activeTimerChapterId.value.isNotEmpty()) activeTimerChapterId.value else activeTopicId
+            val activeTopicId = snapTopicId
+            val activeChapterId = snapChapterId
             
             if (sessionType != "Break" && durationMs > 0 && isCompleted && status == "Completed") {
                 val isKnownTopic = activeTopicId.isNotEmpty() && (try { repository.getTopicById(activeTopicId) != null } catch (e: Exception) { false })
@@ -1693,17 +1713,17 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
             if (mins > 0 && sessionType != "Break") {
                 val earnedBaseCoins = (mins * (globalConfig.value?.coinsPerBaselineTime ?: 10)) / maxOf(1, globalConfig.value?.activeTimeBaselineMinutes ?: 45)
                 if (earnedBaseCoins > 0) {
-                    awardCoins(earnedBaseCoins, "Study Session (${mins} mins)", java.util.UUID.randomUUID().toString())
+                    awardCoins(earnedBaseCoins, "Study Session (${mins} mins)", "pomodoro_$snapSessionId")
                 }
             }
             
             val activeChapter = allChapters.value.find { it.id == activeChapterId }
-            val chapterName = activeChapter?.name ?: activeTimerChapterName.value.ifEmpty { "General" }
-            val subjectId = activeChapter?.subjectId ?: activeTimerSubjectId.value
+            val chapterName = activeChapter?.name ?: snapChapterName.ifEmpty { "General" }
+            val subjectId = activeChapter?.subjectId ?: snapSubjectId
             val subject = allSubjects.value.find { it.id == subjectId }
-            val subjectName = subject?.name ?: activeTimerSubjectName.value.ifEmpty { "Exam Prep" }
+            val subjectName = subject?.name ?: snapSubjectName.ifEmpty { "Exam Prep" }
             
-            val sessionId = java.util.UUID.randomUUID().toString()
+            val sessionId = snapSessionId
             val sessionData = hashMapOf(
                 "sessionId" to sessionId,
                 "userId" to uid,

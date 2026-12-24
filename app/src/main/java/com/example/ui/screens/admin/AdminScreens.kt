@@ -224,9 +224,10 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                             if (!SecureStorage.isRememberLoginEnabled(context)) {
                                 SecureStorage.clearCredentials(context)
                             }
-                            FirebaseAuth.getInstance().signOut()
-                            navController.navigate(DashboardRoute) {
-                                popUpTo(0) { inclusive = true }
+                            viewModel.logout(context) {
+                                navController.navigate(SignInRoute) {
+                                    popUpTo(0) { inclusive = true }
+                                }
                             }
                         }, modifier = Modifier
                             .padding(end = 8.dp)
@@ -852,11 +853,14 @@ fun SettingsTabAdmin(viewModel: RevisionViewModel) {
             },
             confirmButton = {
                 Button(onClick = {
-                    aTime.toIntOrNull()?.let {
-                        viewModel.updateGlobalConfig(mapOf("activeTimeBaselineMinutes" to it))
-                        viewModel.logSystemAction("Configure Active Time", "Set to $it minutes")
+                    val value = aTime.toIntOrNull()
+                    if (value != null && value >= 1) {
+                        viewModel.updateGlobalConfig(mapOf("activeTimeBaselineMinutes" to value))
+                        viewModel.logSystemAction("Configure Active Time", "Set to $value minutes")
                         Toast.makeText(context, "Active Time Updated", Toast.LENGTH_SHORT).show()
                         showActiveTimeDialog = false
+                    } else {
+                        Toast.makeText(context, "Enter a valid number (1 or more).", Toast.LENGTH_SHORT).show()
                     }
                 }) { Text("Save") }
             },
@@ -867,6 +871,51 @@ fun SettingsTabAdmin(viewModel: RevisionViewModel) {
     }
 
     var showCoinRateDialog by remember { mutableStateOf(false) }
+    var showResetCoinsDialog by remember { mutableStateOf(false) }
+    var showResetStreaksDialog by remember { mutableStateOf(false) }
+
+    if (showResetCoinsDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetCoinsDialog = false },
+            title = { Text("Reset all user coins?") },
+            text = { Text("This sets every user's coin balance to 0 and cannot be undone.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showResetCoinsDialog = false
+                        viewModel.resetAllUserCoins(adminEmail)
+                        Toast.makeText(context, "All user coins have been reset to 0.", Toast.LENGTH_LONG).show()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) { Text("Reset Coins", color = Color.White) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetCoinsDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showResetStreaksDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetStreaksDialog = false },
+            title = { Text("Reset all user streaks?") },
+            text = { Text("This sets every user's study streak to 0 and cannot be undone.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showResetStreaksDialog = false
+                        viewModel.resetAllUserStreaks(adminEmail)
+                        Toast.makeText(context, "All user streaks have been reset to 0.", Toast.LENGTH_LONG).show()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) { Text("Reset Streaks", color = Color.White) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetStreaksDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
     if (showCoinRateDialog) {
         var cRate by remember { mutableStateOf(globalConfig.coinsPerBaselineTime.toString()) }
         AlertDialog(
@@ -881,11 +930,14 @@ fun SettingsTabAdmin(viewModel: RevisionViewModel) {
             },
             confirmButton = {
                 Button(onClick = {
-                    cRate.toIntOrNull()?.let {
-                        viewModel.updateGlobalConfig(mapOf("coinsPerBaselineTime" to it))
-                        viewModel.logSystemAction("Coin Settings", "Rate set to $it")
+                    val value = cRate.toIntOrNull()
+                    if (value != null && value >= 1) {
+                        viewModel.updateGlobalConfig(mapOf("coinsPerBaselineTime" to value))
+                        viewModel.logSystemAction("Coin Settings", "Rate set to $value")
                         Toast.makeText(context, "Coin Rate Updated", Toast.LENGTH_SHORT).show()
                         showCoinRateDialog = false
+                    } else {
+                        Toast.makeText(context, "Enter a valid number (1 or more).", Toast.LENGTH_SHORT).show()
                     }
                 }) { Text("Save") }
             },
@@ -921,8 +973,7 @@ fun SettingsTabAdmin(viewModel: RevisionViewModel) {
                 AdminSettingsActionItem("Add/Remove Coins", "Manage user balance", onClick = { Toast.makeText(context, "Use Navigation Tab 'User Management' to manage individual balance.", Toast.LENGTH_LONG).show() }, icon = Icons.Default.AccountBalanceWallet)
                 HorizontalDivider(color = BackgroundAdmin)
                 AdminSettingsActionItem("Reset User Coins", onClick = { 
-                    viewModel.resetAllUserCoins(adminEmail)
-                    Toast.makeText(context, "All user coins have been reset to 0.", Toast.LENGTH_LONG).show()
+                    showResetCoinsDialog = true
                 }, icon = Icons.Default.RestartAlt, titleColor = Color.Red, iconTint = Color.Red)
             }
         }
@@ -954,8 +1005,7 @@ fun SettingsTabAdmin(viewModel: RevisionViewModel) {
                 }, Icons.Default.LocalFireDepartment)
                 HorizontalDivider(color = BackgroundAdmin)
                 AdminSettingsActionItem("Reset User Streaks", onClick = { 
-                    viewModel.resetAllUserStreaks(adminEmail)
-                    Toast.makeText(context, "All user streaks have been reset to 0.", Toast.LENGTH_LONG).show()
+                    showResetStreaksDialog = true
                 }, icon = Icons.Default.RestartAlt, titleColor = Color.Red, iconTint = Color.Red)
                 HorizontalDivider(color = BackgroundAdmin)
                 AdminSettingsActionItem("Configure Active Time", "Minimum minute baseline", onClick = { showActiveTimeDialog = true }, icon = Icons.Default.Schedule)

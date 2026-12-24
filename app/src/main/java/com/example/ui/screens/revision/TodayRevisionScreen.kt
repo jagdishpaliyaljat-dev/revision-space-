@@ -253,8 +253,8 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     .testTag("drawer_menu_button")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Menu,
-                                    contentDescription = "Menu Drawer",
+                                    imageVector = Icons.Default.ArrowBack,
+                                    contentDescription = "Back",
                                     tint = RevPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -997,7 +997,7 @@ fun OverdueRevisionsView(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (overdueTopics.isEmpty()) {
+            if (filteredOverdueTopics.isEmpty()) {
                 // Empty state
                 Box(
                     modifier = Modifier
@@ -1173,9 +1173,11 @@ fun OverdueTopicCard(
             topic.lastRevisionDuration / 60000
         } else {
             val rawTime = topic.lastRevisionTime
-            if (rawTime != null && rawTime.contains("min")) {
-                val digits = rawTime.filter { it.isDigit() }.toLongOrNull()
-                if (digits != null) digits else topic.estimatedRevisionTimeMins.toLong()
+            if (!rawTime.isNullOrBlank()) {
+                val hours = Regex("""(\d+)\s*h""", RegexOption.IGNORE_CASE).find(rawTime)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                val mins = Regex("""(\d+)\s*min""", RegexOption.IGNORE_CASE).find(rawTime)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                val total = hours * 60L + mins
+                if (total > 0L) total else topic.estimatedRevisionTimeMins.toLong()
             } else {
                 topic.estimatedRevisionTimeMins.toLong()
             }
@@ -1436,7 +1438,7 @@ fun PendingRevisionsView(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (pendingTopics.isEmpty()) {
+            if (filteredPendingTopics.isEmpty()) {
                 // Empty state
                 Box(
                     modifier = Modifier
@@ -1681,12 +1683,23 @@ fun PendingTopicCard(
 
 private fun getOverdueBadgeText(nextRevisionMs: Long): String {
     if (nextRevisionMs <= 0L) return "Overdue"
-    val now = System.currentTimeMillis()
-    val diffMs = now - nextRevisionMs
-    if (diffMs <= 0L) return "Overdue"
-    val daysAgo = (diffMs / 86400000L).toInt() + 1
+    val todayStart = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    val dueStart = java.util.Calendar.getInstance().apply {
+        timeInMillis = nextRevisionMs
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    val daysAgo = kotlin.math.round((todayStart - dueStart) / 86400000.0).toInt()
     return when {
-        daysAgo <= 1 -> "Due Yesterday"
+        daysAgo <= 0 -> "Due Today"
+        daysAgo == 1 -> "Due Yesterday"
         else -> "Due $daysAgo Days Ago"
     }
 }
@@ -3005,9 +3018,10 @@ fun TodayRevisionsView(
                                     )
                                 }
 
-                                var isCompleting by remember { mutableStateOf(false) }
+                                var isCompleting by remember(topic.topicId) { mutableStateOf(false) }
                                 FilledIconButton(
                                     onClick = {
+                                        if (isCompleting) return@FilledIconButton
                                         isCompleting = true
                                         onTopicCompleted("${topic.topicName.take(24)} Marked as Revised!")
                                         viewModel.recordTimerSession(
@@ -3016,6 +3030,7 @@ fun TodayRevisionsView(
                                             durationMs = topic.estimatedRevisionTimeMins * 60 * 1000L
                                         )
                                     },
+                                    enabled = !isCompleting,
                                     modifier = Modifier
                                         .size(44.dp)
                                         .testTag("quick_complete_button_${topic.topicId}"),

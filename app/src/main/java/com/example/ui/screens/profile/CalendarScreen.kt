@@ -130,16 +130,20 @@ fun CalendarScreen(
     val revisionsByDate = remember(allRevisions, currentMonth, currentYear) {
         val map = mutableMapOf<Int, MutableList<Revision>>()
         for (rev in allRevisions) {
-            val nextCal = Calendar.getInstance().apply { timeInMillis = rev.nextRevisionDateMs }
-            val nextYear = nextCal.get(Calendar.YEAR)
-            val nextMonth = nextCal.get(Calendar.MONTH)
-            val nextDay = nextCal.get(Calendar.DAY_OF_MONTH)
-            
-            if (nextYear == currentYear && nextMonth == currentMonth) {
-                map.getOrPut(nextDay) { mutableListOf() }.add(rev)
+            var nextYear = -1
+            var nextMonth = -1
+            var nextDay = -1
+            if (rev.nextRevisionDateMs > 0L) {
+                val nextCal = Calendar.getInstance().apply { timeInMillis = rev.nextRevisionDateMs }
+                nextYear = nextCal.get(Calendar.YEAR)
+                nextMonth = nextCal.get(Calendar.MONTH)
+                nextDay = nextCal.get(Calendar.DAY_OF_MONTH)
+                if (nextYear == currentYear && nextMonth == currentMonth) {
+                    map.getOrPut(nextDay) { mutableListOf() }.add(rev)
+                }
             }
             
-            if (rev.lastRevisionDateMs > 0) {
+            if (rev.lastRevisionDateMs > 0L) {
                 val lastCal = Calendar.getInstance().apply { timeInMillis = rev.lastRevisionDateMs }
                 val lastYear = lastCal.get(Calendar.YEAR)
                 val lastMonth = lastCal.get(Calendar.MONTH)
@@ -401,7 +405,6 @@ fun CalendarScreen(
                             Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxHeight()
                                         .width(4.dp)
                                         .height(44.dp)
                                         .clip(RoundedCornerShape(2.dp))

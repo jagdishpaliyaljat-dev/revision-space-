@@ -99,9 +99,11 @@ class MainActivity : ComponentActivity() {
     configureAppCheck(this, intent)
     _intentFlow.value = intent
     
-    Thread.setDefaultUncaughtExceptionHandler { _, e ->
-          android.util.Log.e("CrashHandler", "Uncaught Exception", e)
-      }
+    val previousCrashHandler = Thread.getDefaultUncaughtExceptionHandler()
+    Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+        android.util.Log.e("CrashHandler", "Uncaught Exception", e)
+        previousCrashHandler?.uncaughtException(thread, e)
+    }
     
     enableEdgeToEdge()
     fetchFcmToken()
@@ -151,7 +153,7 @@ class MainActivity : ComponentActivity() {
 
                 if (globalConfig?.isMaintenanceModeEnabled == true && profile?.role != "Admin") {
                     MaintenanceScreen()
-                } else if (globalConfig != null && 1 < (globalConfig?.minimumAppVersion ?: 1)) {
+                } else if (globalConfig != null && BuildConfig.VERSION_CODE < (globalConfig?.minimumAppVersion ?: 1)) {
                     ForceUpdateScreen()
                 } else {
                     AppNavigation(viewModel = viewModel)

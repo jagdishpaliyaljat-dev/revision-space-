@@ -102,10 +102,8 @@ class MyApplication : Application() {
         }
 
         // Exact alarms do not survive reboots/updates, so rebuild them from Room.
-        CoroutineScope(Dispatchers.IO).launch {
-            runCatching {
-                com.example.services.SrsNotificationManager.rescheduleAllRevisionAlarms(this@MyApplication)
-            }
+        runCatching {
+            com.example.services.SrsNotificationManager.rescheduleAllRevisionAlarms(this@MyApplication)
         }
     }
 }

@@ -88,6 +88,18 @@ fun SessionCompleteScreen(
 ) {
     val metrics by viewModel.dashboardMetrics.collectAsStateWithLifecycle()
     val userProfile by viewModel.currentUserProfile.collectAsStateWithLifecycle()
+    val coinTransactions by viewModel.coinTransactions.collectAsStateWithLifecycle()
+    val todayCoinsEarned = remember(coinTransactions, coinsEarned) {
+        val cal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val startOfToday = cal.timeInMillis
+        val sum = coinTransactions.filter { it.timestampMs >= startOfToday && it.amount > 0 }.sumOf { it.amount }
+        if (sum > 0) sum else coinsEarned.coerceAtLeast(0)
+    }
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
     var isActionInProgress by remember { mutableStateOf(false) }
@@ -475,7 +487,7 @@ fun SessionCompleteScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "+35",
+                                    text = "+$todayCoinsEarned",
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF10B981)
@@ -526,19 +538,12 @@ fun SessionCompleteScreen(
                                         val targetTopicId = if (currentTopic.isNotEmpty()) currentTopic else {
                                             viewModel.allTopicsWithDetails.value.firstOrNull()?.topicId ?: ""
                                         }
-                                        
-                                        val elapsedMs = viewModel.timerElapsedMs.value
-                                        if (elapsedMs > 0 && currentTopic.isNotEmpty()) {
-                                            val isRevisionActive = userProfile?.focusSettings?.selectedStudyMode == "Revision Mode"
-                                            viewModel.recordTimerSession(currentTopic, isRevisionActive, elapsedMs)
-                                        }
-                                        
-                                        viewModel.startTimer(targetTopicId)
+                                        // Session was already saved before navigating to SessionCompleteScreen
+                                        viewModel.startTimer(topicId = targetTopicId)
                                         
                                         navController.navigate(TimerRoute(targetTopicId, false)) {
                                             popUpTo(DashboardRoute) { inclusive = false }
                                         }
-                                        print("Navigation successful\n")
                                     } catch (e: Exception) {
                                         e.printStackTrace()
                                     }
@@ -584,18 +589,9 @@ fun SessionCompleteScreen(
                             onClick = {
                                 if (!isActionInProgress) {
                                     isActionInProgress = true
-                                    println("Take Break Pressed")
-                                    println("Take Break pressed")
                                     coroutineScope.launch {
                                         try {
-                                            println("Navigating...")
-                                            val elapsedMs = viewModel.timerElapsedMs.value
-                                            val currentTopic = viewModel.activeTimerTopicId.value
-                                            if (elapsedMs > 0 && currentTopic.isNotEmpty()) {
-                                                val isRevisionActive = userProfile?.focusSettings?.selectedStudyMode == "Revision Mode"
-                                                viewModel.recordTimerSession(currentTopic, isRevisionActive, elapsedMs)
-                                            }
-                                            
+                                            // Session was already saved before navigating to SessionCompleteScreen
                                             val settings = userProfile?.focusSettings ?: com.example.data.FocusSettings()
                                             val breakDuration = settings.shortBreakDuration
                                             viewModel.startBreakTimer(breakDuration)

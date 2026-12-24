@@ -52,7 +52,8 @@ class DailySrsWorker(
 
             // 1. Overdue Notifications
             for (topic in overdueTopics) {
-                val daysOverdue = (now - topic.nextRevisionDateMs) / 86400000L
+                val dueStart = getStartOfDay(topic.nextRevisionDateMs)
+                val daysOverdue = kotlin.math.round((startOfToday - dueStart) / 86400000.0).toLong()
                 if (daysOverdue > 0) {
                     val subjectName = subjects[topic.subjectId]?.name ?: "Subject"
                     val title = "Pending Revision: ${topic.name}"
@@ -63,7 +64,7 @@ class DailySrsWorker(
 
                     db.appNotificationDao().insert(
                         AppNotificationEntity(
-                            id = UUID.randomUUID().toString(),
+                            id = "daily_overdue_${topic.id}_$startOfToday",
                             userId = "offline_user",
                             topicId = topic.id,
                             subjectId = topic.subjectId,
@@ -91,7 +92,7 @@ class DailySrsWorker(
 
                 db.appNotificationDao().insert(
                     AppNotificationEntity(
-                        id = UUID.randomUUID().toString(),
+                        id = "daily_mission_$startOfToday",
                         userId = "offline_user",
                         title = title,
                         message = body,
@@ -158,6 +159,10 @@ class DailySrsWorker(
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
 
-        manager.notify(id, builder.build())
+        try {
+            manager.notify(id, builder.build())
+        } catch (_: SecurityException) {
+            // POST_NOTIFICATIONS denied or revoked
+        }
     }
 }

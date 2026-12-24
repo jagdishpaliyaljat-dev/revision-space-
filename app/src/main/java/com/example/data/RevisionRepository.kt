@@ -252,7 +252,11 @@ open class RevisionRepository {
     suspend fun awardCoins(amount: Int, description: String, sessionId: String? = null): Boolean {
         if (amount <= 0) return false
         val rDb = roomDb
-        val txId = java.util.UUID.randomUUID().toString()
+        val txId = if (!sessionId.isNullOrBlank()) {
+            "coin_${sessionId.replace('/', '_')}"
+        } else {
+            java.util.UUID.randomUUID().toString()
+        }
         val tx = CoinTransaction(
             id = txId,
             userId = "offline_user",
@@ -262,11 +266,18 @@ open class RevisionRepository {
             type = "EARNED"
         )
         if (rDb != null) {
-            rDb.coinTransactionDao().insert(tx.toEntity())
-            val currentProfileEntity = rDb.userProfileDao().getProfileSync("offline_user")
-            val currentProfile = currentProfileEntity?.toDomain() ?: UserProfile(id = "offline_user")
-            val updatedProfile = currentProfile.copy(totalCoins = currentProfile.totalCoins + amount)
-            rDb.userProfileDao().insert(updatedProfile.toEntity())
+            val inserted = rDb.withTransaction {
+                if (!sessionId.isNullOrBlank() && rDb.coinTransactionDao().getById(txId) != null) {
+                    return@withTransaction false
+                }
+                rDb.coinTransactionDao().insert(tx.toEntity())
+                val currentProfileEntity = rDb.userProfileDao().getProfileSync("offline_user")
+                val currentProfile = currentProfileEntity?.toDomain() ?: UserProfile(id = "offline_user")
+                val updatedProfile = currentProfile.copy(totalCoins = currentProfile.totalCoins + amount)
+                rDb.userProfileDao().insert(updatedProfile.toEntity())
+                true
+            }
+            if (!inserted) return false
         }
         try {
             db.collection("coin_history").document(txId).set(tx)
@@ -501,9 +512,29 @@ open class RevisionRepository {
     open suspend fun deleteSubject(id: String) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val rDb = roomDb
         if (rDb != null) {
-            rDb.subjectDao().delete(id)
-            rDb.chapterDao().deleteBySubject(id)
-            rDb.topicDao().deleteBySubject(id)
+            val topicIds = mutableListOf<String>()
+            rDb.withTransaction {
+                val subjectTopics = rDb.topicDao().getTopicsList("offline_user").filter { it.subjectId == id }
+                subjectTopics.forEach { topic ->
+                    topicIds.add(topic.id)
+                    rDb.revisionDao().deleteByTopic(topic.id)
+                    rDb.revisionHistoryDao().deleteByTopic(topic.id)
+                }
+                rDb.openHelper.writableDatabase.execSQL(
+                    "DELETE FROM subject_tests WHERE subjectId = ?",
+                    arrayOf<Any>(id)
+                )
+                rDb.topicDao().deleteBySubject(id)
+                rDb.chapterDao().deleteBySubject(id)
+                rDb.subjectDao().delete(id)
+            }
+            rDb.invalidationTracker.refreshVersionsAsync()
+            val ctx = runCatching { com.example.MyApplication.instance.applicationContext }.getOrNull()
+            if (ctx != null) {
+                topicIds.forEach { topicId ->
+                    runCatching { com.example.services.SrsNotificationManager.cancelChapterRevision(ctx, topicId) }
+                }
+            }
         }
         try { db.collection("subjects").document(id).delete() } catch (e: Exception) {}
     }
@@ -599,7 +630,7 @@ open class RevisionRepository {
     suspend fun updateSubjectTest(test: SubjectTest) {
         val updated = test.copy(userId = "offline_user")
         roomDb?.subjectTestDao()?.insert(updated.toEntity())
-        try { db.collection("subject_tests").document(test.id).set(test) } catch (e: Exception) {}
+        try { db.collection("subject_tests").document(test.id).set(updated) } catch (e: Exception) {}
     }
 
     suspend fun deleteSubjectTest(testId: String) {
@@ -634,8 +665,29 @@ open class RevisionRepository {
         }
     }
 
-    open suspend fun deleteChapter(id: String) {
-        if (userId.isEmpty()) return
+    open suspend fun deleteChapter(id: String) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        if (id.isEmpty()) return@withContext
+        val rDb = roomDb
+        if (rDb != null) {
+            val topicIds = mutableListOf<String>()
+            rDb.withTransaction {
+                val chapterTopics = rDb.topicDao().getTopicsList("offline_user").filter { it.chapterId == id }
+                chapterTopics.forEach { topic ->
+                    topicIds.add(topic.id)
+                    rDb.revisionDao().deleteByTopic(topic.id)
+                    rDb.revisionHistoryDao().deleteByTopic(topic.id)
+                }
+                rDb.topicDao().deleteByChapter(id)
+                rDb.chapterDao().delete(id)
+            }
+            val ctx = runCatching { com.example.MyApplication.instance.applicationContext }.getOrNull()
+            if (ctx != null) {
+                topicIds.forEach { topicId ->
+                    runCatching { com.example.services.SrsNotificationManager.cancelChapterRevision(ctx, topicId) }
+                }
+            }
+        }
+        if (userId.isEmpty()) return@withContext
         
         val refsToDelete = mutableListOf<com.google.firebase.firestore.DocumentReference>()
         
@@ -730,7 +782,7 @@ open class RevisionRepository {
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            throw e
+            if (rDb == null) throw e
         }
     }
 
@@ -783,7 +835,7 @@ open class RevisionRepository {
     suspend fun updateQuickTask(task: QuickTask) {
         val updated = task.copy(userId = "offline_user")
         roomDb?.quickTaskDao()?.insert(updated.toEntity())
-        try { db.collection("users").document(userId).collection("quick_tasks").document(task.id).set(task) } catch (e: Exception) {}
+        try { db.collection("users").document(userId).collection("quick_tasks").document(task.id).set(updated) } catch (e: Exception) {}
     }
 
     suspend fun deleteQuickTask(taskId: String) {
@@ -994,14 +1046,15 @@ open class RevisionRepository {
             val localRevs = rDb.revisionDao().getRevisionsList(userId.ifEmpty { "offline_user" }).map { it.toDomain() }
             for (rev in localRevs) {
                 if (rev.status == "Completed") continue
-                val baseDate = if (rev.lastRevisionDateMs > 0) {
-                    rev.lastRevisionDateMs
-                } else {
-                    rev.createdAt.coerceAtLeast(System.currentTimeMillis() - 86400000L)
-                }
-                val index = rev.revisionCount.coerceIn(0, newPattern.size - 1)
-                val daysMulti = newPattern[index]
-                val nextDate = baseDate + (daysMulti * 86400000L)
+                val existingTopic = if (rev.topicId.isNotEmpty()) rDb.topicDao().getTopicById(rev.topicId)?.toDomain() else null
+                val firstStudyMs = existingTopic?.firstStudyDate ?: existingTopic?.startDateMs ?: rev.createdAt.takeIf { it > 0L } ?: System.currentTimeMillis()
+                val lastRevMs = if (rev.lastRevisionDateMs > 0L) rev.lastRevisionDateMs else firstStudyMs
+                val nextDate = com.example.services.RevisionEngine.calculateNextRevisionTimestamp(
+                    revisionCount = rev.revisionCount,
+                    pattern = newPattern,
+                    firstStudyMs = firstStudyMs,
+                    lastRevisionMs = lastRevMs
+                )
                 val startOfToday = getStartOfTodayMs()
                 val endOfToday = startOfToday + 86400000L - 1
                 val status = when {
@@ -1017,18 +1070,15 @@ open class RevisionRepository {
                         status = status
                     ).toEntity()
                 )
-                if (rev.topicId.isNotEmpty()) {
-                    val existingTopic = rDb.topicDao().getTopicById(rev.topicId)?.toDomain()
-                    if (existingTopic != null) {
-                        rDb.topicDao().insert(
-                            existingTopic.copy(
-                                revisionPattern = newPattern,
-                                customSpacingPattern = newPattern,
-                                nextRevisionDateMs = nextDate,
-                                nextRevisionDate = nextDate
-                            ).toEntity()
-                        )
-                    }
+                if (existingTopic != null) {
+                    rDb.topicDao().insert(
+                        existingTopic.copy(
+                            revisionPattern = newPattern,
+                            customSpacingPattern = newPattern,
+                            nextRevisionDateMs = nextDate,
+                            nextRevisionDate = nextDate
+                        ).toEntity()
+                    )
                 }
             }
             return
@@ -1048,15 +1098,14 @@ open class RevisionRepository {
                 val rev = doc.toObject(Revision::class.java) ?: continue
                 if (rev.status == "Completed") continue
                 
-                val baseDate = if (rev.lastRevisionDateMs > 0) {
-                    rev.lastRevisionDateMs
-                } else {
-                    rev.createdAt.coerceAtLeast(System.currentTimeMillis() - 86400000L)
-                }
-                
-                val index = rev.revisionCount.coerceIn(0, newPattern.size - 1)
-                val daysMulti = newPattern[index]
-                val nextDate = baseDate + (daysMulti * 86400000L)
+                val firstStudyMs = rev.createdAt.takeIf { it > 0L } ?: System.currentTimeMillis()
+                val lastRevMs = if (rev.lastRevisionDateMs > 0L) rev.lastRevisionDateMs else firstStudyMs
+                val nextDate = com.example.services.RevisionEngine.calculateNextRevisionTimestamp(
+                    revisionCount = rev.revisionCount,
+                    pattern = newPattern,
+                    firstStudyMs = firstStudyMs,
+                    lastRevisionMs = lastRevMs
+                )
                 val startOfToday = getStartOfTodayMs()
                 val endOfToday = startOfToday + 86400000L - 1
                 val status = when {
@@ -1129,41 +1178,22 @@ open class RevisionRepository {
             }
 
             // 2. Record study session and schedule NEXT revision (repeats every 30 days)
+            // recordStudySessionTransaction already calls recordStudyTime and increments totalRevisions.
             if (rev.topicId.isNotEmpty()) {
                 recordStudySessionTransaction(rev.topicId, isRevision = true, durationMs = durationMs, dateRaw = dateRaw)
+            } else {
+                recordStudyTime(dateRaw, true, durationMs)
             }
             
-            // 3. Award coins for completion based on priority
+            // 3. Award coins for completion based on priority (deduplicated per revision id)
             try {
                 val coinsToAward = when (rev.priority.lowercase()) {
                     "high" -> 50
                     "medium" -> 30
                     else -> 20
                 }
-                awardCoins(coinsToAward, "Completed revision for ${rev.topicName}", "revision_${rev.id}_$now")
-                
-                val todayStr = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-                recordStudyTime(todayStr, true, 15 * 60000L)
-                
-                if (rDb != null) {
-                    val uid = userId.ifEmpty { "offline_user" }
-                    val currentProfile = rDb.userProfileDao().getProfileSync(uid)?.toDomain() ?: UserProfile(id = uid)
-                    rDb.userProfileDao().insert(
-                        currentProfile.copy(
-                            totalRevisions = currentProfile.totalRevisions + 1,
-                            lastActiveTimeMs = now
-                        ).toEntity()
-                    )
-                } else {
-                    val docRef = db.collection("users").document(userId)
-                    db.runTransaction { tx ->
-                        val userSnap = tx.get(docRef)
-                        if (userSnap.exists()) {
-                            val currentRevs = userSnap.getLong("totalRevisions") ?: 0L
-                            tx.update(docRef, "totalRevisions", currentRevs + 1, "lastActiveTimeMs", System.currentTimeMillis())
-                        }
-                        null
-                    }.await()
+                awardCoins(coinsToAward, "Completed revision for ${rev.topicName}", "revision_${rev.id}")
+                if (rDb == null) {
                     evaluateDailyRewardsAndStreak(userId)
                 }
             } catch (e: Exception) {}
@@ -1176,18 +1206,10 @@ open class RevisionRepository {
             val topic = rDb?.topicDao()?.getTopicById(candidateTopicId)?.toDomain()
             if (topic != null) {
                 val durationMs = topic.estimatedRevisionTimeMins.coerceAtLeast(15) * 60000L
+                // recordStudySessionTransaction already logs study time and increments totalRevisions.
                 recordStudySessionTransaction(topic.id, isRevision = true, durationMs = durationMs, dateRaw = dateRaw)
                 try {
-                    awardCoins(30, "Completed revision for ${topic.name}", "revision_${topic.id}_$now")
-                    recordStudyTime(dateRaw, true, durationMs)
-                    val uid = userId.ifEmpty { "offline_user" }
-                    val currentProfile = rDb.userProfileDao().getProfileSync(uid)?.toDomain() ?: UserProfile(id = uid)
-                    rDb.userProfileDao().insert(
-                        currentProfile.copy(
-                            totalRevisions = currentProfile.totalRevisions + 1,
-                            lastActiveTimeMs = now
-                        ).toEntity()
-                    )
+                    awardCoins(30, "Completed revision for ${topic.name}", "revision_${topic.id}_$dateRaw")
                 } catch (e: Exception) {}
             }
         }
@@ -1197,7 +1219,7 @@ open class RevisionRepository {
         val rDb = roomDb
         if (rDb != null) {
             rDb.revisionDao().insert(revision.toEntity())
-            if (revision.topicId.isNotEmpty()) {
+            if (revision.topicId.isNotEmpty() && revision.status != "Completed" && revision.nextRevisionDateMs > 0L) {
                 val topic = rDb.topicDao().getTopicById(revision.topicId)
                 if (topic != null) {
                     rDb.topicDao().insert(topic.copy(nextRevisionDateMs = revision.nextRevisionDateMs, nextRevisionDate = revision.nextRevisionDateMs))
@@ -1405,7 +1427,7 @@ open class RevisionRepository {
             defaultIntervals
         }
         
-        val index = (currentRevisionCount - 1).coerceIn(0, intervals.size - 1)
+        val index = currentRevisionCount.coerceIn(0, intervals.size - 1)
         var gapDays = intervals[index]
         
         val now = System.currentTimeMillis()
@@ -1547,7 +1569,7 @@ open class RevisionRepository {
             val activeLocal = localRevisions.filter { it.status != "Completed" }
             if (nextDate <= 0L) {
                 for (rev in activeLocal) {
-                    rDb.revisionDao().insert(rev.copy(status = "Completed", nextRevisionDateMs = 0L).toEntity())
+                    rDb.revisionDao().insert(rev.copy(status = "Pending", nextRevisionDateMs = 0L).toEntity())
                 }
             } else if (activeLocal.isEmpty()) {
                 val newRev = Revision(
@@ -2060,8 +2082,8 @@ open class RevisionRepository {
 
         if (rDb != null) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                rDb.runInTransaction {
-                    val chapList = kotlinx.coroutines.runBlocking { rDb.chapterDao().getChaptersList("offline_user") }
+                rDb.withTransaction {
+                    val chapList = rDb.chapterDao().getChaptersList("offline_user")
                     val chapterEntity = chapList.find { it.id == chapterId }
                     val chapter = chapterEntity?.toDomain() ?: Chapter(id = chapterId, userId = "offline_user", name = "Chapter")
 
@@ -2095,34 +2117,34 @@ open class RevisionRepository {
                         isCompleted = newRevisionCount >= activePattern.size
                     )
 
-                    kotlinx.coroutines.runBlocking {
-                        rDb.chapterDao().insert(finalChapter.toEntity())
+                    rDb.chapterDao().insert(finalChapter.toEntity())
 
-                        // Create scheduled revision record in local Room DB
-                        val revId = java.util.UUID.randomUUID().toString()
-                        val revision = Revision(
-                            id = revId,
-                            userId = "offline_user",
-                            subjectId = chapter.subjectId,
-                            chapterId = chapterId,
-                            topicId = "",
-                            subjectName = "",
-                            chapterName = chapter.name,
-                            topicName = chapter.name,
-                            revisionCount = newRevisionCount,
-                            pattern = activePattern,
-                            lastRevisionDateMs = now,
-                            nextRevisionDateMs = nextRevisionMs,
-                            status = when {
-                                nextRevisionMs <= 0L -> "Pending"
-                                nextRevisionMs < startOfToday -> "Overdue"
-                                nextRevisionMs in startOfToday..endOfToday -> "Today"
-                                else -> "Upcoming"
-                            },
-                            duration = kotlin.math.ceil(durationMs / 60000.0).toInt().coerceAtLeast(15)
-                        )
-                        rDb.revisionDao().insert(revision.toEntity())
-                    }
+                    // Upsert the active scheduled revision record for this chapter in Room
+                    val existingChapterRevs = rDb.revisionDao().getRevisionsList("offline_user")
+                        .filter { it.chapterId == chapterId && it.topicId.isEmpty() && it.status != "Completed" }
+                    val revId = existingChapterRevs.firstOrNull()?.id ?: java.util.UUID.randomUUID().toString()
+                    val revision = Revision(
+                        id = revId,
+                        userId = "offline_user",
+                        subjectId = chapter.subjectId,
+                        chapterId = chapterId,
+                        topicId = "",
+                        subjectName = "",
+                        chapterName = chapter.name,
+                        topicName = chapter.name,
+                        revisionCount = newRevisionCount,
+                        pattern = activePattern,
+                        lastRevisionDateMs = now,
+                        nextRevisionDateMs = nextRevisionMs,
+                        status = when {
+                            nextRevisionMs <= 0L -> "Pending"
+                            nextRevisionMs < startOfToday -> "Overdue"
+                            nextRevisionMs in startOfToday..endOfToday -> "Today"
+                            else -> "Upcoming"
+                        },
+                        duration = kotlin.math.ceil(durationMs / 60000.0).toInt().coerceAtLeast(15)
+                    )
+                    rDb.revisionDao().insert(revision.toEntity())
                 }
             }
         }
@@ -2220,8 +2242,6 @@ open class RevisionRepository {
                 totalRequiredRevisions = activePattern.size,
                 progressScore = calculateProgressScore(true, 0, activePattern.size)
             )
-            
-            syncRevisionDocument(finalTopic, activePattern, isFirstCompletion = true)
         } else if (isSubsequentRevision) {
             val revNum = topic.revisionCount
             val nextRevisionMs = com.example.services.RevisionEngine.calculateNextRevisionTimestamp(
@@ -2233,6 +2253,7 @@ open class RevisionRepository {
             
             val diffTime = topic.revisionTimeMs - (oldTopic?.revisionTimeMs ?: 0L)
             val actualRevDuration = if (diffTime > 0L) diffTime else (topic.estimatedRevisionTimeMins * 60000L)
+            val computedScore = calculateProgressScore(true, revNum, activePattern.size)
             
             finalTopic = topic.copy(
                 nextRevisionDateMs = nextRevisionMs,
@@ -2254,14 +2275,12 @@ open class RevisionRepository {
                 currentRevisionStage = revNum,
                 customSpacingPattern = activePattern,
                 revisionStatus = if (revNum >= activePattern.size) "Mastered (Recurring 30-day)" else "Pending Revision",
-                progressPercentage = minOf(revNum * 20, 100),
+                progressPercentage = computedScore,
                 studyCompleted = true,
                 completedRevisions = revNum,
                 totalRequiredRevisions = activePattern.size,
-                progressScore = calculateProgressScore(true, revNum, activePattern.size)
+                progressScore = computedScore
             )
-            
-            syncRevisionDocument(finalTopic, activePattern, isFirstCompletion = false)
         } else {
             // Retain old fields on simple update
             val totalRevsVal = if (topic.totalRevisions > 0) topic.totalRevisions else (oldTopic?.totalRevisions ?: topic.revisionCount)
@@ -2285,11 +2304,11 @@ open class RevisionRepository {
                 totalRequiredRevisions = activePattern.size,
                 progressScore = calculateProgressScore(topic.studyCompleted, topic.completedRevisions, activePattern.size)
             )
-            syncRevisionDocument(finalTopic, activePattern, isFirstCompletion = false)
         }
         
         if (rDb != null) {
             rDb.topicDao().insert(finalTopic.toEntity())
+            syncRevisionDocument(finalTopic, activePattern, isFirstCompletion = isFirstCompletion)
             try {
                 val context = com.example.MyApplication.instance.applicationContext
                 if (finalTopic.nextRevisionDateMs != 0L) {
@@ -3176,12 +3195,13 @@ open class RevisionRepository {
     suspend fun rejectWithdrawal(reqId: String, reason: String, adminId: String, adminEmail: String): Boolean {
         try {
             val reqRef = db.collection("withdrawal_requests").document(reqId)
-            val reqDoc = reqRef.get().await()
-            val req = reqDoc.toObject(WithdrawalRequest::class.java) ?: return false
-            
-            // Refund coins
-            val userRef = db.collection("users").document(req.userId)
-            db.runTransaction { tx ->
+            val txResult = db.runTransaction { tx ->
+                val reqSnap = tx.get(reqRef)
+                val req = reqSnap.toObject(WithdrawalRequest::class.java) ?: return@runTransaction null
+                if (req.status.equals("REJECTED", ignoreCase = true) || req.status.equals("APPROVED", ignoreCase = true)) {
+                    return@runTransaction null
+                }
+                val userRef = db.collection("users").document(req.userId)
                 val userSnap = tx.get(userRef)
                 if (userSnap.exists()) {
                     val currentCoins = userSnap.getLong("totalCoins") ?: 0L
@@ -3189,26 +3209,26 @@ open class RevisionRepository {
                     tx.update(userRef, "totalCoins", currentCoins + req.coinsDeducted)
                     tx.update(userRef, "totalCoinsWithdrawn", (currentWithdrawn - req.coinsDeducted).coerceAtLeast(0L))
                 }
-                null
-            }.await()
+                tx.update(
+                    reqRef,
+                    mapOf(
+                        "status" to "REJECTED",
+                        "rejectReason" to reason,
+                        "updatedAtMs" to System.currentTimeMillis()
+                    )
+                )
+                req
+            }.await() ?: return false
             
             val txId = db.collection("coin_history").document().id
             db.collection("coin_history").document(txId).set(CoinTransaction(
                 id = txId,
-                userId = req.userId,
-                amount = req.coinsDeducted,
+                userId = txResult.userId,
+                amount = txResult.coinsDeducted,
                 description = "Refund: Rejected Withdrawal Request",
                 timestampMs = System.currentTimeMillis(),
                 type = "EARNED"
             )).await()
-            
-            reqRef.update(
-                mapOf(
-                    "status" to "REJECTED",
-                    "rejectReason" to reason,
-                    "updatedAtMs" to System.currentTimeMillis()
-                )
-            ).await()
             
             logSystemAction(adminId, adminEmail, "REJECT_WITHDRAWAL", "Rejected payout for withdrawal request ID $reqId. Reason: $reason")
             return true
@@ -3452,6 +3472,7 @@ open class RevisionRepository {
                 "UPDATE app_notifications SET isRead = 1 WHERE id = ?",
                 arrayOf<Any>(notificationId)
             )
+            rDb.invalidationTracker.refreshVersionsAsync()
             return
         }
         if (userId.isEmpty()) return
@@ -3462,6 +3483,7 @@ open class RevisionRepository {
         val rDb = roomDb
         if (rDb != null) {
             rDb.openHelper.writableDatabase.execSQL("UPDATE app_notifications SET isRead = 1")
+            rDb.invalidationTracker.refreshVersionsAsync()
             return
         }
         if (userId.isEmpty()) return

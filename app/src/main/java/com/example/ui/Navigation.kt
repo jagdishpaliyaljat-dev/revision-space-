@@ -116,6 +116,7 @@ fun AppNavigation(
     var pendingDeepLinkChapterId by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
 
     val isTimerRunning by viewModel.isTimerRunning.collectAsStateWithLifecycle()
+    val latestIsTimerRunning by androidx.compose.runtime.rememberUpdatedState(isTimerRunning)
 
     androidx.compose.runtime.LaunchedEffect(intentFlowState?.value) {
         val intent = intentFlowState?.value as? android.content.Intent
@@ -136,7 +137,7 @@ fun AppNavigation(
                 // Add slight delay to allow auth state to resolve if opening cold
                 kotlinx.coroutines.delay(1000)
                 
-                if (isTimerRunning) {
+                if (latestIsTimerRunning) {
                     pendingDeepLinkTopicId = topicId
                     pendingDeepLinkSubjectId = subjectId
                     pendingDeepLinkChapterId = chapterId

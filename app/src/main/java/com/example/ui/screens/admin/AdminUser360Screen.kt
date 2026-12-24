@@ -134,15 +134,15 @@ fun AdminUser360Screen(
 
     val allUsers by viewModel.adminAllUsers.collectAsState()
     val userProfile = allUsers?.find { it.id == userId }
-    val subjects by viewModel.getAdminSubjects(userId).collectAsState(initial = emptyList())
-    val chapters by viewModel.getAdminChapters(userId).collectAsState(initial = emptyList())
-    val topics by viewModel.getAdminTopics(userId).collectAsState(initial = emptyList())
-    val exams by viewModel.getAdminExams(userId).collectAsState(initial = emptyList())
-    val tests by viewModel.getAdminSubjectTests(userId).collectAsState(initial = emptyList())
-    val studyLogs by viewModel.getAdminStudyLogs(userId).collectAsState(initial = emptyList())
-    val coinHistory by viewModel.getAdminCoinHistory(userId).collectAsState(initial = emptyList())
-    val referrals by viewModel.getAdminReferrals(userId).collectAsState(initial = emptyList())
-    val withdrawals by viewModel.getAdminWithdrawals(userId).collectAsState(initial = emptyList())
+    val subjects by remember(userId) { viewModel.getAdminSubjects(userId) }.collectAsState(initial = emptyList())
+    val chapters by remember(userId) { viewModel.getAdminChapters(userId) }.collectAsState(initial = emptyList())
+    val topics by remember(userId) { viewModel.getAdminTopics(userId) }.collectAsState(initial = emptyList())
+    val exams by remember(userId) { viewModel.getAdminExams(userId) }.collectAsState(initial = emptyList())
+    val tests by remember(userId) { viewModel.getAdminSubjectTests(userId) }.collectAsState(initial = emptyList())
+    val studyLogs by remember(userId) { viewModel.getAdminStudyLogs(userId) }.collectAsState(initial = emptyList())
+    val coinHistory by remember(userId) { viewModel.getAdminCoinHistory(userId) }.collectAsState(initial = emptyList())
+    val referrals by remember(userId) { viewModel.getAdminReferrals(userId) }.collectAsState(initial = emptyList())
+    val withdrawals by remember(userId) { viewModel.getAdminWithdrawals(userId) }.collectAsState(initial = emptyList())
     val adminLogs by viewModel.adminLogs.collectAsStateWithLifecycle()
 
     val userAuditLogs = remember(adminLogs, userId, email) {
@@ -1082,7 +1082,7 @@ private fun StudyExamsCard(exams: List<ExamCountdown>) {
                     )
                 }
                 Text(
-                    "${(exam.progress * 100).toInt()}%",
+                    "${exam.progress.toInt().coerceIn(0, 100)}%",
                     fontWeight = FontWeight.Bold,
                     color = AppPalette.Brand,
                     fontSize = 13.sp

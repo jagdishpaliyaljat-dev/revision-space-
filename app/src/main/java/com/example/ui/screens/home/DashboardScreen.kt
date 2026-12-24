@@ -1569,12 +1569,12 @@ fun AddExamDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (examName.isNotBlank() && examDateMs != null) {
-                        onSave(examName.trim(), examDateMs, targetHours.toIntOrNull() ?: 300)
-                    } else {
-                        onSave(examName.trim(), examDateMs ?: System.currentTimeMillis() + 86400000L * 30, targetHours.toIntOrNull() ?: 300)
+                    val trimmed = examName.trim()
+                    if (trimmed.isNotEmpty()) {
+                        onSave(trimmed, examDateMs ?: (System.currentTimeMillis() + 86400000L * 30), targetHours.toIntOrNull() ?: 300)
                     }
                 },
+                enabled = examName.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = DashPurplePrimary),
                 shape = RoundedCornerShape(12.dp)
             ) {

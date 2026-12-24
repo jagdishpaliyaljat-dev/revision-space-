@@ -459,6 +459,9 @@ interface CoinTransactionDao {
     @Query("SELECT * FROM coin_transactions WHERE userId = :userId ORDER BY timestampMs DESC")
     fun getTransactions(userId: String = "offline_user"): Flow<List<CoinTransactionEntity>>
 
+    @Query("SELECT * FROM coin_transactions WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): CoinTransactionEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(transaction: CoinTransactionEntity)
 

@@ -128,7 +128,12 @@ object BackupManager {
             throw IOException("Couldn't create the safety copy folder.")
         }
         val file = File(dir, BackupFormat.safetyFileName())
-        file.writeText(json, Charsets.UTF_8)
+        val tmpFile = File(dir, "${file.name}.tmp")
+        tmpFile.writeText(json, Charsets.UTF_8)
+        if (!tmpFile.renameTo(file)) {
+            tmpFile.copyTo(file, overwrite = true)
+            tmpFile.delete()
+        }
         pruneSafetySnapshots(context)
         return SafetySnapshot(file, file.lastModified())
     }
@@ -307,6 +312,15 @@ object BackupManager {
             writable.endTransaction()
         }
 
+        if (mode == ImportMode.REPLACE) {
+            runCatching {
+                if (db.userProfileDao().getProfileSync("offline_user") == null) {
+                    db.userProfileDao().insert(com.example.data.local.UserProfileEntity())
+                }
+            }
+        }
+        db.invalidationTracker.refreshVersionsAsync()
+
         val prefsApplied = applyPrefs(context, payload.prefs)
 
         return ImportOutcome(
@@ -346,6 +360,7 @@ object BackupManager {
         }
         // The app always expects a local profile row; recreate it with defaults.
         runCatching { db.userProfileDao().insert(com.example.data.local.UserProfileEntity()) }
+        db.invalidationTracker.refreshVersionsAsync()
         deleted
     }
 

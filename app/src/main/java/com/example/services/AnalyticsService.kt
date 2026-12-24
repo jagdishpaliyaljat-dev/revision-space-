@@ -23,8 +23,7 @@ class AnalyticsService {
         val topics = if (activeId.isEmpty() || activeId == "all") {
             allTopics
         } else {
-            val matching = allTopics.filter { it.examIds.contains(activeId) }
-            if (matching.isNotEmpty()) matching else allTopics
+            allTopics.filter { it.examIds.contains(activeId) }
         }
         val todayStr = currentDayString()
         val todayLog = logs.find { it.dateString == todayStr }
@@ -34,7 +33,15 @@ class AnalyticsService {
         val endOfTodayMs = startOfTodayMs + 86400000L - 1
         
         val activeTopicIds = topics.map { it.topicId }.toSet()
-        val filteredRevisions = revisions.distinctBy { it.topicId.ifEmpty { it.id } }.map { rev ->
+        val filteredRevisions = revisions
+            .filter { activeId.isEmpty() || activeId == "all" || it.topicId in activeTopicIds }
+            .sortedWith(
+                compareBy<Revision> { it.status == "Completed" || it.status == "Complete" }
+                    .thenByDescending { it.lastRevisionDateMs }
+                    .thenBy { if (it.nextRevisionDateMs > 0L) it.nextRevisionDateMs else Long.MAX_VALUE }
+            )
+            .distinctBy { it.topicId.ifEmpty { it.id } }
+            .map { rev ->
             if (rev.status == "Completed" || rev.status == "Complete") {
                 rev
             } else {
@@ -135,7 +142,7 @@ class AnalyticsService {
         val pendingOnlyTopics = allEnrichedTopics.filter { it.status == "Pending" }
             .sortedWith(compareBy<TopicWithSubjectAndChapter> { it.topicName })
         val completedTopics = allEnrichedTopics.filter { it.status == "Completed" || it.status == "Complete" }
-        val weakTopics = allEnrichedTopics.filter { it.masteryScore in 0..40 }
+        val weakTopics = allEnrichedTopics.filter { it.masteryScore in 1..40 || (it.revisionCount > 0 && it.masteryScore <= 40) }
         val todayRevisedCount = allEnrichedTopics.count { it.lastRevisionDateMs in startOfTodayMs..endOfTodayMs }
 
         val existingTopicIdsInRevisions = filteredRevisions.map { it.topicId }.toSet()
@@ -189,14 +196,21 @@ class AnalyticsService {
         val topics = if (activeId.isEmpty() || activeId == "all") {
             allTopics
         } else {
-            val matching = allTopics.filter { it.examIds.contains(activeId) }
-            if (matching.isNotEmpty()) matching else allTopics
+            allTopics.filter { it.examIds.contains(activeId) }
         }
         
         val activeTopicIds = topics.map { it.topicId }.toSet()
         val startOfTodayMs = getStartOfDayMs()
         val endOfTodayMs = startOfTodayMs + 86400000L - 1
-        val filteredRevisions = revisions.filter { it.topicId in activeTopicIds }.distinctBy { it.topicId.ifEmpty { it.id } }.map { rev ->
+        val filteredRevisions = revisions
+            .filter { it.topicId in activeTopicIds }
+            .sortedWith(
+                compareBy<Revision> { it.status == "Completed" || it.status == "Complete" }
+                    .thenByDescending { it.lastRevisionDateMs }
+                    .thenBy { if (it.nextRevisionDateMs > 0L) it.nextRevisionDateMs else Long.MAX_VALUE }
+            )
+            .distinctBy { it.topicId.ifEmpty { it.id } }
+            .map { rev ->
             if (rev.status == "Pending" || rev.status == "Today" || rev.status == "Overdue" || rev.status == "Upcoming") {
                 val calculatedStatus = when {
                     rev.nextRevisionDateMs <= 0L -> "Pending"
@@ -575,12 +589,10 @@ class AnalyticsService {
             targetExamName = "SSC", // This could also be fetched from profile/activeExam
             expectedScoreRange = expectedScoreRange,
             retentionRate = run {
-                val pastRevisions = filteredRevisions.count {
-                    it.status == "Completed" || it.status == "Complete"
-                }
-                if (pastRevisions > 0) {
-                    val completed = filteredRevisions.count { it.status == "Completed" }
-                    (completed * 100) / pastRevisions
+                val totalTracked = filteredRevisions.size
+                if (totalTracked > 0) {
+                    val completed = filteredRevisions.count { it.status == "Completed" || it.status == "Complete" }
+                    ((completed * 100) / totalTracked).coerceIn(0, 100)
                 } else {
                     0
                 }

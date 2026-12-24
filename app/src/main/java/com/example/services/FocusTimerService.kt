@@ -130,6 +130,7 @@ class FocusTimerService : Service() {
                 sessionTitle = prefs.getString("title", "Focus Session") ?: "Focus Session"
                 subjectName = prefs.getString("subject", "Exam Prep") ?: "Exam Prep"
                 topicId = prefs.getString("topic_id", "") ?: ""
+                currentSessionType.value = prefs.getString("session_type", "Focus") ?: "Focus"
                 activeTimerTopicId.value = topicId
                 
                 if (savedPaused) {
@@ -182,6 +183,7 @@ class FocusTimerService : Service() {
                     .putString("title", sessionTitle)
                     .putString("subject", subjectName)
                     .putString("topic_id", topicId)
+                    .putString("session_type", currentSessionType.value)
                     .apply()
                 startTimer(totalDurationMs)
             }
@@ -190,26 +192,33 @@ class FocusTimerService : Service() {
             ACTION_STOP -> stopTimer()
             ACTION_START_BREAK -> {
                 val breakMins = prefs.getInt("break_mins_pref", 5)
-                val breakIntent = Intent(this, FocusTimerService::class.java).apply {
-                    action = ACTION_START
-                    putExtra(EXTRA_DURATION, breakMins * 60 * 1000L)
-                    putExtra(EXTRA_TITLE, "Short Break")
-                    putExtra(EXTRA_SUBJECT, "Relaxation")
-                }
-                startService(breakIntent)
+                totalDurationMs = breakMins * 60 * 1000L
+                sessionTitle = "Short Break"
+                subjectName = "Relaxation"
+                topicId = ""
+                currentSessionType.value = "Break"
+                prefs.edit()
+                    .putLong("total_duration", totalDurationMs)
+                    .putString("title", sessionTitle)
+                    .putString("session_type", "Break")
+                    .apply()
+                startTimer(totalDurationMs)
             }
             ACTION_CONTINUE_STUDY -> {
                 val focusMins = prefs.getInt("focus_mins_pref", 45)
-                val focusIntent = Intent(this, FocusTimerService::class.java).apply {
-                    action = ACTION_START
-                    putExtra(EXTRA_DURATION, focusMins * 60 * 1000L)
-                    putExtra(EXTRA_TITLE, "Focus Session")
-                    val savedSubject = prefs.getString("subject", "Exam Prep")
-                    val savedTopic = prefs.getString("topic_id", "")
-                    putExtra(EXTRA_SUBJECT, savedSubject)
-                    putExtra(EXTRA_TOPIC_ID, savedTopic)
-                }
-                startService(focusIntent)
+                totalDurationMs = focusMins * 60 * 1000L
+                sessionTitle = "Focus Session"
+                subjectName = prefs.getString("subject", "Exam Prep") ?: "Exam Prep"
+                topicId = prefs.getString("topic_id", "") ?: ""
+                currentSessionType.value = "Focus"
+                prefs.edit()
+                    .putLong("total_duration", totalDurationMs)
+                    .putString("title", sessionTitle)
+                    .putString("subject", subjectName)
+                    .putString("topic_id", topicId)
+                    .putString("session_type", "Focus")
+                    .apply()
+                startTimer(totalDurationMs)
             }
             ACTION_SKIP_BREAK -> stopTimer()
         }
@@ -241,12 +250,20 @@ class FocusTimerService : Service() {
             .putLong("target_absolute", System.currentTimeMillis() + (targetRealtimeMs - SystemClock.elapsedRealtime()))
             .putLong("paused_remaining", pausedRemainingMs)
             .putBoolean("is_paused", isPaused)
+            .putString("session_type", currentSessionType.value)
             .apply()
     }
 
     private fun clearState() {
+        // Only clear active-countdown state; preserve subject/topic/duration prefs
+        // so completion notification actions (Start Break / Continue Study) work.
         val prefs = getSharedPreferences("timer_prefs", Context.MODE_PRIVATE)
-        prefs.edit().clear().apply()
+        prefs.edit()
+            .remove("target_absolute")
+            .remove("paused_remaining")
+            .remove("is_paused")
+            .remove("total_duration")
+            .apply()
     }
 
     private fun initializeTts() {
@@ -446,6 +463,10 @@ class FocusTimerService : Service() {
                 showCompletionNotification(settings, voiceSpoken = spoke)
                 Companion.hasSentNotification.value = true
             }
+            kotlinx.coroutines.delay(500L)
+            if (!isRunning && !isPaused) {
+                stopSelf()
+            }
         }
         
         shutdownJob?.cancel()
@@ -455,6 +476,9 @@ class FocusTimerService : Service() {
     private fun saveStudyDataBackground() {
         val durationMs = totalDurationMs
         val isBreak = currentSessionType.value == "Break"
+        val snapTopicId = topicId
+        val snapSubjectName = subjectName
+        val snapSessionType = currentSessionType.value
         
         serviceScope.launch(Dispatchers.IO) {
             try {
@@ -468,29 +492,32 @@ class FocusTimerService : Service() {
                 val startTimeStr = timeFormat.format(java.util.Date(now - durationMs))
                 
                 val mins = kotlin.math.ceil(durationMs / 60000.0).toInt()
+                val sessionId = java.util.UUID.randomUUID().toString()
                 
-                if (!isBreak && topicId.isNotEmpty() && mins > 0) {
-                    val topic = repository.getTopicById(topicId)
-                    val isRev = topic != null && topic.totalRevisions > 0
-                    repository.recordStudySessionTransaction(topicId, isRev, durationMs, dateStr)
+                if (!isBreak && mins > 0) {
+                    if (snapTopicId.isNotEmpty()) {
+                        val topic = repository.getTopicById(snapTopicId)
+                        val isRev = topic != null && topic.totalRevisions > 0
+                        repository.recordStudySessionTransaction(snapTopicId, isRev, durationMs, dateStr)
+                    } else {
+                        repository.recordStudyTime(dateStr, false, durationMs)
+                    }
                     
                     val coins = (mins * 10) / 45 // 10 coins per 45 mins
                     if (coins > 0) {
-                        repository.db?.collection("users")?.document(repository.userId)
-                            ?.update("coins", com.google.firebase.firestore.FieldValue.increment(coins.toLong()))
+                        repository.awardCoins(coins, "Study Session (${mins} mins)", "svc_$sessionId")
                     }
                 }
                 
-                val sessionId = java.util.UUID.randomUUID().toString()
                 val sessionData = hashMapOf(
                     "sessionId" to sessionId,
                     "userId" to repository.userId,
-                    "subject" to subjectName,
-                    "topic" to (if (isBreak) "Relaxation" else topicId),
+                    "subject" to snapSubjectName,
+                    "topic" to (if (isBreak) "Relaxation" else snapTopicId),
                     "startTime" to startTimeStr,
                     "endTime" to endTimeStr,
                     "duration" to durationMs,
-                    "sessionType" to currentSessionType.value,
+                    "sessionType" to snapSessionType,
                     "completionStatus" to "Completed",
                     "date" to dateStr
                 )
@@ -504,6 +531,7 @@ class FocusTimerService : Service() {
     }
 
     private fun showCompletionNotification(settings: FocusSettings, voiceSpoken: Boolean) {
+        if (!com.example.notification.NotificationHelper.notificationsAllowed(this)) return
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         
         val isBreak = currentSessionType.value == "Break"
@@ -561,7 +589,11 @@ class FocusTimerService : Service() {
             b.addAction(0, "Back to Home", pendingIntent)
         }
             
-        manager.notify(102, b.build())
+        try {
+            manager.notify(102, b.build())
+        } catch (_: SecurityException) {
+            // POST_NOTIFICATIONS denied or revoked
+        }
     }
 
     private fun formatTime(ms: Long): String {
@@ -656,9 +688,12 @@ class FocusTimerService : Service() {
 
     private fun updateNotification(remainingMs: Long) {
         serviceScope.launch(Dispatchers.Default) {
+            if (!isRunning || isPaused) return@launch
             try {
+                if (!com.example.notification.NotificationHelper.notificationsAllowed(this@FocusTimerService)) return@launch
                 val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val notification = buildNotification(remainingMs)
+                if (!isRunning || isPaused) return@launch
                 manager.notify(NOTIFICATION_ID, notification)
             } catch (e: Exception) {}
         }

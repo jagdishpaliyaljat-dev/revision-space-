@@ -57,9 +57,16 @@ class RevisionReminderWorker(
 
                 val notifMessage = "Subject: $subjectName • Next revision scheduled on 1, 3, 7, 14, 30-day pattern."
 
+                val dayKey = java.util.Calendar.getInstance().apply {
+                    timeInMillis = now
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }.timeInMillis
                 db.appNotificationDao().insert(
                     AppNotificationEntity(
-                        id = UUID.randomUUID().toString(),
+                        id = "sched_rem_$dayKey",
                         userId = "offline_user",
                         topicId = firstTopic.id,
                         subjectId = firstTopic.subjectId,
@@ -79,8 +86,7 @@ class RevisionReminderWorker(
             Result.success()
         } catch (e: Exception) {
             e.printStackTrace()
-            NotificationHelper.showRevisionReminder(context)
-            Result.success()
+            Result.retry()
         }
     }
 }

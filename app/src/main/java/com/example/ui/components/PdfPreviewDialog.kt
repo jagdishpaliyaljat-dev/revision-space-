@@ -47,28 +47,37 @@ fun PdfPreviewDialog(
     LaunchedEffect(pdfFile) {
         withContext(Dispatchers.IO) {
             try {
-                val fd = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)
-                val renderer = PdfRenderer(fd)
                 val result = mutableListOf<android.graphics.Bitmap>()
-                for (i in 0 until renderer.pageCount) {
-                    val page = renderer.openPage(i)
-                    // Increase resolution by 2x for better preview quality
-                    val bitmap = android.graphics.Bitmap.createBitmap(
-                        page.width * 2, page.height * 2, android.graphics.Bitmap.Config.ARGB_8888
-                    )
-                    bitmap.eraseColor(android.graphics.Color.WHITE)
-                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    result.add(bitmap)
-                    page.close()
+                ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                    PdfRenderer(fd).use { renderer ->
+                        val maxSide = 1600f
+                        for (i in 0 until renderer.pageCount) {
+                            renderer.openPage(i).use { page ->
+                                val scale = minOf(2f, maxSide / maxOf(page.width, page.height).coerceAtLeast(1))
+                                val width = (page.width * scale).toInt().coerceAtLeast(1)
+                                val height = (page.height * scale).toInt().coerceAtLeast(1)
+                                val bitmap = android.graphics.Bitmap.createBitmap(
+                                    width, height, android.graphics.Bitmap.Config.ARGB_8888
+                                )
+                                bitmap.eraseColor(android.graphics.Color.WHITE)
+                                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                result.add(bitmap)
+                            }
+                        }
+                    }
                 }
-                renderer.close()
-                fd.close()
                 bitmaps = result
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
                 isLoading = false
             }
+        }
+    }
+
+    DisposableEffect(bitmaps) {
+        onDispose {
+            bitmaps.forEach { if (!it.isRecycled) it.recycle() }
         }
     }
     
