@@ -143,8 +143,6 @@ fun DashboardScreen(
         label = "cardPulse"
     )
 
-    // LaunchedEffect removed for mock data
-
     // Identify closest exam dynamically
     val now = remember { System.currentTimeMillis() }
     val sortedExams = remember(allExams) {
@@ -914,7 +912,7 @@ fun DashboardScreen(
         DailyGoalCongratsDialog(
             goalTarget = userProfile?.focusSettings?.dailyFocusGoalMins ?: 120,
             unitName = "minutes of focus",
-            streakDays = userProfile?.currentStreak ?: 1,
+            streakDays = userProfile?.currentStreak ?: 0,
             onDismiss = { showCongratsGoalDialog = false }
         )
     }
@@ -1606,9 +1604,9 @@ fun DashboardDrawerContent(
     val globalConfig by viewModel.globalConfig.collectAsStateWithLifecycle()
     val userProfile by viewModel.currentUserProfile.collectAsStateWithLifecycle()
     val allUsers by viewModel.adminAllUsers.collectAsStateWithLifecycle(initialValue = emptyList())
-    val userName = userProfile?.name?.takeIf { it.isNotBlank() } ?: "Jagdish Meena"
-    val streak = if (globalConfig.isStreakSystemEnabled) (userProfile?.currentStreak ?: 15) else 0
-    val coins = userProfile?.totalCoins ?: 1250
+    val userName = userProfile?.name?.takeIf { it.isNotBlank() } ?: "Aspirant"
+    val streak = if (globalConfig.isStreakSystemEnabled) (userProfile?.currentStreak ?: 0) else 0
+    val coins = userProfile?.totalCoins ?: 0
     
     val currentRankInt = remember(allUsers, userProfile) {
         val realAllUsers = allUsers ?: emptyList()

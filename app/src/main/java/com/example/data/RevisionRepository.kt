@@ -319,14 +319,6 @@ open class RevisionRepository {
         com.example.data.backup.BackupManager.wipeAllData(rDb)
     }
 
-    open suspend fun generateTestDataIfEmpty() {
-        try {
-            com.example.data.DatabaseSeeder.generate()
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
     open suspend fun insertSubject(name: String, colorHex: String = "#0061A4", examId: String = "", icon: String = "book", totalTopicsExpected: Int = 0) {
         val subject = Subject(
             id = java.util.UUID.randomUUID().toString(),
@@ -2583,10 +2575,6 @@ open class RevisionRepository {
     suspend fun getUserSubjectsCount(targetUserId: String): Int {
         val snapshot = db.collection("subjects").whereEqualTo("userId", targetUserId).get().await()
         return snapshot.size()
-    }
-
-    suspend fun checkAndSeedDefaultSyllabus(targetUserId: String) {
-        // Demo/default syllabus seeding removed so new users start with a clean empty state
     }
 
     suspend fun getUserTopicsCount(targetUserId: String): Int {

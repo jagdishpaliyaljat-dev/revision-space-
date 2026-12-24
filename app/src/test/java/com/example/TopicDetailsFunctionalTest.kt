@@ -53,7 +53,6 @@ class TopicDetailsFunctionalTest {
         repository = object : RevisionRepository() {
             override val roomDb: AppDatabase get() = inMemoryRoomDb
             override val userId: String get() = "offline_user"
-            override suspend fun generateTestDataIfEmpty() {}
         }
 
         runBlocking {
@@ -336,7 +335,6 @@ class TopicDetailsFunctionalTest {
         val failingRepo = object : RevisionRepository() {
             override val roomDb: AppDatabase get() = inMemoryRoomDb
             override val userId: String get() = "offline_user"
-            override suspend fun generateTestDataIfEmpty() {}
             override suspend fun recordStudySessionTransaction(
                 topicId: String,
                 isRevision: Boolean,

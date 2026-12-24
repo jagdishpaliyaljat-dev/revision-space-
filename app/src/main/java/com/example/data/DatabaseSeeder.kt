@@ -1,218 +1,29 @@
 package com.example.data
 
 import com.example.data.local.AppDatabase
-import com.example.data.local.AppNotificationEntity
-import com.example.data.local.ChapterEntity
-import com.example.data.local.CoinTransactionEntity
-import com.example.data.local.ExamEntity
-import com.example.data.local.StudyLogEntity
-import com.example.data.local.SubjectEntity
-import com.example.data.local.SubjectTestEntity
-import com.example.data.local.TopicEntity
-import com.example.data.local.UserProfileEntity
-import com.example.viewmodel.RevisionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.random.Random
 
+/**
+ * Legacy demo-data cleanup helper.
+ *
+ * All demo/sample seeding has been removed so users start with a clean empty state.
+ * [purgeDemoData] remains strictly scoped to `demo_`-prefixed IDs and the exact
+ * legacy `"Demo User"` / `"demo@smartrevise.app"` placeholder profile so upgrades
+ * remove leftover demo artifacts without ever touching real user data.
+ */
 object DatabaseSeeder {
-    private val SEEDED_SUBJECT_NAMES = setOf(
-        "Reasoning", "Mathematics", "English", "Hindi", "Computer",
-        "General Science", "Current Affairs", "Indian History", "Rajasthan History", "Indian Polity",
-        "Rajasthan Polity", "Geography", "Rajasthan Geography", "Economy", "Miscellaneous"
-    )
-
-    private val SEEDED_TEST_REMARKS = setOf(
-        "Excellent performance, high accuracy in questions.",
-        "Good attempt. Work on time management.",
-        "Superb command over formulas.",
-        "Average score. Focus on weak areas."
-    )
-
-    private val SEEDED_NOTIFICATION_MESSAGES = setOf(
-        "Your scheduled revision for today is now overdue. Complete it to avoid losing your progress.",
-        "Fantastic job! You have hit your daily study goal and earned 20 Coins.",
-        "Your 15-day study streak has been safely maintained. Keep up the high focus!",
-        "Check out the new Revision Management dashboard update with visual stats.",
-        "A new revision has been scheduled based on your active spaced repetition pattern."
-    )
-
-    // ==================== SAMPLE DATA DEFINITIONS ====================
-
-    private data class SampleSubjectDef(
-        val name: String,
-        val colorHex: String,
-        val icon: String,
-        val chapters: List<SampleChapterDef>
-    )
-
-    private data class SampleChapterDef(
-        val name: String,
-        val topics: List<SampleTopicDef>
-    )
-
-    private data class SampleTopicDef(
-        val name: String,
-        val difficulty: String,
-        val priority: String
-    )
-
-    private data class SampleStudyLogDef(
-        val dateString: String,
-        val studyTimeMs: Long,
-        val focusSessions: Int,
-        val totalDistractions: Int,
-        val sessionCount: Int
-    )
-
-    private data class SampleCoinTxnDef(
-        val description: String,
-        val amount: Int,
-        val timestampMs: Long,
-        val type: String = "EARNED"
-    )
-
-    private data class SampleNotificationDef(
-        val title: String,
-        val message: String,
-        val type: String = "System"
-    )
-
-    private val SAMPLE_SUBJECTS: List<SampleSubjectDef> = listOf(
-        SampleSubjectDef(
-            name = "Mathematics",
-            colorHex = "#FFB300",
-            icon = "math",
-            chapters = listOf(
-                SampleChapterDef(
-                    name = "Algebra",
-                    topics = listOf(
-                        SampleTopicDef(name = "Linear Equations", difficulty = "Medium", priority = "High"),
-                        SampleTopicDef(name = "Quadratic Equations", difficulty = "Hard", priority = "High"),
-                        SampleTopicDef(name = "Polynomials", difficulty = "Medium", priority = "Medium"),
-                        SampleTopicDef(name = "Sequence and Series", difficulty = "Easy", priority = "Low")
-                    )
-                ),
-                SampleChapterDef(
-                    name = "Geometry",
-                    topics = listOf(
-                        SampleTopicDef(name = "Triangles", difficulty = "Medium", priority = "High"),
-                        SampleTopicDef(name = "Circles", difficulty = "Hard", priority = "High"),
-                        SampleTopicDef(name = "Coordinate Geometry", difficulty = "Medium", priority = "Medium")
-                    )
-                ),
-                SampleChapterDef(
-                    name = "Trigonometry",
-                    topics = listOf(
-                        SampleTopicDef(name = "Trigonometric Identities", difficulty = "Hard", priority = "High"),
-                        SampleTopicDef(name = "Heights and Distances", difficulty = "Easy", priority = "Medium")
-                    )
-                )
-            )
-        ),
-        SampleSubjectDef(
-            name = "Physics",
-            colorHex = "#4A90E2",
-            icon = "science",
-            chapters = listOf(
-                SampleChapterDef(
-                    name = "Mechanics",
-                    topics = listOf(
-                        SampleTopicDef(name = "Laws of Motion", difficulty = "Hard", priority = "High"),
-                        SampleTopicDef(name = "Work and Energy", difficulty = "Medium", priority = "High"),
-                        SampleTopicDef(name = "Power and Efficiency", difficulty = "Easy", priority = "Medium")
-                    )
-                ),
-                SampleChapterDef(
-                    name = "Thermodynamics",
-                    topics = listOf(
-                        SampleTopicDef(name = "Laws of Thermodynamics", difficulty = "Hard", priority = "High"),
-                        SampleTopicDef(name = "Heat Transfer", difficulty = "Medium", priority = "Medium")
-                    )
-                )
-            )
-        ),
-        SampleSubjectDef(
-            name = "Chemistry",
-            colorHex = "#F5A623",
-            icon = "chemical",
-            chapters = listOf(
-                SampleChapterDef(
-                    name = "Physical Chemistry",
-                    topics = listOf(
-                        SampleTopicDef(name = "Chemical Bonding", difficulty = "Medium", priority = "High"),
-                        SampleTopicDef(name = "Equilibrium", difficulty = "Medium", priority = "Medium")
-                    )
-                ),
-                SampleChapterDef(
-                    name = "Organic Chemistry",
-                    topics = listOf(
-                        SampleTopicDef(name = "Hydrocarbons", difficulty = "Medium", priority = "High"),
-                        SampleTopicDef(name = "Functional Groups", difficulty = "Easy", priority = "Medium")
-                    )
-                )
-            )
-        ),
-        SampleSubjectDef(
-            name = "Biology",
-            colorHex = "#81C784",
-            icon = "favorite",
-            chapters = listOf(
-                SampleChapterDef(
-                    name = "Cell Biology",
-                    topics = listOf(
-                        SampleTopicDef(name = "Cell Structure", difficulty = "Medium", priority = "High"),
-                        SampleTopicDef(name = "Photosynthesis", difficulty = "Easy", priority = "Medium")
-                    )
-                ),
-                SampleChapterDef(
-                    name = "Human Physiology",
-                    topics = listOf(
-                        SampleTopicDef(name = "Digestive System", difficulty = "Medium", priority = "High")
-                    )
-                )
-            )
-        )
-    )
-
-    private val SAMPLE_STUDY_LOGS = listOf(
-        SampleStudyLogDef("2026-12-15", 2700000L, 3, 2, 4),
-        SampleStudyLogDef("2026-12-14", 3600000L, 4, 1, 5),
-        SampleStudyLogDef("2026-12-13", 1800000L, 2, 3, 3),
-        SampleStudyLogDef("2026-12-12", 5400000L, 5, 0, 6),
-        SampleStudyLogDef("2026-12-11", 1200000L, 1, 5, 2)
-    )
-
-    private val SAMPLE_COIN_TRANSACTIONS = listOf(
-        SampleCoinTxnDef("Daily study streak reward", 20, System.currentTimeMillis() - 86400000),
-        SampleCoinTxnDef("Completed topic revision", 10, System.currentTimeMillis() - 172800000),
-        SampleCoinTxnDef("Referral bonus", 50, System.currentTimeMillis() - 259200000),
-        SampleCoinTxnDef("Purchased study plan", -30, System.currentTimeMillis() - 345600000, "SPENT"),
-        SampleCoinTxnDef("Mock test attempt", -15, System.currentTimeMillis() - 432000000, "SPENT")
-    )
-
-    private val SAMPLE_NOTIFICATIONS = listOf(
-        SampleNotificationDef("Study Streak Alert", "Your 15-day study streak has been safely maintained. Keep up the high focus!", "System"),
-        SampleNotificationDef("Revision Due", "Your scheduled revision for today is now overdue. Complete it to avoid losing your progress.", "DUE"),
-        SampleNotificationDef("Goal Achieved", "Fantastic job! You have hit your daily study goal and earned 20 Coins.", "Achievement"),
-        SampleNotificationDef("New Dashboard Update", "Check out the new Revision Management dashboard update with visual stats.", "Announcement"),
-        SampleNotificationDef("New Revision Scheduled", "A new revision has been scheduled based on your active spaced repetition pattern.", "DUE")
-    )
-
-    // ==================== PURGE DEMO DATA ====================
 
     suspend fun purgeDemoData(
-        context: android.content.Context? = try { com.example.MyApplication.instance.applicationContext } catch (e: Throwable) { null },
+        context: android.content.Context? = try { com.example.MyApplication.instance.applicationContext } catch (_: Throwable) { null },
         database: AppDatabase? = null
     ) = withContext(Dispatchers.IO) {
         try {
-            val db = database ?: try { com.example.MyApplication.database } catch (e: Throwable) { null } ?: return@withContext
+            val db = database ?: try { com.example.MyApplication.database } catch (_: Throwable) { null } ?: return@withContext
 
             val uid = "offline_user"
 
             val allTopics = db.topicDao().getTopicsList(uid)
-            // Only remove rows explicitly tagged with the demo_ prefix so real user topics
-            // (including completed ones or common academic names) are never deleted.
             val seededTopics = allTopics.filter { it.id.startsWith("demo_") }
 
             if (seededTopics.isNotEmpty()) {
@@ -247,8 +58,12 @@ object DatabaseSeeder {
                 }
             }
 
-            // Remove seeded demo tests & notifications scoped to this user and demo_ ID prefix
+            // Remove legacy demo rows strictly scoped to this user and demo_ ID prefix
             val writableDb = db.openHelper.writableDatabase
+            writableDb.execSQL(
+                "DELETE FROM exams WHERE userId = ? AND id LIKE 'demo_%'",
+                arrayOf<Any>(uid)
+            )
             writableDb.execSQL(
                 "DELETE FROM subject_tests WHERE userId = ? AND id LIKE 'demo_%'",
                 arrayOf<Any>(uid)
@@ -259,318 +74,45 @@ object DatabaseSeeder {
             )
             db.invalidationTracker.refreshVersionsAsync()
 
-            // Reset seeded profile stats only when still at the exact seeded marker
+            // Clear legacy demo profile fields only when matching the exact seeded demo marker
             val profile = db.userProfileDao().getProfileSync(uid)
-            if (profile != null && profile.longestStreak == 42 && profile.totalRevisions >= 1000) {
+            val isLegacyDemoProfile = profile != null && (
+                (profile.email == "demo@smartrevise.app" && profile.name == "Demo User") ||
+                    (profile.longestStreak == 42 && profile.totalRevisions >= 1000)
+                )
+            if (isLegacyDemoProfile && profile != null) {
+                val clearedName = if (profile.name == "Demo User") "" else profile.name
+                val clearedEmail = if (profile.email == "demo@smartrevise.app") "" else profile.email
+                val clearedPhone = if (profile.phoneNumber == "+91-98765-43210") "" else profile.phoneNumber
+                val clearedBio = if (profile.bio == "Focused aspirant revising smarter every day with SmartRevise.") "" else profile.bio
+                val clearedPic = if (profile.profilePictureUrl.contains("dicebear.com") && profile.profilePictureUrl.contains("SmartReviseDemo")) "" else profile.profilePictureUrl
+                val clearedImg = if (profile.profileImageUrl.contains("dicebear.com") && profile.profileImageUrl.contains("SmartReviseDemo")) "" else profile.profileImageUrl
                 db.userProfileDao().insert(
                     profile.copy(
+                        name = clearedName,
+                        email = clearedEmail,
+                        phoneNumber = clearedPhone,
+                        bio = clearedBio,
+                        profilePictureUrl = clearedPic,
+                        profileImageUrl = clearedImg,
                         studyTimeMinutes = 0,
                         currentStreak = 0,
                         longestStreak = 0,
                         totalRevisions = 0,
-                        totalCoins = 0
+                        totalCoins = 0,
+                        totalTestsAttempted = 0,
+                        averageAccuracy = 0f,
+                        airRank = 0,
+                        topicsCompleted = 0,
+                        badge = "",
+                        league = "",
+                        rankPosition = 0,
+                        isRanked = false
                     )
                 )
             }
         } catch (e: Exception) {
             e.printStackTrace()
-        }
-    }
-
-    // ==================== GENERATE (existing) ====================
-
-    suspend fun generate(
-        viewModel: RevisionViewModel? = null,
-        context: android.content.Context? = try { com.example.MyApplication.instance.applicationContext } catch (e: Throwable) { null },
-        onSuccess: () -> Unit = {},
-        onFailure: (Exception) -> Unit = {},
-        logProgress: (String, Float) -> Unit = { _, _ -> }
-    ) = withContext(Dispatchers.IO) {
-        try {
-            purgeDemoData(context)
-            withContext(Dispatchers.Main) {
-                onSuccess()
-            }
-            logProgress("Demo data seeding started", 0f)
-        } catch (e: Exception) {
-            withContext(Dispatchers.Main) {
-                onFailure(e)
-            }
-        }
-    }
-
-    // ==================== GENERATE COMPREHENSIVE (NEW) ====================
-
-    /**
-     * Generates comprehensive sample mock data for demonstration purposes.
-     * Seeds:
-     * - 4 sample subjects (Mathematics, Physics, Chemistry, Biology) with chapters and topics
-     * - Sample study logs (5 days of data)
-     * - Sample coin transactions (earnings + spending)
-     * - Sample notifications (5 items)
-     * - Sample user profile with realistic stats
-     * - Sample exams (JEE, NEET, Rajasthan PSC)
-     * - Sample subject tests
-     */
-    suspend fun generateComprehensive(
-        viewModel: RevisionViewModel? = null,
-        context: android.content.Context? = try { com.example.MyApplication.instance.applicationContext } catch (e: Throwable) { null },
-        preserveExistingProfile: Boolean = false,
-        onSuccess: () -> Unit = {},
-        onFailure: (Exception) -> Unit = {},
-        logProgress: (String, Float) -> Unit = { _, _ -> }
-    ) = withContext(Dispatchers.IO) {
-        try {
-            // 1. Purge any existing demo data first
-            purgeDemoData(context)
-            logProgress("Purging existing demo data...", 0f)
-
-            // 2. Get database
-            val db = try { com.example.MyApplication.database } catch (e: Throwable) { null }
-                ?: return@withContext withContext(Dispatchers.Main) { onFailure(Exception("Database not available")) }
-
-            val uid = "offline_user"
-            val now = System.currentTimeMillis()
-
-            // 3. Insert sample subjects with chapters and topics
-            logProgress("Seeding subjects, chapters and topics...", 0.1f)
-            for (subjectDef in SAMPLE_SUBJECTS) {
-                // Insert subject
-                val subjectId = java.util.UUID.randomUUID().toString()
-                db.subjectDao().insert(
-                    SubjectEntity(
-                        id = subjectId,
-                        userId = uid,
-                        examId = "",
-                        name = subjectDef.name,
-                        colorHex = subjectDef.colorHex,
-                        icon = subjectDef.icon,
-                        totalTopicsExpected = subjectDef.chapters.sumOf { it.topics.size },
-                        isArchived = false
-                    )
-                )
-
-                // Insert chapters and topics
-                for (chapterDef in subjectDef.chapters) {
-                    val chapterId = java.util.UUID.randomUUID().toString()
-                    db.chapterDao().insert(
-                        ChapterEntity(
-                            id = chapterId,
-                            userId = uid,
-                            subjectId = subjectId,
-                            name = chapterDef.name,
-                            isCompleted = true,
-                            revisionCount = Random.nextInt(5, 30),
-                            progress = Random.nextFloat() * 100,
-                            lastRevisionDateMs = now - Random.nextLong(86400000, 604800000),
-                            importance = "Medium",
-                            isArchived = false,
-                            firstStudyDateMs = now - Random.nextLong(604800000, 2592000000L),
-                            lastStudyDateMs = now - Random.nextLong(86400000, 604800000),
-                            totalStudyTimeMs = Random.nextLong(0, 3600000),
-                            totalRevisionTimeMs = Random.nextLong(0, 1800000),
-                            nextRevisionDateMs = now + Random.nextLong(86400000, 604800000),
-                            status = "Completed"
-                        )
-                    )
-
-                    // Insert topics (only pass essential fields; defaults handle the rest)
-                    for (topicDef in chapterDef.topics) {
-                        db.topicDao().insert(
-                            TopicEntity(
-                                id = java.util.UUID.randomUUID().toString(),
-                                userId = uid,
-                                chapterId = chapterId,
-                                subjectId = subjectId,
-                                name = topicDef.name,
-                                difficulty = topicDef.difficulty,
-                                priority = topicDef.priority,
-                                status = "Complete",
-                                studyCompleted = true,
-                                completedRevisions = Random.nextInt(5, 15),
-                                totalRequiredRevisions = 4,
-                                progressScore = 100
-                            )
-                        )
-                    }
-                }
-            }
-
-            val subjectDao = db.subjectDao()
-            val subjectList = subjectDao.getSubjectsList(uid)
-            if (subjectList.isNotEmpty()) {
-                val subjectId = subjectList[0].id
-
-                // 4. Insert study logs
-                logProgress("Seeding study logs...", 0.3f)
-                for (logDef in SAMPLE_STUDY_LOGS) {
-                    db.studyLogDao().insert(
-                        StudyLogEntity(
-                            id = java.util.UUID.randomUUID().toString(),
-                            userId = uid,
-                            dateString = logDef.dateString,
-                            studyTimeMs = logDef.studyTimeMs,
-                            revisionTimeMs = 0L,
-                            focusSessions = logDef.focusSessions,
-                            deepFocusTimeMs = logDef.studyTimeMs / 2,
-                            totalDistractions = logDef.totalDistractions,
-                            sessionCount = logDef.sessionCount
-                        )
-                    )
-                }
-
-                // 5. Insert coin transactions
-                logProgress("Seeding coin transactions...", 0.4f)
-                for (txnDef in SAMPLE_COIN_TRANSACTIONS) {
-                    db.coinTransactionDao().insert(
-                        CoinTransactionEntity(
-                            id = java.util.UUID.randomUUID().toString(),
-                            userId = uid,
-                            amount = txnDef.amount,
-                            description = txnDef.description,
-                            timestampMs = txnDef.timestampMs,
-                            type = txnDef.type
-                        )
-                    )
-                }
-
-                // 6. Insert notifications
-                logProgress("Seeding notifications...", 0.5f)
-                for (notifDef in SAMPLE_NOTIFICATIONS) {
-                    db.appNotificationDao().insert(
-                        AppNotificationEntity(
-                            id = "demo_notif_${java.util.UUID.randomUUID()}",
-                            userId = uid,
-                            topicId = "",
-                            title = notifDef.title,
-                            message = notifDef.message,
-                            timestampMs = now - Random.nextLong(3600000, 604800000),
-                            isRead = Random.nextBoolean(),
-                            type = notifDef.type,
-                            examId = "",
-                            subjectId = "",
-                            chapterId = "",
-                            revisionId = ""
-                        )
-                    )
-                }
-
-                // 7. Insert exams
-                logProgress("Seeding exam countdowns...", 0.6f)
-                val demoExams = listOf(
-                    ExamEntity(
-                        id = "demo_exam_math_001",
-                        userId = uid,
-                        name = "JEE Main 2027",
-                        examDateMs = now + 180L * 24 * 60 * 60 * 1000L,
-                        targetStudyHours = 200,
-                        createdAtMs = now,
-                        progress = 15f,
-                        category = "Engineering",
-                        targetRank = "Top 1000",
-                        totalSubjects = 4
-                    ),
-                    ExamEntity(
-                        id = "demo_exam_phy_001",
-                        userId = uid,
-                        name = "NEET 2027",
-                        examDateMs = now + 200L * 24 * 60 * 60 * 1000L,
-                        targetStudyHours = 150,
-                        createdAtMs = now,
-                        progress = 10f,
-                        category = "Medical",
-                        targetRank = "AIR 500",
-                        totalSubjects = 2
-                    ),
-                    ExamEntity(
-                        id = "demo_exam_chem_001",
-                        userId = uid,
-                        name = "Rajasthan PSC 2026",
-                        examDateMs = now + 90L * 24 * 60 * 60 * 1000L,
-                        targetStudyHours = 80,
-                        createdAtMs = now,
-                        progress = 40f,
-                        category = "State PCS",
-                        targetRank = "Cutoff",
-                        totalSubjects = 4
-                    )
-                )
-                for (exam in demoExams) {
-                    db.examDao().insert(exam)
-                }
-
-                // 8. Insert subject tests
-                logProgress("Seeding subject tests...", 0.7f)
-                val testData = listOf(
-                    SubjectTestEntity(
-                        id = "demo_test_math_001",
-                        userId = uid,
-                        subjectId = subjectId,
-                        testName = "Algebra Quiz - Linear Equations",
-                        dateMs = now - 86400000,
-                        marksObtained = 18f,
-                        totalMarks = 20f,
-                        remarks = SEEDED_TEST_REMARKS.first()
-                    ),
-                    SubjectTestEntity(
-                        id = "demo_test_phy_001",
-                        userId = uid,
-                        subjectId = subjectId,
-                        testName = "Physics Mechanics Test",
-                        dateMs = now - 172800000,
-                        marksObtained = 25f,
-                        totalMarks = 30f,
-                        remarks = SEEDED_TEST_REMARKS.elementAt(1)
-                    )
-                )
-                for (test in testData) {
-                    db.subjectTestDao().insert(test)
-                }
-
-                // 10. Insert user profile (skip overwriting if preserving a real signed-in user profile)
-                val existingProfile = try { db.userProfileDao().getProfileSync(uid) } catch (e: Exception) { null }
-                val shouldWriteProfile = !preserveExistingProfile || existingProfile == null || existingProfile.name.isBlank()
-                if (shouldWriteProfile) {
-                    logProgress("Seeding user profile...", 0.8f)
-                    val totalStudyTime = SAMPLE_STUDY_LOGS.sumOf { it.studyTimeMs }
-                    db.userProfileDao().insert(
-                        UserProfileEntity(
-                            id = uid,
-                            name = "Demo User",
-                            bio = "Focused aspirant revising smarter every day with SmartRevise.",
-                            email = "demo@smartrevise.app",
-                            phoneNumber = "+91-98765-43210",
-                            profilePictureUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
-                            profileImageUrl = "https://api.dicebear.com/9.x/avataaars/png?seed=SmartReviseDemo",
-                            createdAtMs = now - 2592000000L,
-                            lastActiveTimeMs = now,
-                            studyTimeMinutes = (totalStudyTime / 60000).toInt(),
-                            currentStreak = 12,
-                            longestStreak = 45,
-                            totalCoins = 250,
-                            totalRevisions = 80,
-                            totalTestsAttempted = 2,
-                            averageAccuracy = 85f,
-                            airRank = 500,
-                            topicsCompleted = 16,
-                            badge = "Study Master",
-                            league = "Gold",
-                            rankPosition = 12,
-                            isRanked = true
-                        )
-                    )
-                }
-            }
-
-            logProgress("Comprehensive demo data seeded successfully!", 1.0f)
-            withContext(Dispatchers.Main) {
-                onSuccess()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            withContext(Dispatchers.Main) {
-                onFailure(e)
-            }
         }
     }
 }

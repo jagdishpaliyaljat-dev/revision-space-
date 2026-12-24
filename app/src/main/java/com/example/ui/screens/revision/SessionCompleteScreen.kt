@@ -178,7 +178,7 @@ fun SessionCompleteScreen(
     )
 
     // Animate Coin Count increasing (Coin Wallet card requirement)
-    val targetCoins = userProfile?.totalCoins ?: 1250
+    val targetCoins = userProfile?.totalCoins ?: 0
     val startCoins = (targetCoins - coinsEarned).coerceAtLeast(0)
     var animatedCoins by remember { mutableStateOf(startCoins) }
     LaunchedEffect(targetCoins) {

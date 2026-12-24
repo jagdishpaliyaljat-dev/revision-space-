@@ -698,7 +698,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
         DailyGoalCongratsDialog(
             goalTarget = settings.dailyGoal,
             unitName = "revision sessions",
-            streakDays = userProfile?.currentStreak ?: 1,
+            streakDays = userProfile?.currentStreak ?: 0,
             onDismiss = { showGoalDialog = false },
             onReplayAnimation = { showConfetti = true }
         )

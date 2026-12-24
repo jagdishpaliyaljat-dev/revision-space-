@@ -72,7 +72,7 @@ private val onboardingSlides = listOf(
     ),
     OnboardingSlide(
         title = "Organize Subjects & Topics",
-        subtitle = "Structure your syllabus into subjects, chapters, and topics. Sample demo data is preloaded so you can explore right away or replace it with your own.",
+        subtitle = "Structure your syllabus into subjects, chapters, and topics. Add your own exams and subjects to start tracking right away.",
         badge = "STEP 2 OF 4",
         icon = Icons.Rounded.MenuBook,
         accentColor = Color(0xFF6366F1)

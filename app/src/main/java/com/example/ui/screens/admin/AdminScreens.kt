@@ -102,7 +102,7 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
     var selectedTab by remember { mutableStateOf(0) }
     var retryCount by remember { mutableStateOf(0) }
     var hasGlobalError by remember { mutableStateOf(false) }
-    var unreadNotificationsCount by remember { mutableStateOf(3) }
+    var unreadNotificationsCount by remember { mutableStateOf(0) }
     var isNotificationCenterOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(selectedTab) {
@@ -1137,14 +1137,16 @@ fun DashboardTab(viewModel: RevisionViewModel) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "Total Coins", value = "${metrics.totalCoinsEarned}", change = "", icon = Icons.Default.MonetizationOn, iconColor = Color(0xFFF59E0B), bgColor = Color(0xFFF59E0B).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
+            val avgStudyMins = if (metrics.activeUsers > 0) metrics.totalStudyTimeMinutes / metrics.activeUsers else 0
+            val activePct = if (metrics.totalUsers > 0) ((metrics.activeUsers.toFloat() / metrics.totalUsers) * 100f).toInt().coerceIn(0, 100) else 0
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "DAU", value = "${metrics.activeUsers}", change = "", icon = Icons.Default.Timeline, iconColor = PrimaryAdmin, bgColor = PrimaryAdmin.copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "User Growth", value = "+15%", change = "MoM", icon = Icons.Default.TrendingUp, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "User Growth", value = "--", change = "MoM", icon = Icons.Default.TrendingUp, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = "45m", change = "Per Session", icon = Icons.Default.AccessTime, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "User Retention Rate", value = "78%", change = "Weekly", icon = Icons.Default.CheckCircle, iconColor = Color(0xFFA855F7), bgColor = Color(0xFFA855F7).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = formatMinutes(avgStudyMins), change = "Per Active User", icon = Icons.Default.AccessTime, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Active Rate", value = "$activePct%", change = "Of Total", icon = Icons.Default.CheckCircle, iconColor = Color(0xFFA855F7), bgColor = Color(0xFFA855F7).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(24.dp))
             
@@ -1604,6 +1606,9 @@ fun AppAnalyticsContent(viewModel: RevisionViewModel) {
     val totalTime = users.sumOf { it.studyTimeMinutes }
     val avgTime = if (dailyActive > 0) totalTime / dailyActive else 0
     
+    val totalRevisionsSum = users.sumOf { it.totalRevisions }
+    val totalTopicsCompleted = users.sumOf { it.topicsCompleted }
+    
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -1614,25 +1619,25 @@ fun AppAnalyticsContent(viewModel: RevisionViewModel) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = "${avgTime}m", change = "Per Active User", icon = Icons.Default.Schedule, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Revision Completion", value = "78%", change = "Avg", icon = Icons.Default.CheckCircle, iconColor = Color(0xFFA855F7), bgColor = Color(0xFFA855F7).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Revisions", value = "$totalRevisionsSum", change = "All Users", icon = Icons.Default.CheckCircle, iconColor = Color(0xFFA855F7), bgColor = Color(0xFFA855F7).copy(alpha = 0.1f))
             }
         }
         
         item {
-            val userGrowthPoints = listOf(1f, 2f, 5f, 10f, 15f, totalUsers.toFloat().coerceAtLeast(16f))
+            val userGrowthPoints = listOf(0f, totalUsers.toFloat())
             AdminChartCard(title = "User Growth", pointsSource = userGrowthPoints, isGradient = true)
         }
         item {
-            val timeTrendsPoints = listOf(10f, 25f, 15f, 40f, 50f, avgTime.toFloat().coerceAtLeast(51f))
+            val timeTrendsPoints = listOf(0f, avgTime.toFloat())
             AdminChartCard(title = "Study Time Trends", pointsSource = timeTrendsPoints, isGradient = false)
         }
         item {
-            val revPoints = listOf(5f, 15f, 20f, 10f, 30f, 40f) // Can be improved later.
+            val revPoints = listOf(0f, totalRevisionsSum.toFloat())
             AdminChartCard(title = "Revision Trends", pointsSource = revPoints, isGradient = false)
         }
         item {
-            val subjPoints = listOf(5f, 2f, 3f, 8f, 7f, 9f) 
-            AdminChartCard(title = "Popular Subjects", pointsSource = subjPoints, isGradient = true)
+            val subjPoints = listOf(0f, totalTopicsCompleted.toFloat())
+            AdminChartCard(title = "Topics Completed", pointsSource = subjPoints, isGradient = true)
         }
     }
 }

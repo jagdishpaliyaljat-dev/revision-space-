@@ -36,8 +36,7 @@ class MyApplication : Application() {
             if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) {
                 // Firebase is initialized manually (no google-services.json needed).
                 // Real configuration is injected into BuildConfig from .env / .env.example
-                // by the Secrets Gradle plugin. This replaces the old dummy values which
-                // made Firebase Auth / Firestore / Storage unusable.
+                // by the Secrets Gradle plugin.
                 val options = com.google.firebase.FirebaseOptions.Builder()
                     .setApplicationId(BuildConfig.FIREBASE_APP_ID)
                     .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)

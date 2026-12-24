@@ -707,7 +707,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
             DailyGoalCongratsDialog(
                 goalTarget = totalTodayCount,
                 unitName = "tasks",
-                streakDays = userProfile?.currentStreak ?: 1,
+                streakDays = userProfile?.currentStreak ?: 0,
                 onDismiss = { showGoalReachedDialog = false }
             )
         }

@@ -215,16 +215,6 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         repository.clearAllData()
     }
 
-    init {
-        launchSafe {
-            try {
-                repository.generateTestDataIfEmpty()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-    }
-
     val allSubjects = repository.allSubjects
 
         .map { list ->
@@ -2007,90 +1997,15 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
         }
     }
 
-    private val _qaTestStatus = MutableStateFlow<String>("")
-    val qaTestStatus: StateFlow<String> = _qaTestStatus
-
-    private val _qaTestProgress = MutableStateFlow<Float>(0f)
-    val qaTestProgress: StateFlow<Float> = _qaTestProgress
-
-    private val _qaTestLog = MutableStateFlow<List<String>>(emptyList())
-    val qaTestLog: StateFlow<List<String>> = _qaTestLog
-
-    private val _isDemoMode = MutableStateFlow(false)
-    val isDemoMode: StateFlow<Boolean> = _isDemoMode
-
-    fun maybeAutoSeedDemoData(context: android.content.Context) = launchSafe {
+    fun runLegacyDemoCleanupIfNeeded(context: android.content.Context) = launchSafe {
         val prefs = context.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-        _isDemoMode.value = prefs.getBoolean("is_demo_mode", false)
-        if (prefs.getBoolean("demo_seed_done", false)) return@launchSafe
-
-        val db = repository.roomDb ?: try { com.example.MyApplication.database } catch (_: Throwable) { null } ?: return@launchSafe
-        val hasData = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            db.subjectDao().getSubjectsList("offline_user").isNotEmpty() ||
-                db.topicDao().getTopicsList("offline_user").isNotEmpty()
-        }
-        if (hasData) {
-            prefs.edit().putBoolean("demo_seed_done", true).apply()
-            return@launchSafe
-        }
-
-        val hasSignedInUser = try {
-            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null
-        } catch (_: Throwable) {
-            false
-        }
-        prefs.edit()
-            .putBoolean("demo_seed_done", true)
-            .putBoolean("is_demo_mode", true)
-            .apply()
-        _isDemoMode.value = true
-
-        com.example.data.DatabaseSeeder.generateComprehensive(
-            viewModel = this@RevisionViewModel,
-            context = context,
-            preserveExistingProfile = hasSignedInUser
-        )
-    }
-
-    fun keepAndEditDemoData(context: android.content.Context) {
-        context.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean("is_demo_mode", false)
-            .apply()
-        _isDemoMode.value = false
-    }
-
-    fun clearDemoData(context: android.content.Context, onDone: () -> Unit = {}) = launchSafe {
+        if (prefs.getBoolean("legacy_demo_purged", false)) return@launchSafe
         com.example.data.DatabaseSeeder.purgeDemoData(context = context)
-        context.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean("is_demo_mode", false)
-            .putBoolean("demo_seed_done", true)
+        prefs.edit()
+            .remove("is_demo_mode")
+            .remove("demo_seed_done")
+            .putBoolean("legacy_demo_purged", true)
             .apply()
-        _isDemoMode.value = false
-        onDone()
-    }
-
-    fun injectQADummyData(context: android.content.Context, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) = launchSafe {
-        _qaTestLog.value = emptyList()
-        _qaTestProgress.value = 0f
-        context.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean("demo_seed_done", true)
-            .putBoolean("is_demo_mode", true)
-            .apply()
-        _isDemoMode.value = true
-        com.example.data.DatabaseSeeder.generateComprehensive(
-            viewModel = this@RevisionViewModel,
-            context = context,
-            onSuccess = onSuccess,
-            onFailure = onFailure,
-            logProgress = { msg, progress -> 
-                _qaTestLog.value = _qaTestLog.value + listOf(msg)
-                _qaTestStatus.value = msg
-                _qaTestProgress.value = progress
-            }
-        )
     }
     
     val unreadNotificationsCount = repository.unreadNotificationsCount
@@ -2156,7 +2071,7 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
                 clearCachedGoogleAccount(context)
 
                 // Clear only the guest bypass flag so Splash routes back to SignInRoute
-                // without wiping onboarding_completed, demo_seed_done, or user settings
+                // without wiping onboarding_completed or user settings
                 // (reminders, language, dark mode) in revision_app_prefs.
                 context.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
                     .edit()
