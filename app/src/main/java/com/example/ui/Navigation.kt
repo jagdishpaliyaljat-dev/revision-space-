@@ -224,6 +224,7 @@ fun AppNavigation(
             if (showBottomBar) {
                 AppBottomNavigationBar(
                     selectedBottomNav = selectedIndex,
+                    isFocusActive = isTimerRunning,
                     onNavigateToHome = {
                         navController.navigate(DashboardRoute) {
                             popUpTo(DashboardRoute) { saveState = true }

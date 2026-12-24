@@ -2,30 +2,38 @@ package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assignment
@@ -39,21 +47,27 @@ import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,12 +77,24 @@ import com.example.ui.theme.AppPalette
 val DashPurplePrimaryShared = AppPalette.Brand
 val DashTextGrayShared = AppPalette.InkSecondary
 
+private data class BottomNavTab(
+    val index: Int,
+    val label: String,
+    val activeIcon: ImageVector,
+    val inactiveIcon: ImageVector,
+    val testTag: String,
+    val onClick: () -> Unit,
+    val showLiveDot: Boolean = false
+)
+
 /**
- * Sleek Midnight Expanding Pill Bottom Navigation Bar.
+ * Adaptive Minimal Glass Dock bottom navigation bar.
  *
- * - Floating dark midnight capsule with subtle luminous hairline border and soft violet shadow.
- * - Active tab smoothly expands into a glowing violet-indigo pill showing Icon + Label.
- * - Inactive tabs render as crisp, minimal outlined icons for maximum visual calm.
+ * - Frosted white capsule in Light mode, deep obsidian glass in Dark mode.
+ * - Five equal-width slots so inactive icons never shift horizontally on tap.
+ * - Single spring-gliding active pill with a subtle bottom micro-bar signature.
+ * - Tactile press-down bounce, Role.Tab accessibility semantics, and an optional
+ *   live indicator dot on Focus while a study timer is running.
  */
 @Composable
 fun AppBottomNavigationBar(
@@ -77,202 +103,294 @@ fun AppBottomNavigationBar(
     onNavigateToSubjects: () -> Unit,
     onNavigateToTimer: () -> Unit,
     onNavigateToTodoList: () -> Unit,
-    onNavigateToProfile: () -> Unit
+    onNavigateToProfile: () -> Unit,
+    isFocusActive: Boolean = false
 ) {
-    val barShape = RoundedCornerShape(38.dp)
-    val midnightBrush = Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF1A1538),
-            Color(0xFF110E26)
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    val dockSurface = if (isDark) {
+        AppPalette.DarkSurface.copy(alpha = 0.95f)
+    } else {
+        Color.White.copy(alpha = 0.95f)
+    }
+    val dockBorder = if (isDark) {
+        Color.White.copy(alpha = 0.09f)
+    } else {
+        AppPalette.Border.copy(alpha = 0.90f)
+    }
+    val dockShadowAmbient = if (isDark) {
+        Color.Black.copy(alpha = 0.45f)
+    } else {
+        Color(0xFF1E1B4B).copy(alpha = 0.10f)
+    }
+    val dockShadowSpot = if (isDark) {
+        AppPalette.Brand.copy(alpha = 0.24f)
+    } else {
+        Color(0xFF1E1B4B).copy(alpha = 0.12f)
+    }
+    val activePillBg = if (isDark) {
+        AppPalette.Brand.copy(alpha = 0.24f)
+    } else {
+        AppPalette.BrandSoft.copy(alpha = 0.88f)
+    }
+    val activePillBorder = if (isDark) {
+        AppPalette.BrandLight.copy(alpha = 0.28f)
+    } else {
+        AppPalette.Brand.copy(alpha = 0.14f)
+    }
+    val activeTint = if (isDark) Color(0xFFD8B4FE) else AppPalette.Brand
+    val inactiveTint = if (isDark) {
+        AppPalette.DarkInkSecondary.copy(alpha = 0.68f)
+    } else {
+        AppPalette.InkMuted.copy(alpha = 0.78f)
+    }
+    val indicatorBarColor = if (isDark) Color(0xFFD8B4FE) else AppPalette.Brand
+
+    val tabs = listOf(
+        BottomNavTab(
+            index = 0,
+            label = "Home",
+            activeIcon = Icons.Rounded.Home,
+            inactiveIcon = Icons.Outlined.Home,
+            testTag = "home_tab",
+            onClick = onNavigateToHome
+        ),
+        BottomNavTab(
+            index = 1,
+            label = "Subjects",
+            activeIcon = Icons.Rounded.Layers,
+            inactiveIcon = Icons.Outlined.Layers,
+            testTag = "subjects_tab",
+            onClick = onNavigateToSubjects
+        ),
+        BottomNavTab(
+            index = 2,
+            label = "Focus",
+            activeIcon = Icons.Rounded.Timer,
+            inactiveIcon = Icons.Outlined.Timer,
+            testTag = "timer_tab",
+            onClick = onNavigateToTimer,
+            showLiveDot = isFocusActive
+        ),
+        BottomNavTab(
+            index = 3,
+            label = "To-Do",
+            activeIcon = Icons.Rounded.Assignment,
+            inactiveIcon = Icons.Outlined.Assignment,
+            testTag = "todo_tab",
+            onClick = onNavigateToTodoList
+        ),
+        BottomNavTab(
+            index = 4,
+            label = "Profile",
+            activeIcon = Icons.Rounded.Person,
+            inactiveIcon = Icons.Outlined.Person,
+            testTag = "profile_tab",
+            onClick = onNavigateToProfile
         )
     )
-    val borderBrush = Brush.horizontalGradient(
-        colors = listOf(
-            Color.White.copy(alpha = 0.16f),
-            AppPalette.BrandLight.copy(alpha = 0.34f),
-            Color.White.copy(alpha = 0.12f)
-        )
+
+    val hasSelection = selectedBottomNav in tabs.indices
+    var lastValidIndex by remember {
+        mutableIntStateOf(if (hasSelection) selectedBottomNav else 0)
+    }
+    LaunchedEffect(selectedBottomNav) {
+        if (selectedBottomNav in tabs.indices) {
+            lastValidIndex = selectedBottomNav
+        }
+    }
+    val targetIndex = if (hasSelection) selectedBottomNav else lastValidIndex
+
+    val indicatorAlpha by animateFloatAsState(
+        targetValue = if (hasSelection) 1f else 0f,
+        animationSpec = tween(durationMillis = 160, easing = EaseOutCubic),
+        label = "nav_indicator_alpha"
     )
+
+    val barShape = RoundedCornerShape(32.dp)
+    val pillShape = RoundedCornerShape(26.dp)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(77.dp)
+                .height(64.dp)
                 .shadow(
-                    elevation = 24.dp,
+                    elevation = 12.dp,
                     shape = barShape,
                     clip = false,
-                    ambientColor = Color(0xFF09061A).copy(alpha = 0.55f),
-                    spotColor = AppPalette.Brand.copy(alpha = 0.42f)
+                    ambientColor = dockShadowAmbient,
+                    spotColor = dockShadowSpot
                 )
                 .clip(barShape)
-                .background(midnightBrush, barShape)
-                .border(1.dp, borderBrush, barShape)
-                .padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .background(dockSurface, barShape)
+                .border(1.dp, dockBorder, barShape)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
-            ExpandingPillNavItem(
-                isSelected = selectedBottomNav == 0,
-                label = "Home",
-                activeIcon = Icons.Rounded.Home,
-                inactiveIcon = Icons.Outlined.Home,
-                onClick = onNavigateToHome,
-                testTag = "home_tab"
+            val slotWidth = maxWidth / tabs.size
+            val indicatorOffsetX by animateDpAsState(
+                targetValue = slotWidth * targetIndex,
+                animationSpec = spring(
+                    dampingRatio = 0.78f,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "nav_indicator_offset"
             )
-            ExpandingPillNavItem(
-                isSelected = selectedBottomNav == 1,
-                label = "Subjects",
-                activeIcon = Icons.Rounded.Layers,
-                inactiveIcon = Icons.Outlined.Layers,
-                onClick = onNavigateToSubjects,
-                testTag = "subjects_tab"
-            )
-            ExpandingPillNavItem(
-                isSelected = selectedBottomNav == 2,
-                label = "Focus",
-                activeIcon = Icons.Rounded.Timer,
-                inactiveIcon = Icons.Outlined.Timer,
-                onClick = onNavigateToTimer,
-                testTag = "timer_tab"
-            )
-            ExpandingPillNavItem(
-                isSelected = selectedBottomNav == 3,
-                label = "To-Do",
-                activeIcon = Icons.Rounded.Assignment,
-                inactiveIcon = Icons.Outlined.Assignment,
-                onClick = onNavigateToTodoList,
-                testTag = "todo_tab"
-            )
-            ExpandingPillNavItem(
-                isSelected = selectedBottomNav == 4,
-                label = "Profile",
-                activeIcon = Icons.Rounded.Person,
-                inactiveIcon = Icons.Outlined.Person,
-                onClick = onNavigateToProfile,
-                testTag = "profile_tab"
-            )
+
+            // Single continuous gliding active capsule + bottom micro-bar
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffsetX)
+                    .width(slotWidth)
+                    .fillMaxHeight()
+                    .padding(horizontal = 2.dp)
+                    .alpha(indicatorAlpha)
+                    .clip(pillShape)
+                    .background(activePillBg, pillShape)
+                    .border(0.8.dp, activePillBorder, pillShape),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Box(
+                    modifier = Modifier
+                        .padding(bottom = 3.dp)
+                        .width(14.dp)
+                        .height(2.5.dp)
+                        .clip(CircleShape)
+                        .background(indicatorBarColor)
+                )
+            }
+
+            // Equal-width interactive tab slots (zero sideways layout shift)
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                tabs.forEach { tab ->
+                    MinimalGlassNavItem(
+                        tab = tab,
+                        isSelected = selectedBottomNav == tab.index,
+                        activeTint = activeTint,
+                        inactiveTint = inactiveTint,
+                        dockSurfaceOpaque = if (isDark) AppPalette.DarkSurface else Color.White,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun ExpandingPillNavItem(
+private fun MinimalGlassNavItem(
+    tab: BottomNavTab,
     isSelected: Boolean,
-    label: String,
-    activeIcon: ImageVector,
-    inactiveIcon: ImageVector,
-    onClick: () -> Unit,
-    testTag: String
+    activeTint: Color,
+    inactiveTint: Color,
+    dockSurfaceOpaque: Color,
+    modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
-    val pillShape = RoundedCornerShape(999.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
 
     val iconTint by animateColorAsState(
-        targetValue = if (isSelected) Color.White else Color.White.copy(alpha = 0.56f),
+        targetValue = if (isSelected) activeTint else inactiveTint,
         animationSpec = tween(durationMillis = 180, easing = EaseOutCubic),
-        label = "nav_icon_tint"
+        label = "nav_item_tint"
     )
-    val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.06f else 0.96f,
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.90f else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
+            dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
         ),
-        label = "nav_icon_scale"
+        label = "nav_item_press_scale"
+    )
+    val iconSize by animateDpAsState(
+        targetValue = if (isSelected) 20.dp else 22.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "nav_item_icon_size"
     )
 
-    val activeBackground = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF7C3AED), Color(0xFF6366F1))
-    )
-
-    val itemModifier = Modifier
-        .then(
-            if (isSelected) {
-                Modifier
-                    .shadow(
-                        elevation = 10.dp,
-                        shape = pillShape,
-                        clip = false,
-                        ambientColor = AppPalette.Brand.copy(alpha = 0.45f),
-                        spotColor = AppPalette.BrandLight.copy(alpha = 0.55f)
-                    )
-                    .clip(pillShape)
-                    .background(activeBackground, pillShape)
-                    .border(
-                        width = 0.8.dp,
-                        color = Color.White.copy(alpha = 0.24f),
-                        shape = pillShape
-                    )
-            } else {
-                Modifier.clip(pillShape)
-            }
-        )
-        .clickable(
-            onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onClick()
-            },
-            indication = null,
-            interactionSource = remember { MutableInteractionSource() }
-        )
-        .animateContentSize(
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioNoBouncy,
-                stiffness = Spring.StiffnessMedium
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(26.dp))
+            .selectable(
+                selected = isSelected,
+                role = Role.Tab,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {
+                    if (!isSelected) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    tab.onClick()
+                }
             )
-        )
-        .padding(
-            horizontal = if (isSelected) 18.dp else 13.dp,
-            vertical = 13.dp
-        )
-        .testTag(testTag)
-
-    Row(
-        modifier = itemModifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .scale(pressScale)
+            .padding(bottom = if (isSelected) 4.dp else 0.dp)
+            .testTag(tab.testTag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = if (isSelected) activeIcon else inactiveIcon,
-            contentDescription = label,
-            tint = iconTint,
-            modifier = Modifier
-                .size(25.dp)
-                .scale(iconScale)
-        )
+        Box(contentAlignment = Alignment.TopEnd) {
+            Icon(
+                imageVector = if (isSelected) tab.activeIcon else tab.inactiveIcon,
+                contentDescription = tab.label,
+                tint = iconTint,
+                modifier = Modifier.size(iconSize)
+            )
+            if (tab.showLiveDot) {
+                Box(
+                    modifier = Modifier
+                        .offset(x = 3.dp, y = (-2).dp)
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dockSurfaceOpaque)
+                        .padding(1.2.dp)
+                        .clip(CircleShape)
+                        .background(AppPalette.Success)
+                )
+            }
+        }
 
         AnimatedVisibility(
             visible = isSelected,
-            enter = fadeIn(tween(180)) + expandHorizontally(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium
+            enter = fadeIn(tween(150, easing = EaseOutCubic)) +
+                expandVertically(
+                    animationSpec = tween(160, easing = EaseOutCubic),
+                    expandFrom = Alignment.Top
                 ),
-                expandFrom = Alignment.Start
-            ),
-            exit = fadeOut(tween(120)) + shrinkHorizontally(
-                animationSpec = tween(140),
-                shrinkTowards = Alignment.Start
-            )
+            exit = fadeOut(tween(100)) +
+                shrinkVertically(
+                    animationSpec = tween(120),
+                    shrinkTowards = Alignment.Top
+                )
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(modifier = Modifier.width(7.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(modifier = Modifier.height(1.dp))
                 Text(
-                    text = label,
-                    color = Color.White,
-                    fontSize = 14.sp,
+                    text = tab.label,
+                    color = activeTint,
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.2.sp,
+                    letterSpacing = 0.1.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Clip
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
