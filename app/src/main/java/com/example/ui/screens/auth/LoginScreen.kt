@@ -1,6 +1,8 @@
 package com.example.ui.screens.auth
 
+import android.app.Activity
 import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -21,6 +23,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,9 +69,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -78,11 +83,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.R
+import com.example.services.AuthErrorMapper
 import com.example.ui.theme.AppPalette
+import com.example.ui.utils.getAppSigningSha1
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
@@ -92,45 +98,60 @@ fun LoginScreen(
     onSignedIn: (String) -> Unit,
     onGuestContinue: () -> Unit,
     onSignInFailed: (String) -> Unit = {},
+    onClearError: () -> Unit = {},
     isLoading: Boolean = false,
     errorMessage: String? = null
 ) {
     val context = LocalContext.current
-    val gso = remember {
-        GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(WEB_CLIENT_ID)
-            .requestEmail()
-            .build()
-    }
-    val googleSignInClient = remember { GoogleSignIn.getClient(context, gso) }
+    val clipboardManager = LocalClipboardManager.current
+    val webClientIdConfigured = remember { AuthErrorMapper.isWebClientIdConfigured(WEB_CLIENT_ID) }
+    val appSha1 = remember(context) { getAppSigningSha1(context) }
 
-    // Google's own sign-in dialog can spin forever when Play Services cannot reach
-    // the network. Track whether we are waiting for it so we can fall back safely.
+    val googleSignInClient = remember(context, WEB_CLIENT_ID) {
+        val builder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+        if (webClientIdConfigured) {
+            builder.requestIdToken(WEB_CLIENT_ID)
+        }
+        GoogleSignIn.getClient(context, builder.build())
+    }
+
     var awaitingGoogle by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         awaitingGoogle = false
+        if (result.resultCode == Activity.RESULT_CANCELED && result.data == null) {
+            onSignInFailed(
+                AuthErrorMapper.mapGoogleSignInStatusCode(
+                    statusCode = 12501,
+                    packageName = context.packageName,
+                    sha1 = appSha1,
+                    webClientIdPresent = webClientIdConfigured
+                )
+            )
+            return@rememberLauncherForActivityResult
+        }
         try {
             val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
             val account = task.getResult(ApiException::class.java)
             val idToken = account.idToken
-            if (idToken != null) {
+            if (!idToken.isNullOrBlank()) {
                 onSignedIn(idToken)
             } else {
                 onSignInFailed("Google didn't return a sign-in token. Please try again, or continue as guest.")
             }
         } catch (e: ApiException) {
-            val msg = when (e.statusCode) {
-                10 -> "Google sign-in config error (code 10). Is app ke liye Firebase/Google Cloud me Android OAuth client (package + SHA-1) missing/mismatch hai. Abhi Guest mode use karein."
-                12501 -> "Sign-in cancel ho gaya."
-                7 -> "Network error. Internet check karke dobara try karein."
-                else -> "Google sign-in failed (code ${e.statusCode}). Aap Guest mode me continue kar sakte hain."
-            }
+            val msg = AuthErrorMapper.mapGoogleSignInStatusCode(
+                statusCode = e.statusCode,
+                packageName = context.packageName,
+                sha1 = appSha1,
+                webClientIdPresent = webClientIdConfigured
+            )
             onSignInFailed(msg)
         } catch (e: Exception) {
-            onSignInFailed("Sign-in failed: ${e.localizedMessage ?: "unknown error"}. Aap Guest mode me continue kar sakte hain.")
+            onSignInFailed("Sign-in failed: ${e.localizedMessage ?: "unknown error"}. Please try again or continue as guest.")
         }
     }
 
@@ -138,26 +159,39 @@ fun LoginScreen(
 
     /**
      * Opens Google's sign-in dialog. When [forceAccountChooser] is set the cached
-     * Google session is cleared first, so Google always shows its account picker
-     * instead of silently reusing the previously used Gmail ID.
+     * Google session is cleared first (bounded to 3s), so Google shows its account
+     * picker instead of silently reusing the previously used Gmail ID.
      */
     fun startGoogleSignIn(forceAccountChooser: Boolean) {
+        onClearError()
+        if (!webClientIdConfigured) {
+            onSignInFailed(
+                AuthErrorMapper.mapGoogleSignInStatusCode(
+                    statusCode = 10,
+                    packageName = context.packageName,
+                    sha1 = appSha1,
+                    webClientIdPresent = false
+                )
+            )
+            return
+        }
+
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
             as? android.net.ConnectivityManager
         val network = cm?.activeNetwork
-        val caps = network?.let { cm?.getNetworkCapabilities(it) }
+        val caps = network?.let { cm.getNetworkCapabilities(it) }
         val online = caps?.hasCapability(
             android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
         ) == true
         if (!online) {
-            onGuestContinue()
+            onSignInFailed("No internet connection. Please connect to the internet to sign in with Google, or tap Continue as Guest.")
             return
         }
 
         awaitingGoogle = true
         scope.launch {
             if (forceAccountChooser) {
-                withTimeoutOrNull(8_000L) {
+                withTimeoutOrNull(3_000L) {
                     runCatching { googleSignInClient.signOut().await() }
                 }
             }
@@ -165,19 +199,7 @@ fun LoginScreen(
                 launcher.launch(googleSignInClient.signInIntent)
             } catch (e: Exception) {
                 awaitingGoogle = false
-                onSignInFailed("Could not start Google sign-in. Please continue as guest.")
-            }
-        }
-    }
-
-    // If Google's dialog never returns (offline / Play Services issue), don't leave
-    // the user staring at its spinner: continue into the app as a guest instead.
-    LaunchedEffect(awaitingGoogle) {
-        if (awaitingGoogle) {
-            delay(15000L)
-            if (awaitingGoogle) {
-                awaitingGoogle = false
-                onGuestContinue()
+                onSignInFailed("Could not start Google sign-in. Please try again or continue as guest.")
             }
         }
     }
@@ -374,6 +396,7 @@ fun LoginScreen(
                         enter = fadeIn(),
                         exit = fadeOut()
                     ) {
+                        val currentError = errorMessage.orEmpty()
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -385,25 +408,52 @@ fun LoginScreen(
                                 MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
                             )
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ErrorOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .padding(top = 1.dp)
-                                )
-                                Text(
-                                    text = errorMessage.orEmpty(),
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ErrorOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .padding(top = 1.dp)
+                                    )
+                                    Text(
+                                        text = currentError,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        fontSize = 13.sp,
+                                        lineHeight = 18.sp
+                                    )
+                                }
+                                if (AuthErrorMapper.shouldShowCopyDiagnostics(currentError)) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    TextButton(
+                                        onClick = {
+                                            clipboardManager.setText(AnnotatedString(currentError))
+                                            Toast.makeText(
+                                                context,
+                                                "Diagnostics copied",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                        modifier = Modifier
+                                            .align(Alignment.End)
+                                            .testTag("login_copy_diagnostics_button")
+                                    ) {
+                                        Text(
+                                            text = "Copy details",
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -463,6 +513,22 @@ fun LoginScreen(
                         }
                     }
 
+                    // Manual cancel option if Play Services hangs without returning a result
+                    AnimatedVisibility(visible = awaitingGoogle && !isLoading) {
+                        TextButton(
+                            onClick = { awaitingGoogle = false },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                            modifier = Modifier.testTag("login_cancel_google_button")
+                        ) {
+                            Text(
+                                text = "Cancel",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Account chooser button
@@ -514,7 +580,7 @@ fun LoginScreen(
                     // Guest mode action
                     TextButton(
                         onClick = onGuestContinue,
-                        enabled = !isLoading,
+                        enabled = !busy,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(46.dp)

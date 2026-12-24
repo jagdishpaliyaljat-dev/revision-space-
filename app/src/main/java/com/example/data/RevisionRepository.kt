@@ -3554,11 +3554,18 @@ open class RevisionRepository {
             val authName = user.displayName
             val authEmail = user.email
             val authPhoto = user.photoUrl?.toString()
+            val emailChanged = !authEmail.isNullOrBlank() &&
+                !existing.email.equals(authEmail, ignoreCase = true)
+            val resolvedPhoto = when {
+                !authPhoto.isNullOrBlank() -> authPhoto
+                emailChanged -> ""
+                else -> existing.profilePictureUrl
+            }
             val merged = existing.copy(
                 id = "offline_user",
                 name = if (!authName.isNullOrBlank()) authName else existing.name,
                 email = if (!authEmail.isNullOrBlank()) authEmail else existing.email,
-                profilePictureUrl = if (!authPhoto.isNullOrBlank()) authPhoto else existing.profilePictureUrl,
+                profilePictureUrl = resolvedPhoto,
                 isEmailVerified = user.isEmailVerified || existing.isEmailVerified,
                 lastActiveTimeMs = System.currentTimeMillis()
             )
@@ -3570,36 +3577,48 @@ open class RevisionRepository {
     }
 
     open suspend fun signInWithEmail(email: String, password: String) {
+        val firebaseAuth = auth
+            ?: throw IllegalStateException("Authentication service is not initialized. Please restart the app.")
         // Bound the network call so a missing connection cannot hang the UI forever.
-        kotlinx.coroutines.withTimeoutOrNull(12000L) {
-            auth?.signInWithEmailAndPassword(email, password)?.await()
-        }
-        val userId = auth?.currentUser?.uid
-        if (userId != null) {
-            val userDoc = try {
-                db.collection("users").document(userId).get().await()
-            } catch (e: Exception) {
-                android.util.Log.w("RevisionRepository", "Firestore user lookup skipped (offline): ${e.message}")
-                null
+        val result = try {
+            kotlinx.coroutines.withTimeout(15000L) {
+                firebaseAuth.signInWithEmailAndPassword(email, password).await()
             }
-            if (userDoc == null || !userDoc.exists()) {
-                // Self-healing: if auth is successful but user profile in Firestore doesn't exist, create it on-demand
-                val userEmail = auth?.currentUser?.email ?: email
-                val userName = userEmail.substringBefore("@")
-                val profile = UserProfile(
-                    id = userId,
-                    name = userName,
-                    email = userEmail,
-                    referralCode = generateReferralCodeForEmail(userEmail),
-                    createdAtMs = System.currentTimeMillis()
-                )
-                try {
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            throw IllegalStateException("Sign-in timed out. Please check your internet connection and try again.", e)
+        }
+        val user = result.user
+            ?: throw IllegalStateException("Sign-in did not return a user account. Please try again.")
+        val userId = user.uid
+        val userDoc = try {
+            kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                db.collection("users").document(userId).get().await()
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("RevisionRepository", "Firestore user lookup skipped (offline): ${e.message}")
+            null
+        }
+        if (userDoc == null || !userDoc.exists()) {
+            // Self-healing: if auth is successful but user profile in Firestore doesn't exist, create it on-demand
+            val userEmail = user.email ?: email
+            val userName = userEmail.substringBefore("@")
+            val profile = UserProfile(
+                id = userId,
+                name = userName,
+                email = userEmail,
+                referralCode = generateReferralCodeForEmail(userEmail),
+                createdAtMs = System.currentTimeMillis()
+            )
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
                     db.collection("users").document(userId).set(profile).await()
-                } catch (e: Exception) {
-                    android.util.Log.w("RevisionRepository", "Firestore profile write skipped (offline): ${e.message}")
                 }
+            } catch (e: Exception) {
+                android.util.Log.w("RevisionRepository", "Firestore profile write skipped (offline): ${e.message}")
+            }
 
-                try {
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
                     db.collection("users").document(userId).collection("data").document("settings").set(
                         mapOf(
                             "dailyTarget" to 0,
@@ -3608,18 +3627,18 @@ open class RevisionRepository {
                             "vibrationEnabled" to true
                         )
                     ).await()
-                } catch (e: Exception) {
-                    e.printStackTrace()
                 }
-            } else {
-                val isBanned = userDoc.getBoolean("isBanned") ?: false
-                if (isBanned) {
-                    auth?.signOut()
-                    throw Exception("Your account has been suspended by administrator.\nContact support for assistance.")
-                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-            persistLocalProfileFromAuth(auth?.currentUser)
+        } else {
+            val isBanned = userDoc.getBoolean("isBanned") ?: false
+            if (isBanned) {
+                firebaseAuth.signOut()
+                throw Exception("Your account has been suspended by administrator.\nContact support for assistance.")
+            }
         }
+        persistLocalProfileFromAuth(user)
     }
 
     /**
@@ -3639,87 +3658,104 @@ open class RevisionRepository {
     }
 
     open suspend fun signInWithGoogle(idToken: String) {
-        try {
-            val credential = GoogleAuthProvider.getCredential(idToken, null)
-            // Firebase Auth verifies the Google ID token against its backend. With no
-            // (or a very slow) connection this await can hang forever, so bound it.
-            // A timeout means "continue offline" instead of a stuck loading spinner.
-            val result = kotlinx.coroutines.withTimeoutOrNull(12000L) {
-                auth?.signInWithCredential(credential)?.await()
+        val firebaseAuth = auth
+            ?: throw IllegalStateException("Authentication service is not initialized. Please restart the app.")
+        val credential = GoogleAuthProvider.getCredential(idToken, null)
+        // Firebase Auth verifies the Google ID token against its backend. Bound the call
+        // and fail loudly on timeout so the UI never pretends sign-in succeeded.
+        val result = try {
+            kotlinx.coroutines.withTimeout(15000L) {
+                firebaseAuth.signInWithCredential(credential).await()
             }
-            val userId = result?.user?.uid
-            if (userId != null) {
-                // Firestore work is best-effort: a successful Firebase Auth sign-in must
-                // never be undone by "client is offline". The ban check still runs when online.
-                val userDoc = try {
-                    kotlinx.coroutines.withTimeoutOrNull(4000L) {
-                        db.collection("users").document(userId).get().await()
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.w("RevisionRepository", "Firestore user lookup skipped (offline): ${e.message}")
-                    null
-                }
-                if (userDoc == null || !userDoc.exists()) {
-                    val userEmail = result?.user?.email ?: ""
-                    val userName = result?.user?.displayName ?: userEmail.substringBefore("@")
-                    val profile = UserProfile(
-                        id = userId,
-                        name = userName,
-                        email = userEmail,
-                        profilePictureUrl = result?.user?.photoUrl?.toString() ?: "",
-                        referralCode = generateReferralCodeForEmail(userEmail),
-                        createdAtMs = System.currentTimeMillis()
-                    )
-                    try {
-                        kotlinx.coroutines.withTimeoutOrNull(4000L) {
-                            db.collection("users").document(userId).set(profile).await()
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.w("RevisionRepository", "Firestore profile write skipped (offline): ${e.message}")
-                    }
-                } else {
-                    val isBanned = userDoc.getBoolean("isBanned") ?: false
-                    if (isBanned) {
-                        auth?.signOut()
-                        throw Exception("Your account has been suspended by administrator.\nContact support for assistance.")
-                    }
-                }
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            throw IllegalStateException("Sign-in timed out. Please check your internet connection and try again.", e)
+        }
+        val user = result.user
+            ?: throw IllegalStateException("Google sign-in did not return a user account. Please try again.")
+        val userId = user.uid
 
-                // Persist the Google identity into the local Room profile so the Profile
-                // screen (which reads the "offline_user" row) shows the real name, email
-                // and photo instead of the default placeholder.
-                persistLocalProfileFromAuth(result?.user)
+        // Firestore work is best-effort: a successful Firebase Auth sign-in must
+        // never be undone by "client is offline". The ban check still runs when online.
+        val userDoc = try {
+            kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                db.collection("users").document(userId).get().await()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
-            throw e
+            android.util.Log.w("RevisionRepository", "Firestore user lookup skipped (offline): ${e.message}")
+            null
         }
+        if (userDoc == null || !userDoc.exists()) {
+            val userEmail = user.email ?: ""
+            val userName = user.displayName ?: userEmail.substringBefore("@")
+            val profile = UserProfile(
+                id = userId,
+                name = userName,
+                email = userEmail,
+                profilePictureUrl = user.photoUrl?.toString() ?: "",
+                referralCode = generateReferralCodeForEmail(userEmail),
+                createdAtMs = System.currentTimeMillis()
+            )
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                    db.collection("users").document(userId).set(profile).await()
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("RevisionRepository", "Firestore profile write skipped (offline): ${e.message}")
+            }
+        } else {
+            val isBanned = userDoc.getBoolean("isBanned") ?: false
+            if (isBanned) {
+                firebaseAuth.signOut()
+                throw Exception("Your account has been suspended by administrator.\nContact support for assistance.")
+            }
+        }
+
+        // Persist the Google identity into the local Room profile so the Profile
+        // screen (which reads the "offline_user" row) shows the real name, email
+        // and photo instead of the default placeholder.
+        persistLocalProfileFromAuth(user)
     }
 
     open suspend fun signInAnonymously() {
+        val firebaseAuth = auth
+            ?: throw IllegalStateException("Authentication service is not initialized. Please restart the app.")
         try {
-            val result = kotlinx.coroutines.withTimeoutOrNull(12000L) {
-                auth?.signInAnonymously()?.await()
-            }
-            val userId = result?.user?.uid
-            if (userId != null) {
-                val userDoc = try {
-                    db.collection("users").document(userId).get().await()
-                } catch (e: Exception) {
-                    android.util.Log.w("RevisionRepository", "Firestore user lookup skipped (offline): ${e.message}")
-                    null
+            val result = try {
+                kotlinx.coroutines.withTimeout(15000L) {
+                    firebaseAuth.signInAnonymously().await()
                 }
-                if (userDoc == null || !userDoc.exists()) {
-                    val guestEmail = "guest_${userId.take(6)}@revisionspace.app"
-                    val profile = UserProfile(
-                        id = userId,
-                        name = "Guest Student",
-                        email = guestEmail,
-                        referralCode = generateReferralCodeForEmail(guestEmail),
-                        createdAtMs = System.currentTimeMillis()
-                    )
-                    db.collection("users").document(userId).set(profile).await()
-                    try {
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                throw IllegalStateException("Guest sign-in timed out. Please check your internet connection and try again.", e)
+            }
+            val user = result.user
+                ?: throw IllegalStateException("Guest sign-in did not return a user account. Please try again.")
+            val userId = user.uid
+            val userDoc = try {
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                    db.collection("users").document(userId).get().await()
+                }
+            } catch (e: Exception) {
+                android.util.Log.w("RevisionRepository", "Firestore user lookup skipped (offline): ${e.message}")
+                null
+            }
+            if (userDoc == null || !userDoc.exists()) {
+                val guestEmail = "guest_${userId.take(6)}@revisionspace.app"
+                val profile = UserProfile(
+                    id = userId,
+                    name = "Guest Student",
+                    email = guestEmail,
+                    referralCode = generateReferralCodeForEmail(guestEmail),
+                    createdAtMs = System.currentTimeMillis()
+                )
+                try {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                        db.collection("users").document(userId).set(profile).await()
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("RevisionRepository", "Firestore profile write skipped (offline): ${e.message}")
+                }
+                try {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) {
                         db.collection("users").document(userId).collection("data").document("settings").set(
                             mapOf(
                                 "dailyTarget" to 0,
@@ -3728,9 +3764,9 @@ open class RevisionRepository {
                                 "vibrationEnabled" to true
                             )
                         ).await()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
                     }
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
         } catch (e: Exception) {
@@ -3740,11 +3776,16 @@ open class RevisionRepository {
                 val guestEmail = "guest_$randomId@revisionspace.app"
                 val guestPassword = java.util.UUID.randomUUID().toString()
                 
-                val result = kotlinx.coroutines.withTimeoutOrNull(12000L) {
-                    auth?.createUserWithEmailAndPassword(guestEmail, guestPassword)?.await()
+                val result = try {
+                    kotlinx.coroutines.withTimeout(15000L) {
+                        firebaseAuth.createUserWithEmailAndPassword(guestEmail, guestPassword).await()
+                    }
+                } catch (te: kotlinx.coroutines.TimeoutCancellationException) {
+                    throw IllegalStateException("Guest sign-in timed out. Please check your internet connection and try again.", te)
                 }
-                val userId = result?.user?.uid
-                if (userId != null) {
+                val userId = result.user?.uid
+                    ?: throw IllegalStateException("Guest sign-in did not return a user account. Please try again.")
+                if (userId.isNotEmpty()) {
                     val profile = UserProfile(
                         id = userId,
                         name = "Guest Student",

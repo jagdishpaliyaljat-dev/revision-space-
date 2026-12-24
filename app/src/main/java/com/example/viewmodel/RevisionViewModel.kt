@@ -2135,20 +2135,17 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
                 // Google session makes Google show its account picker again.
                 clearCachedGoogleAccount(context)
 
-                // Also clear the guest bypass flag. It lives in a different prefs file
-                // ("revision_space_prefs"); without this, Splash keeps routing straight
-                // to the dashboard after logout and the login screen never returns.
+                // Clear only the guest bypass flag so Splash routes back to SignInRoute
+                // without wiping onboarding_completed, demo_seed_done, or user settings
+                // (reminders, language, dark mode) in revision_app_prefs.
                 context.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
                     .edit()
-                    .clear()
+                    .remove(com.example.services.AuthErrorMapper.PREF_KEY_GUEST_CONTINUE)
                     .apply()
-                context.getSharedPreferences("revision_app_prefs", android.content.Context.MODE_PRIVATE)
-                    .edit()
-                    .clear()
-                    .apply()
-                onLogoutComplete()
             } catch (e: Exception) {
                 e.printStackTrace()
+            } finally {
+                onLogoutComplete()
             }
         }
     }

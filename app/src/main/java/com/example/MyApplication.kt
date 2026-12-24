@@ -33,22 +33,24 @@ class MyApplication : Application() {
         }
 
         try {
-            // Firebase is initialized manually (no google-services.json needed).
-            // Real configuration is injected into BuildConfig from .env / .env.example
-            // by the Secrets Gradle plugin. This replaces the old dummy values which
-            // made Firebase Auth / Firestore / Storage unusable.
-            val options = com.google.firebase.FirebaseOptions.Builder()
-                .setApplicationId(BuildConfig.FIREBASE_APP_ID)
-                .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
-                .setApiKey(BuildConfig.FIREBASE_API_KEY)
-                .setStorageBucket(BuildConfig.FIREBASE_STORAGE_BUCKET)
-                .setGcmSenderId(BuildConfig.FIREBASE_MESSAGING_SENDER_ID)
-                .build()
-            com.google.firebase.FirebaseApp.initializeApp(this, options)
-            android.util.Log.i(
-                "MyApplication",
-                "Firebase initialized for project ${BuildConfig.FIREBASE_PROJECT_ID}"
-            )
+            if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) {
+                // Firebase is initialized manually (no google-services.json needed).
+                // Real configuration is injected into BuildConfig from .env / .env.example
+                // by the Secrets Gradle plugin. This replaces the old dummy values which
+                // made Firebase Auth / Firestore / Storage unusable.
+                val options = com.google.firebase.FirebaseOptions.Builder()
+                    .setApplicationId(BuildConfig.FIREBASE_APP_ID)
+                    .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
+                    .setApiKey(BuildConfig.FIREBASE_API_KEY)
+                    .setStorageBucket(BuildConfig.FIREBASE_STORAGE_BUCKET)
+                    .setGcmSenderId(BuildConfig.FIREBASE_MESSAGING_SENDER_ID)
+                    .build()
+                com.google.firebase.FirebaseApp.initializeApp(this, options)
+                android.util.Log.i(
+                    "MyApplication",
+                    "Firebase initialized for project ${BuildConfig.FIREBASE_PROJECT_ID}"
+                )
+            }
         } catch (e: Exception) {
             android.util.Log.e("MyApplication", "Firebase initialization failed", e)
         }

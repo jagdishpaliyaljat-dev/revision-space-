@@ -166,8 +166,9 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                         if (!SecureStorage.isRememberLoginEnabled(context)) {
                             SecureStorage.clearCredentials(context)
                         }
-                        FirebaseAuth.getInstance().signOut()
-                        navController.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
+                        viewModel.logout(context) {
+                            navController.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
+                        }
                     }, icon = { Icon(Icons.Default.ExitToApp, null, tint = Color(0xFFEF4444)) }) }
                     item { Spacer(Modifier.height(24.dp)) }
                 }

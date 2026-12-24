@@ -397,11 +397,21 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
         }
     }
 
-    // Authoritative sign-in state (Firebase), not just the locally cached profile.
-    val signedInEmail = remember {
-        runCatching {
-            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email?.takeIf { it.isNotBlank() }
-        }.getOrNull()
+    // Authoritative sign-in state (Firebase), observed live so sign-in/out updates immediately.
+    var signedInEmail by remember {
+        mutableStateOf(
+            runCatching {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email?.takeIf { it.isNotBlank() }
+            }.getOrNull()
+        )
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val firebaseAuth = runCatching { com.google.firebase.auth.FirebaseAuth.getInstance() }.getOrNull()
+        val listener = com.google.firebase.auth.FirebaseAuth.AuthStateListener { auth ->
+            signedInEmail = auth.currentUser?.email?.takeIf { it.isNotBlank() }
+        }
+        firebaseAuth?.addAuthStateListener(listener)
+        onDispose { firebaseAuth?.removeAuthStateListener(listener) }
     }
 
     Scaffold(

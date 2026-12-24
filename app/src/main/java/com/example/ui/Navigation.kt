@@ -381,34 +381,47 @@ fun AppNavigation(
                     error = null
                     scope.launch {
                         try {
-                            // Safety net: if any backend call stalls, stop the spinner and
-                            // move on instead of leaving the user staring at "loading".
-                            kotlinx.coroutines.withTimeoutOrNull(18000L) {
-                                viewModel.signInWithGoogle(idToken)
+                            viewModel.signInWithGoogle(idToken)
+                            val signedInUser = runCatching {
+                                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                            }.getOrNull()
+                            if (signedInUser == null) {
+                                error = "Sign-in did not complete. Please try again."
+                                return@launch
                             }
+                            contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
+                                .edit()
+                                .remove(com.example.services.AuthErrorMapper.PREF_KEY_GUEST_CONTINUE)
+                                .apply()
                             val targetRoute = if (viewModel.isCurrentUserAdmin()) AdminDashboardRoute else DashboardRoute
-                            isLoading = false
                             navController.navigate(targetRoute) { popUpTo(SignInRoute) { inclusive = true } }
                         } catch (e: Exception) {
-                            isLoading = false
                             val msg = e.message.orEmpty()
-                            if (msg.contains("offline", ignoreCase = true) ||
-                                msg.contains("unavailable", ignoreCase = true)
-                            ) {
+                            val hasSession = runCatching {
+                                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null
+                            }.getOrDefault(false)
+                            if (hasSession && com.example.services.AuthErrorMapper.isLikelyOfflineError(msg)) {
                                 // Auth already succeeded; Firestore will sync when back online.
+                                contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
+                                    .edit()
+                                    .remove(com.example.services.AuthErrorMapper.PREF_KEY_GUEST_CONTINUE)
+                                    .apply()
                                 navController.navigate(DashboardRoute) { popUpTo(SignInRoute) { inclusive = true } }
                             } else {
-                                error = msg.ifBlank { "Sign in failed" }
+                                error = msg.ifBlank { "Sign in failed. Please try again." }
                             }
+                        } finally {
+                            isLoading = false
                         }
                     }
                 },
                 onGuestContinue = {
                     contextGlobal.getSharedPreferences("revision_space_prefs", android.content.Context.MODE_PRIVATE)
-                        .edit().putBoolean("guest_continue", true).apply()
+                        .edit().putBoolean(com.example.services.AuthErrorMapper.PREF_KEY_GUEST_CONTINUE, true).apply()
                     navController.navigate(DashboardRoute) { popUpTo(SignInRoute) { inclusive = true } }
                 },
                 onSignInFailed = { message -> error = message },
+                onClearError = { error = null },
                 isLoading = isLoading,
                 errorMessage = error
             )
