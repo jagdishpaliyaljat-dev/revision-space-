@@ -315,10 +315,8 @@ fun AppDrawerContent(
 private fun DrawerSectionLabel(text: String) {
     Text(
         text = text,
-        fontSize = 9.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.2.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelSmall,
+        color = com.example.ui.theme.AppPalette.muted,
         modifier = Modifier.padding(start = 24.dp, top = 6.dp, bottom = 4.dp)
     )
 }
@@ -327,8 +325,8 @@ private fun DrawerSectionLabel(text: String) {
 private fun DrawerDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 20.dp),
-        thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant
+        thickness = com.example.ui.theme.AppBorder.hairline,
+        color = com.example.ui.theme.AppPalette.lineSoft
     )
 }
 
@@ -341,9 +339,9 @@ private fun DrawerNavItem(
     onClick: () -> Unit
 ) {
     val contentColor = when {
-        danger -> MaterialTheme.colorScheme.error
-        selected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface
+        danger -> com.example.ui.theme.AppPalette.danger
+        selected -> com.example.ui.theme.AppPalette.accentDeep
+        else -> com.example.ui.theme.AppPalette.ink
     }
 
     Row(
@@ -352,7 +350,7 @@ private fun DrawerNavItem(
             .heightIn(min = 44.dp)
             .padding(horizontal = 12.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .background(if (selected) com.example.ui.theme.AppPalette.accentSoft else Color.Transparent)
             .clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -360,14 +358,19 @@ private fun DrawerNavItem(
         Icon(
             icon,
             contentDescription = null,
-            tint = if (selected || danger) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = when {
+                danger -> com.example.ui.theme.AppPalette.danger
+                selected -> com.example.ui.theme.AppPalette.accent
+                else -> com.example.ui.theme.AppPalette.muted
+            },
             modifier = Modifier.size(19.dp)
         )
         Spacer(modifier = Modifier.width(14.dp))
         Text(
             label,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            ),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -380,15 +383,16 @@ private fun DrawerStatTile(
     modifier: Modifier = Modifier,
     icon: ImageVector,
     iconTint: Color,
+    iconBg: Color = com.example.ui.theme.AppPalette.canvasAlt,
     value: String,
     label: String,
     onClick: () -> Unit
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(com.example.ui.theme.AppPalette.surface)
+            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(14.dp))
             .clickable { onClick() }
             .padding(horizontal = 11.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -397,7 +401,7 @@ private fun DrawerStatTile(
             modifier = Modifier
                 .size(28.dp)
                 .clip(RoundedCornerShape(9.dp))
-                .background(iconTint.copy(alpha = 0.12f)),
+                .background(iconBg),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -411,15 +415,14 @@ private fun DrawerStatTile(
         Column {
             Text(
                 value,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                color = com.example.ui.theme.AppPalette.ink,
                 maxLines = 1
             )
             Text(
                 label,
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                color = com.example.ui.theme.AppPalette.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -286,10 +286,8 @@ fun SessionCompleteScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Session Complete!",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.Bold,
-                            brush = com.example.ui.theme.AppPalette.ink
+                        style = MaterialTheme.typography.displaySmall.copy(
+                            color = com.example.ui.theme.AppPalette.ink
                         ),
                         textAlign = TextAlign.Center
                     )
