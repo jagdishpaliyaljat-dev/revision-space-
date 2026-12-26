@@ -176,10 +176,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
     }
 
 
-    private val _isDarkMode = MutableStateFlow(
-        com.example.MyApplication.instance.getSharedPreferences("revision_app_prefs", android.content.Context.MODE_PRIVATE)
-            .getBoolean("dark_mode_enabled", false)
-    )
+    private val _isDarkMode = MutableStateFlow(false)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
     private val _syncError = MutableStateFlow<String?>(null)
@@ -201,12 +198,13 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
     val goalReachedEvent = _goalReachedEvent.asSharedFlow()
 
     fun setDarkMode(enabled: Boolean) {
-        _isDarkMode.value = enabled
+        // Alabaster Studio enforces Light Mode across the entire app.
+        _isDarkMode.value = false
         runCatching {
             com.example.MyApplication.instance
                 .getSharedPreferences("revision_app_prefs", android.content.Context.MODE_PRIVATE)
                 .edit()
-                .putBoolean("dark_mode_enabled", enabled)
+                .putBoolean("dark_mode_enabled", false)
                 .apply()
         }
     }

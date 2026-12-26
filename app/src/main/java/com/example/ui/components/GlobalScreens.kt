@@ -33,37 +33,63 @@ import androidx.compose.material.icons.filled.School
 
 @Composable
 fun MaintenanceScreen(message: String = "App is currently under maintenance. Please try again later.") {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(Icons.Default.Build, contentDescription = null, modifier = Modifier.size(80.dp), tint = Color(0xFF3B82F6))
-            Spacer(modifier = Modifier.height(24.dp))
-            Text("We'll be right back!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Surface(modifier = Modifier.fillMaxSize(), color = com.example.ui.theme.AppPalette.canvas) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            com.example.ui.theme.ConcentricAura(modifier = Modifier.fillMaxSize())
+            Column(
+                modifier = Modifier.fillMaxSize().padding(com.example.ui.theme.AppSpacing.screenHorizontal),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                com.example.ui.theme.AppIconBadge(
+                    icon = Icons.Default.Build,
+                    tint = com.example.ui.theme.AppPalette.warning,
+                    backgroundColor = com.example.ui.theme.AppPalette.warningSoft,
+                    size = 72.dp,
+                    iconSize = 32.dp,
+                    cornerRadius = 22.dp
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Text("We'll be right back", style = MaterialTheme.typography.displaySmall, color = com.example.ui.theme.AppPalette.ink)
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(message, style = MaterialTheme.typography.bodyLarge, color = com.example.ui.theme.AppPalette.muted, textAlign = TextAlign.Center)
+            }
         }
     }
 }
 
 @Composable
 fun ForceUpdateScreen() {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(Icons.Default.Update, contentDescription = null, modifier = Modifier.size(80.dp), tint = Color(0xFF10B981))
-            Spacer(modifier = Modifier.height(24.dp))
-            Text("Update Required", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("Your app version is no longer supported. Please update to the latest version to continue using SmartRevise.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Surface(modifier = Modifier.fillMaxSize(), color = com.example.ui.theme.AppPalette.canvas) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            com.example.ui.theme.ConcentricAura(modifier = Modifier.fillMaxSize())
+            Column(
+                modifier = Modifier.fillMaxSize().padding(com.example.ui.theme.AppSpacing.screenHorizontal),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                com.example.ui.theme.AppIconBadge(
+                    icon = Icons.Default.Update,
+                    tint = com.example.ui.theme.AppPalette.accent,
+                    backgroundColor = com.example.ui.theme.AppPalette.accentSoft,
+                    size = 72.dp,
+                    iconSize = 32.dp,
+                    cornerRadius = 22.dp
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Text("Update Required", style = MaterialTheme.typography.displaySmall, color = com.example.ui.theme.AppPalette.ink)
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    "Your app version is no longer supported. Please update to the latest version to continue using SmartRevise.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = com.example.ui.theme.AppPalette.muted,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
+
 @Composable
 fun EmptyStateView(
     title: String,
@@ -72,41 +98,37 @@ fun EmptyStateView(
     onButtonClick: (() -> Unit)? = null
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(com.example.ui.theme.AppSpacing.screenHorizontal),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // You could use image resource here:
-        // Icon(painter = painterResource(id = R.drawable.empty_state_illustration), ...)
-        // For simplicity now, just a placeholder or icon.
         Box(
             modifier = Modifier
-                .size(112.dp)
+                .size(92.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+                .background(com.example.ui.theme.AppPalette.canvasAlt),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Default.School,
                 contentDescription = null,
-                modifier = Modifier.size(52.dp),
-                tint = MaterialTheme.colorScheme.primary
+                modifier = Modifier.size(40.dp),
+                tint = com.example.ui.theme.AppPalette.inkSoft
             )
         }
 
         Spacer(modifier = Modifier.height(22.dp))
         Text(
             title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.headlineMedium,
+            color = com.example.ui.theme.AppPalette.ink,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             message,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = com.example.ui.theme.AppPalette.muted,
             textAlign = TextAlign.Center
         )
 
@@ -114,10 +136,15 @@ fun EmptyStateView(
             Spacer(modifier = Modifier.height(22.dp))
             Button(
                 onClick = onButtonClick,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = com.example.ui.theme.AppPalette.ink,
+                    contentColor = com.example.ui.theme.AppPalette.surface
+                ),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
             ) {
-                Text(buttonText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(buttonText, style = MaterialTheme.typography.labelLarge)
             }
         }
     }

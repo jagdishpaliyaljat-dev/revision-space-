@@ -2,58 +2,83 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 
 /**
- * SmartRevise Design Tokens (v2)
+ * Alabaster Studio Design Tokens
  * ---------------------------------------------------------------
- * Single source of truth for the visual language of the app.
- * Screens should prefer these tokens over raw hex values so that
- * the whole product stays consistent when the brand evolves.
+ * Pure Light-Mode-First Minimal Editorial design system.
+ * Single source of truth for the visual language of Revision Space.
+ * No dark-mode fallbacks, no heavy shadows, no noisy colors.
  */
 object AppPalette {
-    // Brand
-    val Brand = Color(0xFF7C3AED)
-    val BrandDeep = Color(0xFF6D28D9)
-    val BrandLight = Color(0xFFA855F7)
-    val BrandSoft = Color(0xFFEDE9FE)
-    val BrandSofter = Color(0xFFF5F3FF)
+    // A. Base Neutrals (Paper, Cards & Hairlines)
+    val canvas = Color(0xFFFAF9F7)       // Pure Alabaster — main screen & overlay background
+    val surface = Color(0xFFFFFFFF)      // Pure White — cards, dock, inputs, active segmented tab
+    val canvasAlt = Color(0xFFF1EFEA)    // Soft Linen — secondary buttons, segmented track, icon tiles
+    val line = Color(0xFFE8E5DF)         // Architectural Line — 0.75dp card borders, ring track, aura
+    val lineSoft = Color(0xFFF0EDE7)     // Line Soft — internal row dividers
+    val dockBorder = Color(0xFFE6E3DC)   // Dock Border — 1dp floating bottom pill dock outer border
 
-    // Neutrals (light theme)
-    val Ink = Color(0xFF18152B)
-    val InkSecondary = Color(0xFF5E5873)
-    val InkMuted = Color(0xFF837C9E)
-    val Background = Color(0xFFF6F4FD)
-    val Surface = Color(0xFFFFFFFF)
-    val SurfaceAlt = Color(0xFFF0ECFE)
-    val Border = Color(0xFFE6E0F8)
+    // B. Text & Ink Hierarchy
+    val ink = Color(0xFF111110)          // Carbon Black — headings, hero numbers, primary CTA, active dock pill
+    val inkSoft = Color(0xFF4A4A46)      // Slate Ash — quotes, secondary actions, unselected chips text
+    val muted = Color(0xFF7D7C76)        // Stone Gray — subtitles, section eyebrows, inactive dock icons
+    val mutedLight = Color(0xFFAAA8A1)   // Pebble Gray — placeholders, disabled text, minor axis labels
 
-    // Semantic
-    val Success = Color(0xFF22C55E)
-    val SuccessSoft = Color(0xFFDCFCE7)
-    val Warning = Color(0xFFF59E0B)
-    val WarningSoft = Color(0xFFFEF3C7)
-    val Danger = Color(0xFFEF4444)
-    val DangerSoft = Color(0xFFFEE2E2)
-    val Info = Color(0xFF6366F1)
-    val InfoSoft = Color(0xFFE0E7FF)
+    // C. Primary Accent — Botanical Sage-Spruce
+    val accent = Color(0xFF0E5A46)       // Sage-Spruce — active toggles, progress ring fill, trend bars
+    val accentSoft = Color(0xFFEAF2EF)   // Pale Sage — active status pill bg, highlighted card tint
+    val accentDeep = Color(0xFF093E30)   // Deep Spruce — high-contrast dark green text in pills/badges
+    val signal = Color(0xFF1F8A68)       // Signal Green — small live status indicator dot
 
-    // Dark theme neutrals
-    val DarkBackground = Color(0xFF0D0C1D)
-    val DarkSurface = Color(0xFF17152E)
-    val DarkSurfaceAlt = Color(0xFF211E3E)
-    val DarkBorder = Color(0xFF322B56)
-    val DarkInk = Color(0xFFF5F3FF)
-    val DarkInkSecondary = Color(0xFFB2ACC9)
+    // D. Semantic Status Colors
+    val danger = Color(0xFFB8422B)       // Warm Terracotta
+    val dangerSoft = Color(0xFFFCEEEB)   // Soft Terracotta background
+    val warning = Color(0xFF9E6312)      // Ochre Gold
+    val warningSoft = Color(0xFFFBF2E1)  // Soft Ochre background
 
-    // Gradients
-    val BrandGradient = Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFFA855F7)))
-    val SunriseGradient = Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFF6D28D9)))
-    val MintGradient = Brush.linearGradient(listOf(Color(0xFF12C2A0), Color(0xFF0E9F8A)))
-    val WarmGradient = Brush.linearGradient(listOf(Color(0xFFFFB020), Color(0xFFFF7A45)))
+    // ---- Compatibility aliases (all mapped strictly to Alabaster Studio light tokens) ----
+    val Brand = accent
+    val BrandDeep = accentDeep
+    val BrandLight = signal
+    val BrandSoft = accentSoft
+    val BrandSofter = canvasAlt
+
+    val Ink = ink
+    val InkSecondary = inkSoft
+    val InkMuted = muted
+    val Background = canvas
+    val Surface = surface
+    val SurfaceAlt = canvasAlt
+    val Border = line
+
+    val Success = signal
+    val SuccessSoft = accentSoft
+    val Warning = warning
+    val WarningSoft = warningSoft
+    val Danger = danger
+    val DangerSoft = dangerSoft
+    val Info = accent
+    val InfoSoft = accentSoft
+
+    // Forced light mode: legacy dark aliases deliberately resolve to Alabaster light tokens.
+    val DarkBackground = canvas
+    val DarkSurface = surface
+    val DarkSurfaceAlt = canvasAlt
+    val DarkBorder = line
+    val DarkInk = ink
+    val DarkInkSecondary = inkSoft
+
+    // Flat editorial fills replacing legacy noisy gradients.
+    val BrandGradient: Brush = SolidColor(ink)
+    val SunriseGradient: Brush = SolidColor(accent)
+    val MintGradient: Brush = SolidColor(accent)
+    val WarmGradient: Brush = SolidColor(warning)
 }
 
-/** Spacing scale (4dp base grid). */
+/** Spacing scale (4dp base grid + editorial screen padding). */
 object AppSpacing {
     val xxs = 2.dp
     val xs = 4.dp
@@ -61,8 +86,15 @@ object AppSpacing {
     val md = 12.dp
     val lg = 16.dp
     val xl = 20.dp
+    val screenHorizontal = 22.dp
     val xxl = 24.dp
     val xxxl = 32.dp
+}
+
+/** Border thicknesses for zero-elevation hairline design. */
+object AppBorder {
+    val hairline = 0.75.dp
+    val dock = 1.dp
 }
 
 /** Corner radii used across cards, sheets and dialogs. */
@@ -70,8 +102,10 @@ object AppRadius {
     val sm = 12.dp
     val button = 14.dp
     val md = 16.dp
-    val card = 18.dp
     val lg = 20.dp
+    val card = 24.dp     // 22.dp – 26.dp Alabaster Studio card radius
+    val cardCompact = 22.dp
+    val cardLarge = 26.dp
     val xl = 24.dp
     val xxl = 28.dp
     val pill = 999.dp

@@ -118,19 +118,16 @@ fun SubjectsScreen(
                                 .height(48.dp)
                         )
                     } else {
-                        Column {
+                        Column(modifier = Modifier.padding(start = 6.dp)) {
                             Text(
                                 "Subjects",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 24.sp,
-                                letterSpacing = (-0.5).sp,
-                                color = MaterialTheme.colorScheme.onSurface
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = com.example.ui.theme.AppPalette.ink
                             )
                             Text(
-                                "${activeSubjects.size} subjects \u2022 $totalTopicsCount topics",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                "${activeSubjects.size} subjects · $totalTopicsCount topics",
+                                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                color = com.example.ui.theme.AppPalette.muted
                             )
                         }
                     }
@@ -140,16 +137,16 @@ fun SubjectsScreen(
                     IconButton(
                         onClick = { appDrawer.open() },
                         modifier = Modifier
-                            .padding(start = 8.dp)
+                            .padding(start = 18.dp)
                             .size(40.dp)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                     ) {
                         Icon(
                             Icons.Default.Menu,
                             contentDescription = "Menu",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
+                            tint = com.example.ui.theme.AppPalette.ink,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 },
@@ -160,34 +157,34 @@ fun SubjectsScreen(
                             if (!isSearchExpanded) searchQuery = ""
                         },
                         modifier = Modifier
-                            .padding(end = 8.dp)
+                            .padding(end = 22.dp)
                             .size(40.dp)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                     ) {
                         Icon(
                             if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
                             contentDescription = "Search",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
+                            tint = com.example.ui.theme.AppPalette.ink,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = com.example.ui.theme.AppPalette.canvas)
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showAddSubjectDialog = true },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(18.dp),
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+                containerColor = com.example.ui.theme.AppPalette.ink,
+                contentColor = com.example.ui.theme.AppPalette.surface,
+                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button),
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
                 icon = {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 },
                 text = {
-                    Text("Add Subject", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Add Subject", style = MaterialTheme.typography.labelLarge)
                 }
             )
         }
@@ -205,8 +202,13 @@ fun SubjectsScreen(
             } else {
                 var deletedSubjectIds by remember { mutableStateOf(setOf<String>()) }
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 110.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(
+                        start = com.example.ui.theme.AppSpacing.screenHorizontal,
+                        end = com.example.ui.theme.AppSpacing.screenHorizontal,
+                        top = 12.dp,
+                        bottom = 110.dp
+                    )
                 ) {
                     item {
                         SubjectsLibrarySummary(
@@ -219,25 +221,22 @@ fun SubjectsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp, bottom = 2.dp),
+                                .padding(top = 6.dp, bottom = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
                                 "YOUR SUBJECTS",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
-                                color = Color(0xFF8A94A6)
+                                style = MaterialTheme.typography.labelSmall,
+                                color = com.example.ui.theme.AppPalette.muted
                             )
                             Text(
                                 "${filteredSubjects.size}",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF7C3AED),
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = com.example.ui.theme.AppPalette.accentDeep,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                    .background(com.example.ui.theme.AppPalette.accentSoft)
                                     .padding(horizontal = 9.dp, vertical = 3.dp)
                             )
                         }
@@ -317,7 +316,7 @@ fun SubjectsScreen(
                             showAddSubjectDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46)),
                     enabled = !isSaving
                 ) { Text("Save") }
             },
@@ -334,35 +333,35 @@ fun SubjectsScreen(
 private fun SubjectsLibrarySummary(subjects: Int, topics: Int, completed: Int) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp, horizontal = 8.dp),
+                .padding(vertical = 18.dp, horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SummaryStat(value = subjects.toString(), label = "Subjects", modifier = Modifier.weight(1f))
+            SummaryStat(value = subjects.toString(), label = "SUBJECTS", modifier = Modifier.weight(1f))
             Box(
                 modifier = Modifier
-                    .width(1.dp)
-                    .height(30.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
+                    .width(com.example.ui.theme.AppBorder.hairline)
+                    .height(34.dp)
+                    .background(com.example.ui.theme.AppPalette.lineSoft)
             )
-            SummaryStat(value = topics.toString(), label = "Topics", modifier = Modifier.weight(1f))
+            SummaryStat(value = topics.toString(), label = "TOPICS", modifier = Modifier.weight(1f))
             Box(
                 modifier = Modifier
-                    .width(1.dp)
-                    .height(30.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
+                    .width(com.example.ui.theme.AppBorder.hairline)
+                    .height(34.dp)
+                    .background(com.example.ui.theme.AppPalette.lineSoft)
             )
             SummaryStat(
                 value = completed.toString(),
-                label = "Completed",
-                valueColor = Color(0xFF10B981),
+                label = "COMPLETED",
+                valueColor = com.example.ui.theme.AppPalette.accent,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -374,12 +373,19 @@ private fun SummaryStat(
     value: String,
     label: String,
     modifier: Modifier = Modifier,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface
+    valueColor: Color = com.example.ui.theme.AppPalette.ink
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = valueColor)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = Color(0xFF8A94A6))
+        Text(
+            value,
+            fontFamily = com.example.ui.theme.Fraunces,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Normal,
+            style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+            color = valueColor
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = com.example.ui.theme.AppPalette.muted)
     }
 }
 
@@ -403,7 +409,7 @@ private fun SubjectsEmptyState(isSearching: Boolean, onAdd: () -> Unit) {
                 Icons.Outlined.MenuBook,
                 contentDescription = null,
                 modifier = Modifier.size(52.dp),
-                tint = Color(0xFF7C3AED)
+                tint = Color(0xFF0E5A46)
             )
         }
         Spacer(modifier = Modifier.height(22.dp))
@@ -425,7 +431,7 @@ private fun SubjectsEmptyState(isSearching: Boolean, onAdd: () -> Unit) {
             Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onAdd,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46)),
                 shape = RoundedCornerShape(16.dp),
                 contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp)
             ) {
@@ -457,7 +463,7 @@ fun ExpandableSubjectCard(
     var isDeleting by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
 
-    val customThemeColor = runCatching { Color(android.graphics.Color.parseColor(subject.colorHex)) }.getOrDefault(Color(0xFF7C3AED))
+    val customThemeColor = runCatching { Color(android.graphics.Color.parseColor(subject.colorHex)) }.getOrDefault(Color(0xFF0E5A46))
 
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { dismissValue ->
@@ -479,14 +485,14 @@ fun ExpandableSubjectCard(
             val direction = dismissState.dismissDirection
             if (direction == SwipeToDismissBoxValue.StartToEnd) {
                 Box(
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color(0xFF3B82F6)).padding(horizontal = 24.dp),
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color(0xFF0E5A46)).padding(horizontal = 24.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White)
                 }
             } else if (direction == SwipeToDismissBoxValue.EndToStart) {
                 Box(
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color(0xFFEF4444)).padding(horizontal = 24.dp),
+                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color(0xFFB8422B)).padding(horizontal = 24.dp),
                     contentAlignment = Alignment.CenterEnd
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.White)
@@ -499,7 +505,7 @@ fun ExpandableSubjectCard(
                     .fillMaxWidth()
                     .bounceClick { onTopicClick(subject.id) }
                     .shadow(
-                        elevation = 8.dp,
+                        elevation = 0.dp,
                         shape = RoundedCornerShape(22.dp),
                         clip = false,
                         spotColor = customThemeColor.copy(alpha = 0.12f),
@@ -507,7 +513,7 @@ fun ExpandableSubjectCard(
                     ),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(22.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -579,7 +585,7 @@ fun ExpandableSubjectCard(
                                         text = "$completedCount done",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF10B981)
+                                        color = Color(0xFF1F8A68)
                                     )
                                 }
                             }
@@ -661,7 +667,7 @@ fun ExpandableSubjectCard(
                             showEditDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46)),
                     enabled = !isSaving
                 ) { Text("Save") }
             },
@@ -726,7 +732,7 @@ fun ExpandableSubjectCard(
                             showRenameDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46)),
                     enabled = !isSaving
                 ) { Text("Save") }
             },

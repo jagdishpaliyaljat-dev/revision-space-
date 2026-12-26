@@ -28,16 +28,19 @@ import android.os.Build
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.RevisionRepository
 import com.example.ui.AppNavigation
+import com.example.ui.theme.AppPalette
 import com.example.ui.theme.RevisionSpaceTheme
 import com.example.viewmodel.RevisionViewModel
 import androidx.compose.runtime.collectAsState
@@ -105,7 +108,17 @@ class MainActivity : ComponentActivity() {
         previousCrashHandler?.uncaughtException(thread, e)
     }
     
-    enableEdgeToEdge()
+    val alabasterColor = android.graphics.Color.parseColor("#FAF9F7")
+    enableEdgeToEdge(
+        statusBarStyle = SystemBarStyle.light(alabasterColor, alabasterColor),
+        navigationBarStyle = SystemBarStyle.light(alabasterColor, alabasterColor)
+    )
+    window.statusBarColor = alabasterColor
+    window.navigationBarColor = alabasterColor
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+        isAppearanceLightStatusBars = true
+        isAppearanceLightNavigationBars = true
+    }
     fetchFcmToken()
     requestNotificationPermissionIfNeeded()
     
@@ -113,10 +126,10 @@ class MainActivity : ComponentActivity() {
         setContent {
           val repository = androidx.compose.runtime.remember { RevisionRepository() }
           val viewModel: RevisionViewModel = viewModel(factory = RevisionViewModelFactory(repository))
-          val isDarkMode by viewModel.isDarkMode.collectAsState()
           
-          RevisionSpaceTheme(darkTheme = isDarkMode) {
-            Surface(modifier = Modifier.fillMaxSize()) {
+          // Alabaster Studio: always force pure Light Mode regardless of system settings.
+          RevisionSpaceTheme(darkTheme = false) {
+            Surface(modifier = Modifier.fillMaxSize(), color = AppPalette.canvas) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val globalConfig by viewModel.globalConfig.collectAsState(initial = null)
                 val profile by viewModel.currentUserProfile.collectAsState(initial = null)

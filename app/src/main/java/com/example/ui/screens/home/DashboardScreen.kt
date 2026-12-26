@@ -71,15 +71,15 @@ import java.text.SimpleDateFormat
 import java.util.*
 import com.airbnb.lottie.compose.*
 
-val DashPurplePrimary = Color(0xFF7C3AED)
+val DashPurplePrimary = com.example.ui.theme.AppPalette.accent
 val DashPurpleLight: Color
-    @Composable get() = MaterialTheme.colorScheme.primaryContainer
+    @Composable get() = com.example.ui.theme.AppPalette.accentSoft
 val DashBackground: Color
-    @Composable get() = MaterialTheme.colorScheme.background
+    @Composable get() = com.example.ui.theme.AppPalette.canvas
 val DashTextDark: Color
-    @Composable get() = MaterialTheme.colorScheme.onSurface
+    @Composable get() = com.example.ui.theme.AppPalette.ink
 val DashTextGray: Color
-    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+    @Composable get() = com.example.ui.theme.AppPalette.muted
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -220,7 +220,7 @@ fun DashboardScreen(
                     },
                     modifier = Modifier.testTag("confirm_logout_button")
                 ) {
-                    Text("Logout", color = Color(0xFFEF4444))
+                    Text("Logout", color = com.example.ui.theme.AppPalette.danger)
                 }
             },
             dismissButton = {
@@ -265,21 +265,21 @@ fun DashboardScreen(
             containerColor = DashBackground,
             topBar = {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = com.example.ui.theme.AppPalette.canvas,
+                        scrolledContainerColor = com.example.ui.theme.AppPalette.canvas
+                    ),
                     title = {
                         val greetName = userProfile?.name?.takeIf { it.isNotBlank() }?.split(" ")?.get(0) ?: "Aspirant"
-                        Column {
+                        Column(modifier = Modifier.padding(start = 6.dp)) {
                             Text(
-                                text = "Hi, $greetName! \uD83D\uDC4B",
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = DashTextDark,
-                                letterSpacing = (-0.4).sp
+                                text = "Hi, $greetName",
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = DashTextDark
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Ready for today's revision?",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = DashTextGray
                             )
                         }
@@ -288,35 +288,33 @@ fun DashboardScreen(
                         IconButton(
                             onClick = { scope.launch { drawerState.open() } },
                             modifier = Modifier
-                                .padding(start = 12.dp)
-                                .size(42.dp)
-                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                                .padding(start = 18.dp)
+                                .size(40.dp)
+                                .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                                .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                         ) {
-                            Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DashTextDark, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Menu, contentDescription = "Menu", tint = DashTextDark, modifier = Modifier.size(19.dp))
                         }
                     },
                     actions = {
                         // Notification bell
                         Box(
                             modifier = Modifier
-                                .size(42.dp)
-                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-                                .clickable {
-                                    onNavigateToNotifications()
-                                },
+                                .size(40.dp)
+                                .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                                .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
+                                .clickable { onNavigateToNotifications() },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Outlined.Notifications, contentDescription = "Notifications", tint = DashTextDark, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.Notifications, contentDescription = "Notifications", tint = DashTextDark, modifier = Modifier.size(19.dp))
                             if (unreadNotificationsCount > 0) {
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .padding(5.dp)
-                                        .size(15.dp) // Slightly larger to fit text
+                                        .padding(4.dp)
+                                        .size(15.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFFEF4444)),
+                                        .background(com.example.ui.theme.AppPalette.danger),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
@@ -328,30 +326,25 @@ fun DashboardScreen(
                                 }
                             }
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        // Profile Avatar
+                        Spacer(modifier = Modifier.width(10.dp))
+                        // Profile Avatar (uniform 40.dp aligned to 22.dp edge)
                         Box(
                             modifier = Modifier
-                                .padding(end = 16.dp)
-                                .size(46.dp)
-                                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-                                .padding(2.dp)
+                                .padding(end = 22.dp)
+                                .size(40.dp)
                                 .clip(CircleShape)
-                                .background(DashPurplePrimary)
+                                .background(com.example.ui.theme.AppPalette.canvasAlt)
+                                .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, CircleShape)
                                 .clickable { onNavigateToProfile() },
                             contentAlignment = Alignment.Center
                         ) {
                             DashboardProfileAvatar(
                                 imageUrl = userProfile?.profilePictureUrl,
                                 modifier = Modifier.fillMaxSize(),
-                                iconSize = 24.dp
+                                iconSize = 20.dp
                             )
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = DashBackground,
-                        scrolledContainerColor = DashBackground
-                    )
+                    }
                 )
             }
         ) { padding ->
@@ -359,127 +352,10 @@ fun DashboardScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(bottom = 32.dp, top = 8.dp)
+                contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-
-
-                // SPACED REPETITION UI ALERT SYSTEM
-                item {
-                    val combinedDue = metrics.todayDue + metrics.pendingRevisions
-                    if (combinedDue.isNotEmpty()) {
-                        val infiniteTransition = rememberInfiniteTransition(label = "pulse_alert")
-                        val scale by infiniteTransition.animateFloat(
-                            initialValue = 1f,
-                            targetValue = 1.02f,
-                            animationSpec = infiniteRepeatable(
-                                animation = tween(1000, easing = EaseInOutSine),
-                                repeatMode = RepeatMode.Reverse
-                            ),
-                            label = "scale_pulse"
-                        )
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 8.dp)
-                                .scale(scale)
-                                .shadow(4.dp, RoundedCornerShape(16.dp), spotColor = Color(0xFFE65100).copy(alpha = 0.2f))
-                                .bounceClick { onNavigateToToday() },
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4E5)), // Warm alert color
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFCC80))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0xFFFFE0B2)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.NotificationsActive,
-                                        contentDescription = "Alert",
-                                        tint = Color(0xFFE65100),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Spaced Repetition Alert", fontWeight = FontWeight.Bold, color = Color(0xFFE65100), fontSize = 15.sp)
-                                    val combinedDueSize = metrics.todayDue.size + metrics.pendingRevisions.size
-                                    Text(
-                                        "You have ${combinedDueSize} topics due for review today to maintain optimal memory retention.",
-                                        color = Color(0xFFF57C00),
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp,
-                                        modifier = Modifier.padding(top = 2.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.Default.ArrowForwardIos,
-                                    contentDescription = "Review",
-                                    tint = Color(0xFFE65100),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // 1. EXAM COUNTDOWN CARD
-                item {
-                    if (nearestExam == null) {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 12.dp)
-                                .shadow(2.dp, RoundedCornerShape(24.dp), spotColor = DashPurplePrimary.copy(alpha = 0.08f)),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            shape = RoundedCornerShape(24.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.EventBusy, contentDescription = null, tint = DashPurplePrimary.copy(alpha = 0.5f), modifier = Modifier.size(48.dp))
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text("No Exam Selected", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = DashTextDark)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text("Select your target exam to start tracking preparation.", color = DashTextGray, fontSize = 14.sp, textAlign = TextAlign.Center)
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Button(
-                                    onClick = { showAddExamDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = DashPurplePrimary),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text("Select Exam", fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    } else {
-                        Column(modifier = Modifier.padding(bottom = 12.dp)) {
-                            PremiumNearestExamCard(
-                                exam = nearestExam,
-                                onEdit = { examToEdit = nearestExam },
-                                onDelete = { viewModel.deleteExam(nearestExam.id) }
-                            )
-                        }
-                    }
-                }
-
-                // 2. TODAY'S PLAN CARD
+                // 1. PRIMARY HERO — TODAY'S PLAN (Carbon Black editorial anchor)
                 item {
                     val combinedDue = metrics.todayDue + metrics.pendingRevisions
                     val totalTodayTopics = combinedDue.size
@@ -488,8 +364,8 @@ fun DashboardScreen(
 
                     var buttonPressed by remember { mutableStateOf(false) }
                     val buttonScale by animateFloatAsState(
-                        targetValue = if (buttonPressed) 1.1f else 1.0f,
-                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                        targetValue = if (buttonPressed) 0.98f else 1.0f,
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
                         label = "buttonScaleAnim"
                     )
 
@@ -499,7 +375,7 @@ fun DashboardScreen(
                             isNavigating = true
                             scope.launch {
                                 buttonPressed = true
-                                delay(120)
+                                delay(100)
                                 buttonPressed = false
                                 onNavigateToToday()
                                 delay(500)
@@ -511,203 +387,334 @@ fun DashboardScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 12.dp)
-                            .shadow(
-                                elevation = 14.dp,
-                                shape = RoundedCornerShape(24.dp),
-                                clip = false,
-                                spotColor = DashPurplePrimary.copy(alpha = 0.35f),
-                                ambientColor = DashPurplePrimary.copy(alpha = 0.22f)
-                            )
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(Color(0xFF7C3AED), Color(0xFFA855F7))
-                                )
-                            )
+                            .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
+                            .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardLarge))
+                            .background(com.example.ui.theme.AppPalette.ink)
                             .bounceClick { startRevisionAction() }
                     ) {
-                        // Soft decorative glow for depth
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .offset(x = 48.dp, y = (-52).dp)
-                                .size(150.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.08f))
-                        )
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .offset(x = 30.dp, y = 40.dp)
-                                .size(90.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.06f))
+                        com.example.ui.theme.ConcentricAura(
+                            modifier = Modifier.matchParentSize(),
+                            ringCount = 4,
+                            ringColor = Color.White.copy(alpha = 0.08f),
+                            centerFraction = Offset(0.92f, 0.14f),
+                            innerRadiusFraction = 0.24f,
+                            stepRadiusFraction = 0.18f,
+                            alphaStep = 0.12f
                         )
 
                         Column(
                             modifier = Modifier
-                                .padding(20.dp)
+                                .padding(22.dp)
                                 .fillMaxWidth()
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "TODAY'S PLAN",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.62f)
+                                )
                                 Box(
                                     modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(Color.White.copy(alpha = 0.18f)),
-                                    contentAlignment = Alignment.Center
+                                        .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                        .background(Color.White.copy(alpha = 0.12f))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CalendarToday,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
                                     Text(
-                                        text = "Today's Plan",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 17.sp,
-                                        letterSpacing = (-0.2).sp
-                                    )
-                                    Text(
-                                        text = "Small steps, every single day",
-                                        color = Color.White.copy(alpha = 0.78f),
-                                        fontSize = 12.sp
+                                        text = estimatedStudyTimeStr,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                        color = Color.White.copy(alpha = 0.92f)
                                     )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(18.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                // Topics chip
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(Color.White.copy(alpha = 0.14f))
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.MenuBook,
-                                        contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.9f),
-                                        modifier = Modifier.size(16.dp)
+                            Row(
+                                verticalAlignment = Alignment.Bottom,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = "$totalTodayTopics",
+                                    fontFamily = com.example.ui.theme.Fraunces,
+                                    fontWeight = FontWeight.Light,
+                                    fontSize = 56.sp,
+                                    lineHeight = 56.sp,
+                                    letterSpacing = (-1.6).sp,
+                                    style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = Color.White
+                                )
+                                Column(modifier = Modifier.padding(bottom = 8.dp)) {
+                                    Text(
+                                        text = if (totalTodayTopics == 1) "topic due" else "topics due",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = Color.White.copy(alpha = 0.90f)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Column {
-                                        Text(
-                                            text = "$totalTodayTopics",
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 16.sp
-                                        )
-                                        Text(
-                                            text = "Topics",
-                                            color = Color.White.copy(alpha = 0.75f),
-                                            fontSize = 11.sp
-                                        )
-                                    }
-                                }
-                                // Time chip
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(Color.White.copy(alpha = 0.14f))
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Timer,
-                                        contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.9f),
-                                        modifier = Modifier.size(16.dp)
+                                    Text(
+                                        text = if (totalTodayTopics == 0) "All caught up for today" else "Small steps, every single day",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.62f)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Column {
-                                        Text(
-                                            text = estimatedStudyTimeStr,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 16.sp
-                                        )
-                                        Text(
-                                            text = "Study time",
-                                            color = Color.White.copy(alpha = 0.75f),
-                                            fontSize = 11.sp
-                                        )
-                                    }
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(18.dp))
+                            Spacer(modifier = Modifier.height(20.dp))
 
                             Button(
                                 onClick = { startRevisionAction() },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp)
+                                    .height(48.dp)
                                     .scale(buttonScale),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = DashPurplePrimary
+                                    containerColor = com.example.ui.theme.AppPalette.surface,
+                                    contentColor = com.example.ui.theme.AppPalette.ink
                                 ),
-                                shape = RoundedCornerShape(16.dp)
+                                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button)
                             ) {
                                 Text(
-                                    text = "Start Revision",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
+                                    text = if (totalTodayTopics == 0) "Open Today's Schedule" else "Start Revision",
+                                    style = MaterialTheme.typography.labelLarge
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Icon(
                                     imageVector = Icons.Default.ArrowForward,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
                         }
                     }
                 }
 
-                // 2B. TODAY'S TO-DO LIST
+                // 2. QUIET SPACED REPETITION NOTICE (calm, non-pulsing)
+                item {
+                    val combinedDue = metrics.todayDue + metrics.pendingRevisions
+                    if (combinedDue.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
+                                .bounceClick { onNavigateToToday() },
+                            colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.warningSoft),
+                            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+                            border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.warning.copy(alpha = 0.25f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp).fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(com.example.ui.theme.AppPalette.surface),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.NotificationsActive,
+                                        contentDescription = "Alert",
+                                        tint = com.example.ui.theme.AppPalette.warning,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Spaced Repetition Alert", style = MaterialTheme.typography.titleSmall, color = com.example.ui.theme.AppPalette.warning)
+                                    Text(
+                                        "${combinedDue.size} topics ready to review for peak retention.",
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                        color = com.example.ui.theme.AppPalette.inkSoft
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.Default.ArrowForwardIos,
+                                    contentDescription = "Review",
+                                    tint = com.example.ui.theme.AppPalette.warning,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 3. EXAM COUNTDOWN (compact hairline strip when unset, full countdown card when set)
+                item {
+                    if (nearestExam == null) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
+                                .clickable { showAddExamDialog = true },
+                            colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+                            border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(com.example.ui.theme.AppPalette.canvasAlt),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.EventBusy, contentDescription = null, tint = com.example.ui.theme.AppPalette.inkSoft, modifier = Modifier.size(20.dp))
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("No Target Exam Set", style = MaterialTheme.typography.titleSmall, color = DashTextDark)
+                                    Text("Add an exam date to start countdown.", style = MaterialTheme.typography.bodySmall, color = DashTextGray)
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Button(
+                                    onClick = { showAddExamDialog = true },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = com.example.ui.theme.AppPalette.canvasAlt,
+                                        contentColor = com.example.ui.theme.AppPalette.ink
+                                    ),
+                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                    modifier = Modifier.height(34.dp),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Set", style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                    } else {
+                        PremiumNearestExamCard(
+                            exam = nearestExam,
+                            onEdit = { examToEdit = nearestExam },
+                            onDelete = { viewModel.deleteExam(nearestExam.id) }
+                        )
+                    }
+                }
+
+                // 4. STUDY TOOLS — BALANCED 3-COLUMN GRID (no awkward horizontal clipping)
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "STUDY TOOLS",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = com.example.ui.theme.AppPalette.muted
+                            )
+                            Text(
+                                text = "3 TOOLS",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = com.example.ui.theme.AppPalette.accentDeep,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                    .background(com.example.ui.theme.AppPalette.accentSoft)
+                                    .padding(horizontal = 9.dp, vertical = 3.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            StudyToolCard(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Default.MenuBook,
+                                title = "Syllabus",
+                                subtitle = "Progress",
+                                accent = com.example.ui.theme.AppPalette.accent,
+                                softBg = com.example.ui.theme.AppPalette.canvasAlt,
+                                onClick = onNavigateToSyllabus
+                            )
+                            StudyToolCard(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Default.CalendarToday,
+                                title = "Calendar",
+                                subtitle = "Schedule",
+                                accent = com.example.ui.theme.AppPalette.inkSoft,
+                                softBg = com.example.ui.theme.AppPalette.canvasAlt,
+                                onClick = onNavigateToCalendar
+                            )
+                            StudyToolCard(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Default.BarChart,
+                                title = "Analytics",
+                                subtitle = "Reports",
+                                accent = com.example.ui.theme.AppPalette.warning,
+                                softBg = com.example.ui.theme.AppPalette.warningSoft,
+                                onClick = onNavigateToAnalytics
+                            )
+                        }
+                    }
+                }
+
+                // 5. DUE TODAY QUEUE
                 item {
                     val combinedDue = metrics.todayDue + metrics.pendingRevisions
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp)
+                            .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
                     ) {
-                        Text(
-                            text = "Today's To-Do List",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = DashTextDark,
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
-                        
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "DUE TODAY",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = com.example.ui.theme.AppPalette.muted
+                            )
+                            if (combinedDue.isNotEmpty()) {
+                                Text(
+                                    text = "${combinedDue.size}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = com.example.ui.theme.AppPalette.ink,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                        .background(com.example.ui.theme.AppPalette.canvasAlt)
+                                        .padding(horizontal = 9.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+
                         if (combinedDue.isEmpty()) {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+                                border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Box(
-                                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp, horizontal = 16.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = "No revisions scheduled for today.",
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = DashTextGray,
-                                        fontSize = 14.sp,
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -722,48 +729,48 @@ fun DashboardScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 6.dp)
+                                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
                                 .clickable { onNavigateToTopic(topic.topicId) },
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+                            border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(
                                 modifier = Modifier
                                     .padding(16.dp)
                                     .fillMaxWidth()
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(
                                         modifier = Modifier
-                                            .size(8.dp)
+                                            .size(6.dp)
                                             .clip(CircleShape)
-                                            .background(DashPurplePrimary)
+                                            .background(com.example.ui.theme.AppPalette.accent)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = topic.subjectName,
-                                        fontSize = 12.sp,
-                                        color = DashPurplePrimary,
-                                        fontWeight = FontWeight.Bold
+                                        text = topic.subjectName.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = com.example.ui.theme.AppPalette.accentDeep,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = " • ${topic.chapterName}",
-                                        fontSize = 12.sp,
-                                        color = DashTextGray
+                                        text = "  ·  ${topic.chapterName}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = DashTextGray,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = topic.topicName,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge,
                                     color = DashTextDark
                                 )
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(14.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -779,110 +786,25 @@ fun DashboardScreen(
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = "${topic.expectedRevisionTime} min",
-                                            fontSize = 12.sp,
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                             color = DashTextGray
                                         )
                                     }
-                                    
+
                                     Button(
                                         onClick = { onNavigateToTopic(topic.topicId) },
-                                        modifier = Modifier.height(32.dp),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = DashPurplePrimary),
-                                        shape = RoundedCornerShape(8.dp)
+                                        modifier = Modifier.height(34.dp),
+                                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = com.example.ui.theme.AppPalette.ink,
+                                            contentColor = com.example.ui.theme.AppPalette.surface
+                                        ),
+                                        shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("Start Revision", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text("Start", style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp))
                                     }
                                 }
-                            }
-                        }
-                    }
-                }
-
-                // 4. STUDY TOOLS SECTION
-                item {
-                    Column(modifier = Modifier.padding(top = 12.dp, bottom = 20.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .background(DashPurplePrimary.copy(alpha = 0.10f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.GridView,
-                                    contentDescription = null,
-                                    tint = DashPurplePrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Study Tools",
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 18.sp,
-                                    color = DashTextDark,
-                                    letterSpacing = (-0.2).sp
-                                )
-                                Text(
-                                    text = "Everything you need to revise smarter",
-                                    fontSize = 12.sp,
-                                    color = DashTextGray,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                            Text(
-                                text = "3 tools",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = DashPurplePrimary,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(DashPurplePrimary.copy(alpha = 0.10f))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
-                        }
-
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 20.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            item {
-                                StudyToolCard(
-                                    icon = Icons.Default.MenuBook,
-                                    title = "Syllabus",
-                                    subtitle = "Track Progress",
-                                    accent = Color(0xFF7C3AED),
-                                    softBg = MaterialTheme.colorScheme.primaryContainer,
-                                    onClick = onNavigateToSyllabus
-                                )
-                            }
-                            item {
-                                StudyToolCard(
-                                    icon = Icons.Default.CalendarToday,
-                                    title = "Calendar",
-                                    subtitle = "Exam Schedule",
-                                    accent = Color(0xFF3B82F6),
-                                    softBg = Color(0xFFEAF2FF),
-                                    onClick = onNavigateToCalendar
-                                )
-                            }
-                            item {
-                                StudyToolCard(
-                                    icon = Icons.Default.BarChart,
-                                    title = "Analytics",
-                                    subtitle = "Study Reports",
-                                    accent = Color(0xFFD97706),
-                                    softBg = Color(0xFFFFF6E5),
-                                    onClick = onNavigateToAnalytics
-                                )
                             }
                         }
                     }
@@ -984,117 +906,98 @@ fun StudyToolCard(
     subtitle: String,
     accent: Color,
     softBg: Color,
+    modifier: Modifier = Modifier,
     pendingCount: Int = 0,
     progress: Float = 0f,
     onClick: () -> Unit
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val tileBg = if (isDark) accent.copy(alpha = 0.22f) else softBg
-    val cardBg = MaterialTheme.colorScheme.surface
+    val tileBg = softBg
+    val cardBg = com.example.ui.theme.AppPalette.surface
 
     Card(
-        modifier = Modifier
-            .width(160.dp)
-            .height(174.dp)
-            .shadow(6.dp, RoundedCornerShape(22.dp), spotColor = accent.copy(alpha = 0.16f))
+        modifier = modifier
+            .height(114.dp)
             .bounceClick { onClick() },
         colors = CardDefaults.cardColors(containerColor = cardBg),
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, accent.copy(alpha = if (isDark) 0.25f else 0.12f))
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(accent.copy(alpha = if (isDark) 0.10f else 0.05f), Color.Transparent)
-                    )
-                )
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(tileBg),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(15.dp))
-                            .background(tileBg),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (progress > 0f) {
-                            CircularProgressIndicator(
-                                progress = { progress },
-                                modifier = Modifier.fillMaxSize().padding(2.dp),
-                                color = accent,
-                                trackColor = Color.Transparent,
-                                strokeWidth = 3.dp
+                    if (progress > 0f) {
+                        CircularProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxSize().padding(2.dp),
+                            color = accent,
+                            trackColor = Color.Transparent,
+                            strokeWidth = 2.5.dp
+                        )
+                    }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    if (pendingCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 3.dp, y = (-3).dp)
+                                .size(15.dp)
+                                .clip(CircleShape)
+                                .background(com.example.ui.theme.AppPalette.danger),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = pendingCount.toString(),
+                                color = Color.White,
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        if (pendingCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 4.dp, y = (-4).dp)
-                                    .size(18.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFEF4444)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = pendingCount.toString(),
-                                    color = Color.White,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(accent.copy(alpha = 0.08f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowOutward,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(15.dp)
-                        )
                     }
                 }
+                Icon(
+                    imageVector = Icons.Default.ArrowOutward,
+                    contentDescription = null,
+                    tint = com.example.ui.theme.AppPalette.mutedLight,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
 
-                Column {
-                    Text(
-                        text = title,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 15.sp,
-                        color = DashTextDark,
-                        letterSpacing = (-0.2).sp
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = subtitle,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = DashTextGray
-                    )
-                }
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = DashTextDark,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = DashTextGray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -1140,7 +1043,7 @@ fun ThreeDTargetCanvas() {
 
         // Magenta/Purple inner
         drawCircle(
-            color = Color(0xFFA855F7),
+            color = Color(0xFF1F8A68),
             radius = maxRad * 0.45f,
             center = center
         )
@@ -1183,7 +1086,7 @@ fun ThreeDTargetCanvas() {
 
         // Red flight of arrow
         drawCircle(
-            color = Color(0xFFEF4444),
+            color = Color(0xFFB8422B),
             radius = 6f,
             center = Offset(center.x - maxRad * 0.95f, center.y - maxRad * 0.95f)
         )
@@ -1230,34 +1133,31 @@ fun PremiumNearestExamCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 5.dp)
-            .shadow(5.dp, RoundedCornerShape(20.dp), spotColor = DashPurplePrimary.copy(alpha = 0.08f)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal, vertical = 5.dp),
+        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 // Logo, Name, Date
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
-                            .background(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer)
-                                )
-                            ),
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(com.example.ui.theme.AppPalette.canvasAlt),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Icon(Icons.Default.School, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(19.dp))
+                            Icon(Icons.Default.School, contentDescription = null, tint = com.example.ui.theme.AppPalette.accent, modifier = Modifier.size(18.dp))
                             Text(
                                 text = if (exam.name.length >= 3) exam.name.take(3).uppercase() else "EXM",
-                                color = Color(0xFF7C3AED),
-                                fontWeight = FontWeight.Black,
-                                fontSize = 10.sp
+                                color = com.example.ui.theme.AppPalette.accentDeep,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 9.sp,
+                                letterSpacing = 0.5.sp
                             )
                         }
                     }
@@ -1265,17 +1165,16 @@ fun PremiumNearestExamCard(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = exam.name,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.headlineSmall,
                             color = DashTextDark,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CalendarToday, contentDescription = null, tint = DashTextGray, modifier = Modifier.size(11.dp))
                             Spacer(modifier = Modifier.width(5.dp))
-                            Text(dateString, color = DashTextGray, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            Text(dateString, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = DashTextGray)
                         }
                     }
                 }
@@ -1286,9 +1185,9 @@ fun PremiumNearestExamCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .padding(horizontal = 13.dp, vertical = 10.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(com.example.ui.theme.AppPalette.canvasAlt)
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1299,39 +1198,25 @@ fun PremiumNearestExamCard(
                             Icon(
                                 imageVector = Icons.Default.HourglassTop,
                                 contentDescription = null,
-                                tint = Color(0xFF7C3AED),
-                                modifier = Modifier.size(22.dp)
+                                tint = com.example.ui.theme.AppPalette.accent,
+                                modifier = Modifier.size(20.dp)
                             )
-                            Spacer(modifier = Modifier.width(13.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
                                     text = String.format("%dD %02dH %02dM %02dS", days, hours, minutes, seconds),
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFF7C3AED)
+                                    style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+                                    color = com.example.ui.theme.AppPalette.ink
                                 )
-                                Text("Remaining", color = Color(0xFF7C3AED), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                Text("REMAINING", style = MaterialTheme.typography.labelSmall, color = com.example.ui.theme.AppPalette.muted)
                             }
                         }
 
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, Color(0xFFFCA5A5), RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surface)
-                                .padding(horizontal = 6.dp, vertical = 3.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(5.dp).clip(CircleShape).background(Color(0xFFEF4444)))
-                                Spacer(modifier = Modifier.width(3.dp))
-                                Text("LIVE", color = Color(0xFFEF4444), fontSize = 8.sp, fontWeight = FontWeight.Black)
-                            }
-                        }
+                        com.example.ui.theme.LiveSignalPill(label = "LIVE")
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Progress Banner
                 Column {
@@ -1340,41 +1225,37 @@ fun PremiumNearestExamCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Overall Progress", fontSize = 12.sp, color = DashTextDark, fontWeight = FontWeight.Bold)
-                        Text("${exam.progress.toInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Black, color = DashPurplePrimary)
+                        Text("Overall Progress", style = MaterialTheme.typography.labelMedium, color = com.example.ui.theme.AppPalette.inkSoft)
+                        Text("${exam.progress.toInt()}%", style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"), color = com.example.ui.theme.AppPalette.accent)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    Box(modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.outlineVariant)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill)).background(com.example.ui.theme.AppPalette.line)) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(animatedExamProgress)
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(
-                                    Brush.horizontalGradient(
-                                        colors = listOf(Color(0xFF7C3AED), Color(0xFFA855F7))
-                                    )
-                                )
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                .background(com.example.ui.theme.AppPalette.accent)
                         )
                     }
                 }
             }
 
             // Menu Options on Top-Right Corner
-            Box(modifier = Modifier.align(Alignment.TopEnd).padding(13.dp)) {
-                IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(20.dp)) {
+            Box(modifier = Modifier.align(Alignment.TopEnd).padding(14.dp)) {
+                IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(24.dp)) {
                     Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = DashTextGray, modifier = Modifier.size(18.dp))
                 }
-                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }, modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }, modifier = Modifier.background(com.example.ui.theme.AppPalette.surface)) {
                     DropdownMenuItem(
                         text = { Text("Edit") },
                         onClick = { menuExpanded = false; onEdit() },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete", color = Color.Red) },
+                        text = { Text("Delete", color = com.example.ui.theme.AppPalette.danger) },
                         onClick = { menuExpanded = false; onDelete() },
-                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red) }
+                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = com.example.ui.theme.AppPalette.danger) }
                     )
                 }
             }
@@ -1403,7 +1284,7 @@ fun PerformanceCard(
 ) {
     Card(
         modifier = modifier
-            .shadow(1.dp, RoundedCornerShape(16.dp), spotColor = Color.Black.copy(alpha = 0.03f)),
+            .shadow(0.dp, RoundedCornerShape(16.dp), spotColor = Color.Black.copy(alpha = 0.03f)),
         colors = CardDefaults.cardColors(containerColor = bgColor),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -1648,7 +1529,7 @@ fun DashboardDrawerContent(
                         onClick = closeDrawer,
                         modifier = Modifier
                             .size(36.dp)
-                            .shadow(1.dp, CircleShape)
+                            .shadow(0.dp, CircleShape)
                             .background(MaterialTheme.colorScheme.surface, CircleShape)
                     ) {
                         Icon(Icons.Default.Close, contentDescription = "Close", tint = DashPurplePrimary, modifier = Modifier.size(20.dp))
@@ -1685,7 +1566,7 @@ fun DashboardDrawerContent(
                 
                 Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                     Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFF9E6312), modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             if (currentRankInt != null) "AIR #${String.format("%,d", currentRankInt)}" else "Unranked",
@@ -1705,7 +1586,7 @@ fun DashboardDrawerContent(
                         .padding(horizontal = 24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(20.dp),
-                    elevation = CardDefaults.cardElevation(2.dp)
+                    elevation = CardDefaults.cardElevation(0.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -1715,8 +1596,8 @@ fun DashboardDrawerContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).clickable { onNavigateToWallet(); closeDrawer() }) {
-                            Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFEF3C7)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Paid, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(24.dp))
+                            Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFBF2E1)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Paid, contentDescription = null, tint = Color(0xFF9E6312), modifier = Modifier.size(24.dp))
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(String.format("%,d", coins), fontWeight = FontWeight.Black, fontSize = 20.sp, color = DashPurplePrimary)
@@ -1726,8 +1607,8 @@ fun DashboardDrawerContent(
                         Box(modifier = Modifier.width(1.dp).height(60.dp).background(MaterialTheme.colorScheme.surfaceVariant))
                         
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).clickable { onNavigateToStreak(); closeDrawer() }) {
-                            Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFFEDD5)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFF97316), modifier = Modifier.size(24.dp))
+                            Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFBF2E1)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFF9E6312), modifier = Modifier.size(24.dp))
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(streak.toString(), fontWeight = FontWeight.Black, fontSize = 20.sp, color = DashPurplePrimary)
@@ -1749,9 +1630,9 @@ fun DashboardDrawerContent(
                         modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
                     )
                     DrawerMenuItem2(icon = Icons.Default.Language, iconTint = DashPurplePrimary, iconBg = MaterialTheme.colorScheme.primaryContainer, title = "Language", subtitle = "English", onClick = { onNavigateToLanguage(); closeDrawer() })
-                    DrawerMenuItem2(icon = Icons.Default.HeadsetMic, iconTint = Color(0xFF3B82F6), iconBg = Color(0xFFEFF6FF), title = "Help & Support", subtitle = "Get help and support", onClick = { onNavigateToHelpAndSupport(); closeDrawer() })
+                    DrawerMenuItem2(icon = Icons.Default.HeadsetMic, iconTint = Color(0xFF0E5A46), iconBg = Color(0xFFEAF2EF), title = "Help & Support", subtitle = "Get help and support", onClick = { onNavigateToHelpAndSupport(); closeDrawer() })
 
-                    DrawerMenuItem2(icon = Icons.Default.Settings, iconTint = Color(0xFF64748B), iconBg = Color(0xFFF1F5F9), title = "Settings", subtitle = "App preferences", onClick = { onNavigateToSettings(); closeDrawer() })
+                    DrawerMenuItem2(icon = Icons.Default.Settings, iconTint = Color(0xFF7D7C76), iconBg = Color(0xFFF1EFEA), title = "Settings", subtitle = "App preferences", onClick = { onNavigateToSettings(); closeDrawer() })
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant, thickness = 0.5.dp)
 
@@ -1763,7 +1644,7 @@ fun DashboardDrawerContent(
                         letterSpacing = 1.sp,
                         modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
                     )
-                    DrawerMenuItem2(icon = Icons.Default.Logout, iconTint = Color(0xFFEF4444), iconBg = Color(0xFFFFE4E6), title = "Logout", subtitle = "Sign out from your account", onClick = { onLogoutClick(); closeDrawer() })
+                    DrawerMenuItem2(icon = Icons.Default.Logout, iconTint = Color(0xFFB8422B), iconBg = Color(0xFFFFE4E6), title = "Logout", subtitle = "Sign out from your account", onClick = { onLogoutClick(); closeDrawer() })
                 }
                 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -1793,9 +1674,9 @@ fun DashboardDrawerContent(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                             Icon(Icons.Default.School, contentDescription = null, tint = DashPurplePrimary, modifier = Modifier.size(50.dp).offset(y = 10.dp))
-                            Box(modifier = Modifier.width(60.dp).height(14.dp).background(Color(0xFFA855F7), RoundedCornerShape(4.dp)))
+                            Box(modifier = Modifier.width(60.dp).height(14.dp).background(Color(0xFF1F8A68), RoundedCornerShape(4.dp)))
                             Spacer(modifier = Modifier.height(2.dp))
-                            Box(modifier = Modifier.width(70.dp).height(18.dp).background(Color(0xFF6D28D9), RoundedCornerShape(4.dp)))
+                            Box(modifier = Modifier.width(70.dp).height(18.dp).background(Color(0xFF093E30), RoundedCornerShape(4.dp)))
                         }
                         Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 12.dp)) {
                             Text("Keep Learning,", fontSize = 13.sp, color = DashTextDark, fontWeight = FontWeight.Bold)
@@ -1911,66 +1792,78 @@ fun WeeklyVisualizationSection(metrics: com.example.data.AnalyticsMetrics) {
     val activeDays = weeklyData.count { it.sessions > 0 }
     val maxSessions = (weeklyData.maxOfOrNull { it.sessions } ?: 0).coerceAtLeast(1)
 
-    Column(modifier = Modifier.padding(vertical = 12.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
+                .padding(bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            Text(
+                text = "THIS WEEK",
+                style = MaterialTheme.typography.labelSmall,
+                color = com.example.ui.theme.AppPalette.muted
+            )
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(DashPurplePrimary.copy(alpha = 0.10f)),
-                contentAlignment = Alignment.Center
+                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                    .background(com.example.ui.theme.AppPalette.accentSoft)
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
             ) {
-                Icon(Icons.Default.InsertChart, contentDescription = null, tint = DashPurplePrimary, modifier = Modifier.size(18.dp))
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text("This week", fontWeight = FontWeight.Black, fontSize = 18.sp, color = DashTextDark, letterSpacing = (-0.2).sp)
-                Text("Sessions completed over time", fontSize = 12.sp, color = DashTextGray, fontWeight = FontWeight.Medium)
-            }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(DashPurplePrimary.copy(alpha = 0.10f))
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text("$totalSessions sessions", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DashPurplePrimary)
+                Text(
+                    "$totalSessions SESSIONS",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    color = com.example.ui.theme.AppPalette.accentDeep
+                )
             }
         }
 
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal),
+            colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+            border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
                 if (weeklyData.isEmpty()) {
                     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        Text("No study data for this period", color = DashTextGray, fontSize = 14.sp)
+                        Text("No study data for this period", style = MaterialTheme.typography.bodyMedium, color = DashTextGray)
                     }
                     return@Column
                 }
 
-                // Summary row
+                // Summary row (Fraunces tabular counters)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Total", fontSize = 11.sp, color = DashTextGray, fontWeight = FontWeight.Medium)
-                        Text("$totalSessions", fontSize = 24.sp, fontWeight = FontWeight.Black, color = DashTextDark, letterSpacing = (-0.5).sp)
+                        Text("TOTAL", style = MaterialTheme.typography.labelSmall, color = DashTextGray)
+                        Text(
+                            "$totalSessions",
+                            fontFamily = com.example.ui.theme.Fraunces,
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Normal,
+                            style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
+                            color = DashTextDark
+                        )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("Active days", fontSize = 11.sp, color = DashTextGray, fontWeight = FontWeight.Medium)
-                        Text("$activeDays / ${weeklyData.size}", fontSize = 24.sp, fontWeight = FontWeight.Black, color = DashPurplePrimary, letterSpacing = (-0.5).sp)
+                        Text("ACTIVE DAYS", style = MaterialTheme.typography.labelSmall, color = DashTextGray)
+                        Text(
+                            "$activeDays / ${weeklyData.size}",
+                            fontFamily = com.example.ui.theme.Fraunces,
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Normal,
+                            style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
+                            color = com.example.ui.theme.AppPalette.accent
+                        )
                     }
                 }
 
@@ -1999,30 +1892,28 @@ fun WeeklyVisualizationSection(metrics: com.example.data.AnalyticsMetrics) {
                             if (day.sessions > 0) {
                                 Text(
                                     text = day.sessions.toString(),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = DashTextGray,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                    color = com.example.ui.theme.AppPalette.muted,
                                     modifier = Modifier.padding(bottom = 4.dp)
                                 )
                             }
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(0.72f)
+                                    .fillMaxWidth(0.64f)
                                     .height((120.dp * animated).coerceAtLeast(if (day.sessions > 0) 6.dp else 3.dp))
                                     .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
                                     .background(
                                         if (day.sessions > 0)
-                                            Brush.verticalGradient(listOf(DashPurplePrimary, Color(0xFFA855F7)))
+                                            com.example.ui.theme.AppPalette.accent
                                         else
-                                            Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant))
+                                            com.example.ui.theme.AppPalette.line
                                     )
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = day.day.take(3),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (day.sessions > 0) DashTextDark else DashTextGray
+                                text = day.day.take(3).uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (day.sessions > 0) com.example.ui.theme.AppPalette.ink else com.example.ui.theme.AppPalette.mutedLight
                             )
                         }
                     }
@@ -2036,24 +1927,29 @@ fun WeeklyVisualizationSection(metrics: com.example.data.AnalyticsMetrics) {
 fun SubjectBreakdownVisualizationSection(metrics: com.example.data.AnalyticsMetrics) {
     if (metrics.studyTimeBreakdown.isEmpty()) return
 
-    Column(modifier = Modifier.padding(vertical = 12.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 6.dp),
+                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
+                .padding(bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Outlined.PieChart, contentDescription = null, tint = DashPurplePrimary, modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("STUDY HOURS PER SUBJECT", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = DashTextDark)
+            Text(
+                text = "STUDY HOURS PER SUBJECT",
+                style = MaterialTheme.typography.labelSmall,
+                color = com.example.ui.theme.AppPalette.muted
+            )
         }
 
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            shape = RoundedCornerShape(24.dp)
+                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal),
+            colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+            border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(20.dp),
@@ -2063,35 +1959,39 @@ fun SubjectBreakdownVisualizationSection(metrics: com.example.data.AnalyticsMetr
 
                 metrics.studyTimeBreakdown.take(5).forEach { subject ->
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        val parsedColor = runCatching { Color(android.graphics.Color.parseColor(subject.colorCode)) }.getOrDefault(Color(0xFF3B82F6))
+                        val parsedColor = runCatching { Color(android.graphics.Color.parseColor(subject.colorCode)) }.getOrDefault(com.example.ui.theme.AppPalette.accent)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(parsedColor))
+                                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(parsedColor))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(subject.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DashTextDark)
+                                Text(subject.name, style = MaterialTheme.typography.titleSmall, color = DashTextDark)
                             }
-                            Text(subject.timeStr, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DashTextGray)
+                            Text(
+                                subject.timeStr,
+                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                color = DashTextGray
+                            )
                         }
-                        
+
                         Spacer(modifier = Modifier.height(8.dp))
-                        
+
                         val fract = (subject.percentage.toFloat() / totalPercentage).coerceIn(0f, 1f)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                .background(com.example.ui.theme.AppPalette.line)
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(fract)
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
                                     .background(parsedColor)
                             )
                         }
@@ -2108,16 +2008,16 @@ fun DashboardSubjectCard(
     onClick: () -> Unit
 ) {
     val themeColor = runCatching { Color(android.graphics.Color.parseColor(subjectProgress.colorCode)) }.getOrDefault(DashPurplePrimary)
-    
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .shadow(2.dp, RoundedCornerShape(16.dp), spotColor = themeColor.copy(alpha = 0.15f))
+            .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal, vertical = 5.dp)
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -2125,12 +2025,11 @@ fun DashboardSubjectCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(themeColor.copy(alpha = 0.1f)),
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(com.example.ui.theme.AppPalette.canvasAlt),
                 contentAlignment = Alignment.Center
             ) {
-                // Determine initial or icon mapping, using string since we don't have direct icon mappings here for all cases
                 if (subjectProgress.name.lowercase().contains("math")) {
                     Icon(Icons.Default.Calculate, contentDescription = null, tint = themeColor)
                 } else if (subjectProgress.name.lowercase().contains("sci")) {
@@ -2138,41 +2037,44 @@ fun DashboardSubjectCard(
                 } else {
                     Text(
                         subjectProgress.name.take(1).uppercase(),
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = com.example.ui.theme.Fraunces,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 20.sp,
                         color = themeColor
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = subjectProgress.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = DashTextDark
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Completion:", fontSize = 12.sp, color = DashTextGray)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("${subjectProgress.completionPercentage}%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeColor)
+                    Text("Completion  ", style = MaterialTheme.typography.bodySmall, color = DashTextGray)
+                    Text(
+                        "${subjectProgress.completionPercentage}%",
+                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum", fontSize = 12.sp),
+                        color = themeColor
+                    )
                 }
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Box(contentAlignment = Alignment.Center) {
                 androidx.compose.material3.CircularProgressIndicator(
                     progress = { 1f },
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = com.example.ui.theme.AppPalette.line,
                     modifier = Modifier.size(36.dp),
-                    strokeWidth = 4.dp
+                    strokeWidth = 3.5.dp
                 )
                 AnimatedCircularProgress(
                     progress = subjectProgress.completionPercentage / 100f,
                     color = themeColor,
                     strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
                     modifier = Modifier.size(36.dp),
-                    strokeWidth = 4.dp
+                    strokeWidth = 3.5.dp
                 )
                 Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = DashTextGray, modifier = Modifier.size(14.dp))
             }
@@ -2186,17 +2088,18 @@ fun DashboardDeadlineCard(
 ) {
     val dateMs = exam.examDateMs ?: System.currentTimeMillis()
     val daysLeft = ((dateMs - System.currentTimeMillis()) / (1000 * 60 * 60 * 24)).coerceAtLeast(0)
-    val color = if (daysLeft < 7) Color(0xFFEF4444) else if (daysLeft < 30) Color(0xFFF59E0B) else DashPurplePrimary
+    val color = if (daysLeft < 7) com.example.ui.theme.AppPalette.danger else if (daysLeft < 30) com.example.ui.theme.AppPalette.warning else com.example.ui.theme.AppPalette.accent
+    val bgTint = if (daysLeft < 7) com.example.ui.theme.AppPalette.dangerSoft else if (daysLeft < 30) com.example.ui.theme.AppPalette.warningSoft else com.example.ui.theme.AppPalette.accentSoft
     val dateFormatted = java.text.SimpleDateFormat("dd MMM, yyyy", java.util.Locale.getDefault()).format(java.util.Date(dateMs))
-    
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .shadow(2.dp, RoundedCornerShape(16.dp), spotColor = color.copy(alpha = 0.15f)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal, vertical = 5.dp),
+        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -2205,27 +2108,29 @@ fun DashboardDeadlineCard(
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(color.copy(alpha = 0.1f)),
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(bgTint),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(
                         text = daysLeft.toString(),
-                        fontWeight = FontWeight.Black,
-                        fontSize = 18.sp,
-                        color = color,
-                        letterSpacing = (-0.5).sp
+                        fontFamily = com.example.ui.theme.Fraunces,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 19.sp,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+                        color = color
                     )
                     Text(
-                        text = "Days",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "DAYS",
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.6.sp,
                         color = color
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = exam.name,

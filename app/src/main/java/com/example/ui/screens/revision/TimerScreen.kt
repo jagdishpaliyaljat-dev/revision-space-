@@ -72,7 +72,7 @@ import kotlinx.coroutines.launch
 
 val FocusBgLight: Color
     @Composable get() = MaterialTheme.colorScheme.background
-val FocusPurple = Color(0xFF7C3AED)
+val FocusPurple = Color(0xFF0E5A46)
 val FocusPurpleLight: Color
     @Composable get() = MaterialTheme.colorScheme.primaryContainer
 val FocusTextDark: Color
@@ -401,7 +401,7 @@ fun TimerScreen(
                             viewModel.cancelCompletionNotification()
                             viewModel.resetTimer()
                         },
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = FocusTextDark)
@@ -602,38 +602,43 @@ fun TimerScreen(
             }
 
             // ---------- 2. CHAPTER ----------
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 16.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal).padding(top = 16.dp)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact))
+                        .background(com.example.ui.theme.AppPalette.surface)
+                        .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact))
                         .clickable(enabled = !isRunning) { showTopicSelectionSheet = true }
-                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        Icons.Outlined.MenuBook,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(com.example.ui.theme.AppPalette.canvasAlt),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Outlined.MenuBook,
+                            contentDescription = null,
+                            tint = com.example.ui.theme.AppPalette.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "CHAPTER",
-                            fontSize = 8.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.1.sp,
-                            color = MaterialTheme.colorScheme.primary
+                            style = MaterialTheme.typography.labelSmall,
+                            color = com.example.ui.theme.AppPalette.muted
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (currentChapterName.isNotEmpty()) currentChapterName else "Choose a chapter",
-                            color = FocusTextDark,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 12.5.sp,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = com.example.ui.theme.AppPalette.ink,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -700,9 +705,17 @@ fun TimerScreen(
             // ---------- 4. TIMER ----------
             val ringAccent = if (isBreakSession) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
             Box(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal),
                 contentAlignment = Alignment.Center
             ) {
+                com.example.ui.theme.ConcentricAura(
+                    modifier = Modifier.size(300.dp),
+                    ringCount = 3,
+                    ringColor = com.example.ui.theme.AppPalette.line,
+                    innerRadiusFraction = 0.36f,
+                    stepRadiusFraction = 0.08f,
+                    alphaStep = 0.14f
+                )
                 Box(
                     modifier = Modifier.size(250.dp),
                     contentAlignment = Alignment.Center
@@ -717,16 +730,14 @@ fun TimerScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                    .size(5.dp)
+                                    .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(ringAccent)
+                                    .background(if (isBreakSession) com.example.ui.theme.AppPalette.warning else com.example.ui.theme.AppPalette.signal)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (isBreakSession) "BREAK" else statusLabel,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.4.sp,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = FocusTextGray
                             )
                         }
@@ -737,17 +748,20 @@ fun TimerScreen(
                         val secsLeft = (remainingMs / 1000) % 60
                         Text(
                             String.format("%02d:%02d", minsLeft, secsLeft),
-                            fontSize = 64.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = FocusTextDark,
-                            letterSpacing = (-2).sp
+                            fontFamily = com.example.ui.theme.Fraunces,
+                            fontWeight = FontWeight.Light,
+                            fontSize = 60.sp,
+                            lineHeight = 62.sp,
+                            color = com.example.ui.theme.AppPalette.ink,
+                            letterSpacing = (-1.6).sp,
+                            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum")
                         )
 
                         val elapsedM = (elapsedMs / 1000) / 60
                         val elapsedS = (elapsedMs / 1000) % 60
                         Text(
                             text = String.format("Elapsed %02d:%02d", elapsedM, elapsedS),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                             color = FocusTextGray,
                             modifier = Modifier.testTag("timer_elapsed_text")
                         )
@@ -1136,7 +1150,7 @@ fun TimerScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Row(
@@ -1324,7 +1338,7 @@ private fun SettingsSectionCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -1445,7 +1459,7 @@ fun AmbientSoundBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.padding(10.dp)) {
@@ -1619,7 +1633,7 @@ private fun FocusTipCard() {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {

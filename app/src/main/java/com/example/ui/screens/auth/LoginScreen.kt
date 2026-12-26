@@ -84,7 +84,11 @@ import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.R
 import com.example.services.AuthErrorMapper
+import com.example.ui.theme.AppBorder
 import com.example.ui.theme.AppPalette
+import com.example.ui.theme.AppRadius
+import com.example.ui.theme.AppSpacing
+import com.example.ui.theme.ConcentricAura
 import com.example.ui.utils.getAppSigningSha1
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -227,37 +231,19 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF120B2E),
-                        Color(0xFF2B1065),
-                        Color(0xFF5B21B6)
-                    )
-                )
-            )
+            .background(AppPalette.canvas)
     ) {
-        // Subtle atmospheric light accents matching SplashScreen
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFA855F7).copy(alpha = 0.32f), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.08f),
-                    radius = size.width * 0.72f
-                ),
-                center = Offset(size.width * 0.88f, size.height * 0.08f),
-                radius = size.width * 0.72f
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF6366F1).copy(alpha = 0.25f), Color.Transparent),
-                    center = Offset(size.width * 0.1f, size.height * 0.38f),
-                    radius = size.width * 0.58f
-                ),
-                center = Offset(size.width * 0.1f, size.height * 0.38f),
-                radius = size.width * 0.58f
-            )
-        }
+        // Signature ConcentricAura hairline background
+        ConcentricAura(
+            modifier = Modifier.fillMaxSize(),
+            ringCount = 5,
+            ringColor = AppPalette.line,
+            strokeWidth = AppBorder.hairline,
+            centerFraction = Offset(0.5f, 0.24f),
+            innerRadiusFraction = 0.20f,
+            stepRadiusFraction = 0.14f,
+            alphaStep = 0.10f
+        )
 
         Column(
             modifier = Modifier
@@ -270,7 +256,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = AppSpacing.screenHorizontal)
                     .alpha(heroAlpha)
                     .graphicsLayer { translationY = heroOffsetY },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -279,14 +265,14 @@ fun LoginScreen(
                 Box(
                     modifier = Modifier
                         .size(76.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Color.White.copy(alpha = 0.14f))
+                        .clip(RoundedCornerShape(AppRadius.cardCompact))
+                        .background(AppPalette.surface)
                         .border(
-                            width = 1.dp,
-                            color = Color.White.copy(alpha = 0.30f),
-                            shape = RoundedCornerShape(22.dp)
+                            width = AppBorder.hairline,
+                            color = AppPalette.line,
+                            shape = RoundedCornerShape(AppRadius.cardCompact)
                         )
-                        .padding(6.dp),
+                        .padding(7.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -295,39 +281,35 @@ fun LoginScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(15.dp))
                     )
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.ExtraBold)) {
-                            append("Smart")
-                        }
-                        withStyle(SpanStyle(color = Color(0xFFDDD6FE), fontWeight = FontWeight.Medium)) {
-                            append("Revise")
-                        }
-                    },
-                    fontSize = 32.sp,
-                    letterSpacing = (-0.5).sp
+                    text = "SmartRevise",
+                    fontFamily = com.example.ui.theme.Fraunces,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 36.sp,
+                    lineHeight = 40.sp,
+                    letterSpacing = (-0.9).sp,
+                    color = AppPalette.ink
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Master every topic with smart spaced repetition.",
-                    color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
+                    text = "Master every topic with calm, structured spaced repetition.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = AppPalette.inkSoft,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
-                // Compact value-prop chips
+                // Minimal editorial feature chips
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -338,43 +320,45 @@ fun LoginScreen(
                 }
             }
 
-            // Bottom Elevated Auth Sheet (light/dark adaptive)
+            // Bottom Hairline Auth Sheet (pure white, zero elevation)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .graphicsLayer { translationY = sheetOffsetY }
-                    .animateContentSize(animationSpec = tween(220, easing = EaseOutCubic)),
-                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 2.dp,
-                shadowElevation = 16.dp
+                    .animateContentSize(animationSpec = tween(220, easing = EaseOutCubic))
+                    .border(
+                        width = AppBorder.hairline,
+                        color = AppPalette.line,
+                        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                    ),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = AppPalette.surface,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .navigationBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Subtle handle accent
+                    // Subtle hairline handle
                     Box(
                         modifier = Modifier
-                            .width(40.dp)
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(MaterialTheme.colorScheme.outlineVariant)
+                            .width(36.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(AppRadius.pill))
+                            .background(AppPalette.line)
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Text(
                         text = "Welcome back",
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.3).sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = AppPalette.ink,
                         textAlign = TextAlign.Center
                     )
 
@@ -383,9 +367,8 @@ fun LoginScreen(
                     Text(
                         text = "Sign in to back up your subjects, streaks, and revision schedules across devices.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 20.sp
+                        color = AppPalette.muted,
+                        textAlign = TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.height(20.dp))
@@ -403,8 +386,7 @@ fun LoginScreen(
                                 .padding(bottom = 16.dp),
                             shape = RoundedCornerShape(14.dp),
                             color = MaterialTheme.colorScheme.errorContainer,
-                            border = BorderStroke(
-                                1.dp,
+                            border = BorderStroke(0.75.dp,
                                 MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
                             )
                         ) {
@@ -458,57 +440,55 @@ fun LoginScreen(
                         }
                     }
 
-                    // Primary Google Sign-In button
+                    // Primary Google Sign-In button (Carbon Black)
                     Button(
                         onClick = { startGoogleSignIn(forceAccountChooser = false) },
                         enabled = !busy,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(AppRadius.button),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = AppPalette.Brand,
-                            contentColor = Color.White,
-                            disabledContainerColor = AppPalette.Brand.copy(alpha = 0.65f),
-                            disabledContentColor = Color.White
+                            containerColor = AppPalette.ink,
+                            contentColor = AppPalette.surface,
+                            disabledContainerColor = AppPalette.ink.copy(alpha = 0.55f),
+                            disabledContentColor = AppPalette.surface
                         ),
                         elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 2.dp,
+                            defaultElevation = 0.dp,
                             pressedElevation = 0.dp
                         )
                     ) {
                         if (busy) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = Color.White,
-                                strokeWidth = 2.2.dp
+                                color = AppPalette.surface,
+                                strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = "Signing in...",
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 15.sp
+                                style = MaterialTheme.typography.labelLarge
                             )
                         } else {
                             Box(
                                 modifier = Modifier
                                     .size(26.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White),
+                                    .background(AppPalette.surface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = "G",
-                                    color = AppPalette.Brand,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 15.sp
+                                    color = AppPalette.ink,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 text = "Continue with Google",
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 15.sp
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
                     }
@@ -522,31 +502,35 @@ fun LoginScreen(
                         ) {
                             Text(
                                 text = "Cancel",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
+                                color = AppPalette.muted,
+                                style = MaterialTheme.typography.bodySmall
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Account chooser button
-                    OutlinedButton(
+                    // Account chooser button (Secondary Soft Linen)
+                    Button(
                         onClick = { startGoogleSignIn(forceAccountChooser = true) },
                         enabled = !busy,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("login_use_another_account_button"),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        shape = RoundedCornerShape(AppRadius.button),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 0.dp,
+                            pressedElevation = 0.dp
+                        ),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AppPalette.canvasAlt,
+                            contentColor = AppPalette.ink
+                        )
                     ) {
                         Text(
                             text = "Use another Google account",
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
 
@@ -560,18 +544,18 @@ fun LoginScreen(
                     ) {
                         HorizontalDivider(
                             modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.outlineVariant
+                            thickness = AppBorder.hairline,
+                            color = AppPalette.lineSoft
                         )
                         Text(
                             text = "OR",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.8.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MaterialTheme.typography.labelSmall,
+                            color = AppPalette.muted
                         )
                         HorizontalDivider(
                             modifier = Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.outlineVariant
+                            thickness = AppBorder.hairline,
+                            color = AppPalette.lineSoft
                         )
                     }
 
@@ -587,15 +571,14 @@ fun LoginScreen(
                     ) {
                         Text(
                             text = "Continue as Guest",
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp
+                            color = AppPalette.accent,
+                            style = MaterialTheme.typography.labelLarge
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = AppPalette.accent,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -604,8 +587,8 @@ fun LoginScreen(
 
                     Text(
                         text = "By continuing you agree to our Terms & Privacy Policy.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                        fontSize = 11.sp,
+                        color = AppPalette.mutedLight,
+                        style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -618,28 +601,27 @@ fun LoginScreen(
 private fun LoginFeaturePill(icon: ImageVector, label: String) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(Color.White.copy(alpha = 0.12f))
+            .clip(RoundedCornerShape(AppRadius.pill))
+            .background(AppPalette.surface)
             .border(
-                width = 0.8.dp,
-                color = Color.White.copy(alpha = 0.22f),
-                shape = RoundedCornerShape(999.dp)
+                width = AppBorder.hairline,
+                color = AppPalette.line,
+                shape = RoundedCornerShape(AppRadius.pill)
             )
-            .padding(horizontal = 11.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color(0xFFE9D5FF),
+            tint = AppPalette.accent,
             modifier = Modifier.size(14.dp)
         )
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.92f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold
+            color = AppPalette.inkSoft,
+            style = MaterialTheme.typography.labelMedium
         )
     }
 }

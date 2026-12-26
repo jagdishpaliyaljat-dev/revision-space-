@@ -169,7 +169,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                 modifier = Modifier.fillMaxWidth().testTag("streak_stats_card"),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Streak Dashboard", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
@@ -181,7 +181,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         // Current Streak
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                             Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFFEF2F2)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(24.dp))
+                                Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFB8422B), modifier = Modifier.size(24.dp))
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(currentStreak.toString(), fontWeight = FontWeight.Black, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
@@ -191,7 +191,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         // Longest Streak
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                             Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFFFFBEB)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.TrendingUp, contentDescription = null, tint = Color(0xFFD97706), modifier = Modifier.size(24.dp))
+                                Icon(Icons.Default.TrendingUp, contentDescription = null, tint = Color(0xFF9E6312), modifier = Modifier.size(24.dp))
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(longestStreak.toString(), fontWeight = FontWeight.Black, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
@@ -200,8 +200,8 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         
                         // Consistency
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                            Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFECFDF5)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(22.dp))
+                            Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFEAF2EF)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Color(0xFF1F8A68), modifier = Modifier.size(22.dp))
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text("$consistencyPercentage%", fontWeight = FontWeight.Black, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
@@ -216,12 +216,12 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color(0xFF10B981)))
+                            Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color(0xFF1F8A68)))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Studied Days: $totalStudyDays", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color(0xFF7C3AED)))
+                            Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color(0xFF0E5A46)))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Revision Days: $totalRevisionDays", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         }
@@ -236,7 +236,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                     .testTag("streak_badges_card"),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -272,7 +272,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                                 text = "$unlockedCount / ${badges.size} Unlocked",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF7C3AED)
+                                color = Color(0xFF0E5A46)
                             )
                         }
                     }
@@ -288,7 +288,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(16.dp))
-                                    .background(if (isSelected) Color(0xFF7C3AED) else MaterialTheme.colorScheme.surfaceVariant)
+                                    .background(if (isSelected) Color(0xFF0E5A46) else MaterialTheme.colorScheme.surfaceVariant)
                                     .clickable { selectedCategory = cat }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
@@ -343,8 +343,8 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                 
                 // Indicators Legend
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LegendItem(Color(0xFFECFDF5), Color(0xFF10B981), "Studied")
-                    LegendItem(Color(0xFFFEF2F2), Color(0xFFEF4444), "Missed")
+                    LegendItem(Color(0xFFEAF2EF), Color(0xFF1F8A68), "Studied")
+                    LegendItem(Color(0xFFFEF2F2), Color(0xFFB8422B), "Missed")
                     LegendItem(MaterialTheme.colorScheme.surfaceVariant, Color(0xFF8A94A6), "No Act")
                 }
             }
@@ -354,7 +354,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                 modifier = Modifier.fillMaxWidth().testTag("streak_heatmap_card"),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     historyDays.chunked(7).forEach { weekDays ->
@@ -364,8 +364,8 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         ) {
                             weekDays.forEach { day ->
                                 val backgroundColor = when (day.status) {
-                                    "STUDIED" -> Color(0xFFD1FAE5)
-                                    "MISSED" -> Color(0xFFFEE2E2)
+                                    "STUDIED" -> Color(0xFFEAF2EF)
+                                    "MISSED" -> Color(0xFFFCEEEB)
                                     else -> MaterialTheme.colorScheme.surfaceVariant
                                 }
                                 val tintColor = when (day.status) {
@@ -432,7 +432,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                                 .background(
                                     if (badge.isUnlocked) {
                                         Brush.linearGradient(
-                                            colors = listOf(Color(0xFFE9D5FF), MaterialTheme.colorScheme.primaryContainer)
+                                            colors = listOf(Color(0xFFEAF2EF), MaterialTheme.colorScheme.primaryContainer)
                                         )
                                     } else {
                                         Brush.linearGradient(
@@ -463,7 +463,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         Text(
                             text = badge.description,
                             fontSize = 14.sp,
-                            color = Color(0xFF475569),
+                            color = Color(0xFF4A4A46),
                             textAlign = TextAlign.Center
                         )
                         
@@ -472,7 +472,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
-                                    if (badge.isUnlocked) Color(0xFFDCFCE7) else MaterialTheme.colorScheme.surfaceVariant
+                                    if (badge.isUnlocked) Color(0xFFEAF2EF) else MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
@@ -514,7 +514,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                                     .fillMaxWidth()
                                     .height(8.dp)
                                     .clip(CircleShape),
-                                color = if (badge.isUnlocked) Color(0xFFA855F7) else Color(0xFF8A94A6),
+                                color = if (badge.isUnlocked) Color(0xFF1F8A68) else Color(0xFF8A94A6),
                                 trackColor = MaterialTheme.colorScheme.outlineVariant
                             )
                         }
@@ -525,7 +525,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
                         onClick = { selectedBadge = null },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46))
                     ) {
                         Text("Cool!")
                     }
@@ -554,9 +554,8 @@ fun BadgeItem(
         colors = CardDefaults.cardColors(
             containerColor = if (badge.isUnlocked) Color(0xFFFAF5FF) else MaterialTheme.colorScheme.background
         ),
-        border = BorderStroke(
-            1.dp,
-            if (badge.isUnlocked) Color(0xFFE9D5FF) else MaterialTheme.colorScheme.outlineVariant
+        border = BorderStroke(0.75.dp,
+            if (badge.isUnlocked) Color(0xFFEAF2EF) else MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         Column(
@@ -573,7 +572,7 @@ fun BadgeItem(
                     .background(
                         if (badge.isUnlocked) {
                             Brush.linearGradient(
-                                colors = listOf(Color(0xFFE9D5FF), MaterialTheme.colorScheme.primaryContainer)
+                                colors = listOf(Color(0xFFEAF2EF), MaterialTheme.colorScheme.primaryContainer)
                             )
                         } else {
                             Brush.linearGradient(
@@ -606,7 +605,7 @@ fun BadgeItem(
                 text = badge.title,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
-                color = if (badge.isUnlocked) Color(0xFF581C87) else Color(0xFF475569),
+                color = if (badge.isUnlocked) Color(0xFF581C87) else Color(0xFF4A4A46),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -616,7 +615,7 @@ fun BadgeItem(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFE9D5FF))
+                        .background(Color(0xFFEAF2EF))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(

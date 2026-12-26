@@ -78,7 +78,7 @@ fun DashboardErrorBoundary(
     if (isError) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Warning, contentDescription = "Error", tint = Color(0xFFEF4444), modifier = Modifier.size(48.dp))
+                Icon(Icons.Default.Warning, contentDescription = "Error", tint = Color(0xFFB8422B), modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Unable to load live data", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimaryAdmin)
                 Spacer(modifier = Modifier.height(16.dp))
@@ -162,14 +162,14 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                     item { Text("Management", fontSize = 12.sp, color = TextSecondaryAdmin, modifier = Modifier.padding(16.dp, 8.dp)) }
                     item { NavigationDrawerItem(label = { Text("Settings") }, selected = selectedTab == 6 && !isNotificationCenterOpen, onClick = { selectedTab = 6; isNotificationCenterOpen = false; coroutineScope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.Settings, null) }, colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = PrimaryAdmin.copy(alpha = 0.1f), selectedIconColor = PrimaryAdmin, selectedTextColor = PrimaryAdmin)) }
                     item { NavigationDrawerItem(label = { Text("System Debug") }, selected = selectedTab == 7 && !isNotificationCenterOpen, onClick = { selectedTab = 7; isNotificationCenterOpen = false; coroutineScope.launch { drawerState.close() } }, icon = { Icon(Icons.Default.BugReport, null) }, colors = NavigationDrawerItemDefaults.colors(selectedContainerColor = PrimaryAdmin.copy(alpha = 0.1f), selectedIconColor = PrimaryAdmin, selectedTextColor = PrimaryAdmin)) }
-                    item { NavigationDrawerItem(label = { Text("Logout", color = Color(0xFFEF4444)) }, selected = false, onClick = { 
+                    item { NavigationDrawerItem(label = { Text("Logout", color = Color(0xFFB8422B)) }, selected = false, onClick = { 
                         if (!SecureStorage.isRememberLoginEnabled(context)) {
                             SecureStorage.clearCredentials(context)
                         }
                         viewModel.logout(context) {
                             navController.navigate(SignInRoute) { popUpTo(0) { inclusive = true } }
                         }
-                    }, icon = { Icon(Icons.Default.ExitToApp, null, tint = Color(0xFFEF4444)) }) }
+                    }, icon = { Icon(Icons.Default.ExitToApp, null, tint = Color(0xFFB8422B)) }) }
                     item { Spacer(Modifier.height(24.dp)) }
                 }
             }
@@ -234,7 +234,7 @@ fun AdminDashboardScreen(viewModel: RevisionViewModel, navController: NavControl
                             .size(40.dp)
                             .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)) {
-                            Icon(Icons.Default.ExitToApp, "Sign Out", tint = Color(0xFFEF4444))
+                            Icon(Icons.Default.ExitToApp, "Sign Out", tint = Color(0xFFB8422B))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundAdmin)
@@ -349,14 +349,14 @@ fun LeaderboardTabAdmin(viewModel: RevisionViewModel) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         AdminStatCard(modifier = Modifier.weight(1f), title = "Total Ranked", value = "$totalRanked", change = "Total", icon = Icons.Default.Group, iconColor = PrimaryAdmin, bgColor = PrimaryAdmin.copy(alpha = 0.1f))
-                        AdminStatCard(modifier = Modifier.weight(1f), title = "Top User", value = topUser?.name?.take(10) ?: "None", change = "${topUser?.coins ?: 0} Coins", icon = Icons.Default.WorkspacePremium, iconColor = Color(0xFFF59E0B), bgColor = Color(0xFFF59E0B).copy(alpha = 0.1f))
+                        AdminStatCard(modifier = Modifier.weight(1f), title = "Top User", value = topUser?.name?.take(10) ?: "None", change = "${topUser?.coins ?: 0} Coins", icon = Icons.Default.WorkspacePremium, iconColor = Color(0xFF9E6312), bgColor = Color(0xFF9E6312).copy(alpha = 0.1f))
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         val coinsValueStr = if (totalCoinsAll > 1000) "${totalCoinsAll/1000}k" else totalCoinsAll.toString()
-                        AdminStatCard(modifier = Modifier.weight(1f), title = "Total Coins", value = coinsValueStr, change = "Earned", icon = Icons.Default.MonetizationOn, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
+                        AdminStatCard(modifier = Modifier.weight(1f), title = "Total Coins", value = coinsValueStr, change = "Earned", icon = Icons.Default.MonetizationOn, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
                         val studyTimeValueStr = if (totalStudyHoursAll > 1000) "${totalStudyHoursAll/1000}k hrs" else "$totalStudyHoursAll hrs"
-                        AdminStatCard(modifier = Modifier.weight(1f), title = "Total Study", value = studyTimeValueStr, change = "All time", icon = Icons.Default.Schedule, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
+                        AdminStatCard(modifier = Modifier.weight(1f), title = "Total Study", value = studyTimeValueStr, change = "All time", icon = Icons.Default.Schedule, iconColor = Color(0xFF0E5A46), bgColor = Color(0xFF0E5A46).copy(alpha = 0.1f))
                     }
                 }
             }
@@ -390,11 +390,11 @@ fun LeaderboardTabAdmin(viewModel: RevisionViewModel) {
                             label = { Text(category, color = if (category == selectedCategory) Color.White else TextSecondaryAdmin) },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = SurfaceAdmin,
-                                selectedContainerColor = Color(0xFF3B82F6),
+                                selectedContainerColor = Color(0xFF0E5A46),
                                 labelColor = TextSecondaryAdmin,
                                 selectedLabelColor = Color.White
                             ),
-                            border = FilterChipDefaults.filterChipBorder(borderColor = Color(0xFF3B82F6), enabled = true, selected = category == selectedCategory)
+                            border = FilterChipDefaults.filterChipBorder(borderColor = Color(0xFF0E5A46), enabled = true, selected = category == selectedCategory)
                         )
                     }
                 }
@@ -453,7 +453,7 @@ fun LeaderboardTabAdmin(viewModel: RevisionViewModel) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(user.name, fontWeight = FontWeight.Bold, color = TextPrimaryAdmin)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${user.coins}", fontSize = 12.sp, color = Color(0xFFF59E0B), fontWeight = FontWeight.SemiBold)
+                            Text("${user.coins}", fontSize = 12.sp, color = Color(0xFF9E6312), fontWeight = FontWeight.SemiBold)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("${user.studyTime} • ${user.revisions} Rev", fontSize = 12.sp, color = TextSecondaryAdmin)
                         }
@@ -461,13 +461,13 @@ fun LeaderboardTabAdmin(viewModel: RevisionViewModel) {
                     Column(horizontalAlignment = Alignment.End) {
                         if (user.rankChange > 0) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.ArrowDropUp, contentDescription = null, tint = Color(0xFF22C55E), modifier = Modifier.size(20.dp))
-                                Text("${user.rankChange}", color = Color(0xFF22C55E), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.ArrowDropUp, contentDescription = null, tint = Color(0xFF1F8A68), modifier = Modifier.size(20.dp))
+                                Text("${user.rankChange}", color = Color(0xFF1F8A68), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         } else if (user.rankChange < 0) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(20.dp))
-                                Text("${kotlin.math.abs(user.rankChange)}", color = Color(0xFFEF4444), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color(0xFFB8422B), modifier = Modifier.size(20.dp))
+                                Text("${kotlin.math.abs(user.rankChange)}", color = Color(0xFFB8422B), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Text("-", color = TextSecondaryAdmin, fontSize = 14.sp)
@@ -489,8 +489,8 @@ fun LeaderboardTabAdmin(viewModel: RevisionViewModel) {
 
         item {
             AdminSettingsSection("Export Data") {
-                AdminSettingsActionItem("Export to Excel", onClick = {}, icon = Icons.Default.Description, iconTint = Color(0xFF22C55E))
-                AdminSettingsActionItem("Export to PDF", onClick = {}, icon = Icons.Default.PictureAsPdf, iconTint = Color(0xFFEF4444))
+                AdminSettingsActionItem("Export to Excel", onClick = {}, icon = Icons.Default.Description, iconTint = Color(0xFF1F8A68))
+                AdminSettingsActionItem("Export to PDF", onClick = {}, icon = Icons.Default.PictureAsPdf, iconTint = Color(0xFFB8422B))
             }
         }
         
@@ -508,7 +508,7 @@ fun AdminPodiumItem(user: AdminLeaderboardUser, rank: Int, height: androidx.comp
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(user.name.split(" ").firstOrNull() ?: "", color = TextPrimaryAdmin, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text("${user.coins}", color = Color(0xFFF59E0B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text("${user.coins}", color = Color(0xFF9E6312), fontSize = 10.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
         Surface(
             color = color,
@@ -516,7 +516,7 @@ fun AdminPodiumItem(user: AdminLeaderboardUser, rank: Int, height: androidx.comp
             modifier = Modifier.width(90.dp).height(height)
         ) {
             Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.padding(top = 16.dp)) {
-                Text("#$rank", color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Black, fontSize = 28.sp)
+                Text("#$rank", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Normal, fontSize = 28.sp)
             }
         }
     }
@@ -549,7 +549,7 @@ fun CoinsAndRewardsTab(viewModel: RevisionViewModel) {
                 .padding(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Coin Economy & Admin Panel", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimaryAdmin)
@@ -566,8 +566,8 @@ fun CoinsAndRewardsTab(viewModel: RevisionViewModel) {
                         value = "$pendingCount requests",
                         change = "Awaiting decision",
                         icon = Icons.Default.Pending,
-                        iconColor = Color(0xFFF59E0B),
-                        bgColor = Color(0xFFF59E0B).copy(alpha = 0.1f)
+                        iconColor = Color(0xFF9E6312),
+                        bgColor = Color(0xFF9E6312).copy(alpha = 0.1f)
                     )
                     AdminStatCard(
                         modifier = Modifier.weight(1f),
@@ -575,8 +575,8 @@ fun CoinsAndRewardsTab(viewModel: RevisionViewModel) {
                         value = "₹$totalApprovedVal INR",
                         change = "All time approved",
                         icon = Icons.Default.CurrencyRupee,
-                        iconColor = Color(0xFF10B981),
-                        bgColor = Color(0xFF10B981).copy(alpha = 0.1f)
+                        iconColor = Color(0xFF1F8A68),
+                        bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f)
                     )
                 }
             }
@@ -601,7 +601,7 @@ Row(
             Button(
                 onClick = { /* Navigate to Deduct Coins */ },
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB8422B)),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Remove, contentDescription = "Deduct Coins", modifier = Modifier.size(18.dp))
@@ -611,7 +611,7 @@ Row(
             Button(
                 onClick = { /* Navigate to Reward Events */ },
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFA855F7)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1F8A68)),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.EmojiEvents, contentDescription = "Reward Events", modifier = Modifier.size(18.dp))
@@ -648,8 +648,8 @@ Row(
                         
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("$userName ($userEmail)", color = TextPrimaryAdmin, fontSize = 12.sp, modifier = Modifier.weight(2f), maxLines = 1)
-                            Text(if (isCredit) "Credit" else "Debit", color = if(isCredit) Color(0xFF22C55E) else Color(0xFFEF4444), fontSize = 12.sp, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                            Text(if (isCredit) "+${tx.amount}" else "${tx.amount}", color = if(isCredit) Color(0xFF22C55E) else Color(0xFFEF4444), fontSize = 12.sp, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                            Text(if (isCredit) "Credit" else "Debit", color = if(isCredit) Color(0xFF1F8A68) else Color(0xFFB8422B), fontSize = 12.sp, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                            Text(if (isCredit) "+${tx.amount}" else "${tx.amount}", color = if(isCredit) Color(0xFF1F8A68) else Color(0xFFB8422B), fontSize = 12.sp, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
                             Text(tx.description, color = TextPrimaryAdmin, fontSize = 12.sp, modifier = Modifier.weight(1.5f))
                             Text("N/A", color = TextSecondaryAdmin, fontSize = 12.sp, modifier = Modifier.weight(2f))
                         }
@@ -808,7 +808,7 @@ fun QuickActionsTab(viewModel: RevisionViewModel) {
                     viewModel.logSystemAction("Toggle Maintenance Mode", "Maintenance mode enabled: $it")
                 }, Icons.Default.BuildCircle)
                 HorizontalDivider(color = BackgroundAdmin)
-                AdminSettingsActionItem("Emergency Broadcast", "Sends push alert immediately", onClick = { showEmergencyDialog = true }, icon = Icons.Default.Warning, iconTint = Color(0xFFEF4444), titleColor = Color(0xFFEF4444))
+                AdminSettingsActionItem("Emergency Broadcast", "Sends push alert immediately", onClick = { showEmergencyDialog = true }, icon = Icons.Default.Warning, iconTint = Color(0xFFB8422B), titleColor = Color(0xFFB8422B))
             }
         }
         item {
@@ -826,7 +826,7 @@ fun QuickActionsTab(viewModel: RevisionViewModel) {
                     Toast.makeText(context, "For Campaigns, use the Notifications Tab", Toast.LENGTH_LONG).show()
                 }, icon = Icons.Default.Send)
                 HorizontalDivider(color = BackgroundAdmin)
-                AdminSettingsActionItem("View System Status", "Health check for backend services", onClick = { showStatusDialog = true }, icon = Icons.Default.HealthAndSafety, iconTint = Color(0xFF10B981))
+                AdminSettingsActionItem("View System Status", "Health check for backend services", onClick = { showStatusDialog = true }, icon = Icons.Default.HealthAndSafety, iconTint = Color(0xFF1F8A68))
             }
         }
     }
@@ -1129,24 +1129,24 @@ fun DashboardTab(viewModel: RevisionViewModel) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "Total Users", value = "${metrics.totalUsers}", change = "", icon = Icons.Default.Group, iconColor = PrimaryAdmin, bgColor = PrimaryAdmin.copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Active Users Today", value = "${metrics.activeUsers}", change = "", icon = Icons.Default.Person, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Active Users Today", value = "${metrics.activeUsers}", change = "", icon = Icons.Default.Person, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Study Hours", value = "${metrics.totalStudyTimeMinutes/60}h", change = "", icon = Icons.Default.Schedule, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Coins", value = "${metrics.totalCoinsEarned}", change = "", icon = Icons.Default.MonetizationOn, iconColor = Color(0xFFF59E0B), bgColor = Color(0xFFF59E0B).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Study Hours", value = "${metrics.totalStudyTimeMinutes/60}h", change = "", icon = Icons.Default.Schedule, iconColor = Color(0xFF0E5A46), bgColor = Color(0xFF0E5A46).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Coins", value = "${metrics.totalCoinsEarned}", change = "", icon = Icons.Default.MonetizationOn, iconColor = Color(0xFF9E6312), bgColor = Color(0xFF9E6312).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
             val avgStudyMins = if (metrics.activeUsers > 0) metrics.totalStudyTimeMinutes / metrics.activeUsers else 0
             val activePct = if (metrics.totalUsers > 0) ((metrics.activeUsers.toFloat() / metrics.totalUsers) * 100f).toInt().coerceIn(0, 100) else 0
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "DAU", value = "${metrics.activeUsers}", change = "", icon = Icons.Default.Timeline, iconColor = PrimaryAdmin, bgColor = PrimaryAdmin.copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "User Growth", value = "--", change = "MoM", icon = Icons.Default.TrendingUp, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "User Growth", value = "--", change = "MoM", icon = Icons.Default.TrendingUp, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = formatMinutes(avgStudyMins), change = "Per Active User", icon = Icons.Default.AccessTime, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Active Rate", value = "$activePct%", change = "Of Total", icon = Icons.Default.CheckCircle, iconColor = Color(0xFFA855F7), bgColor = Color(0xFFA855F7).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = formatMinutes(avgStudyMins), change = "Per Active User", icon = Icons.Default.AccessTime, iconColor = Color(0xFF0E5A46), bgColor = Color(0xFF0E5A46).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Active Rate", value = "$activePct%", change = "Of Total", icon = Icons.Default.CheckCircle, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(24.dp))
             
@@ -1167,7 +1167,7 @@ fun DashboardTab(viewModel: RevisionViewModel) {
             Spacer(modifier = Modifier.height(16.dp))
             
             AdminHighlightCard("Top Performers Table", "View Rankings", Icons.Default.Leaderboard, PrimaryAdmin)
-            AdminHighlightCard("Recent Activities Feed", "Real-time updates", Icons.Default.History, Color(0xFF22C55E))
+            AdminHighlightCard("Recent Activities Feed", "Real-time updates", Icons.Default.History, Color(0xFF1F8A68))
         }
     }
 }
@@ -1285,8 +1285,8 @@ fun UsersTab(viewModel: RevisionViewModel, navController: NavController) {
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             if (user.isBanned) {
-                                Surface(color = Color(0xFFEF4444).copy(alpha = 0.1f), shape = RoundedCornerShape(6.dp)) {
-                                    Text("Banned", color = Color(0xFFEF4444), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontWeight = FontWeight.Bold)
+                                Surface(color = Color(0xFFB8422B).copy(alpha = 0.1f), shape = RoundedCornerShape(6.dp)) {
+                                    Text("Banned", color = Color(0xFFB8422B), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp), fontWeight = FontWeight.Bold)
                                 }
                             } else if (user.isPremium) {
                                 Surface(color = PrimaryAdmin.copy(alpha = 0.1f), shape = RoundedCornerShape(6.dp)) {
@@ -1348,11 +1348,11 @@ fun NotificationsTab(viewModel: RevisionViewModel) {
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "Total Sent", value = "$totalSentCount", change = "", icon = Icons.Default.Send, iconColor = PrimaryAdmin, bgColor = PrimaryAdmin.copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Delivered", value = "$totalDeliveredCount", change = "", icon = Icons.Default.CheckCircle, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Delivered", value = "$totalDeliveredCount", change = "", icon = Icons.Default.CheckCircle, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Opened", value = "$totalOpenedCount", change = openRate, icon = Icons.Default.Visibility, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Opened", value = "$totalOpenedCount", change = openRate, icon = Icons.Default.Visibility, iconColor = Color(0xFF0E5A46), bgColor = Color(0xFF0E5A46).copy(alpha = 0.1f))
                 Spacer(modifier = Modifier.weight(1f))
             }
             Spacer(modifier = Modifier.height(24.dp))
@@ -1508,7 +1508,7 @@ fun NotificationsTab(viewModel: RevisionViewModel) {
                     } else {
                         broadcastList.forEach { broadcast ->
                             val delPct = if (broadcast.targetCount > 0) "${(broadcast.deliveredCount * 100) / broadcast.targetCount}%" else "0%"
-                            val statColor = if (broadcast.failedCount == 0 && broadcast.deliveredCount > 0) Color(0xFF22C55E) else if (broadcast.deliveredCount > 0) Color(0xFFF59E0B) else Color.Red
+                            val statColor = if (broadcast.failedCount == 0 && broadcast.deliveredCount > 0) Color(0xFF1F8A68) else if (broadcast.deliveredCount > 0) Color(0xFF9E6312) else Color.Red
                             val dateStr = java.text.SimpleDateFormat("dd MMM, hh:mm a", java.util.Locale.getDefault()).format(java.util.Date(broadcast.timestampMs))
                             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text(broadcast.title, color = TextPrimaryAdmin, fontSize = 12.sp, modifier = Modifier.weight(1.5f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -1613,13 +1613,13 @@ fun AppAnalyticsContent(viewModel: RevisionViewModel) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 AdminStatCard(modifier = Modifier.weight(1f), title = "DAU", value = "$dailyActive", change = "Today", icon = Icons.Default.Timeline, iconColor = PrimaryAdmin, bgColor = PrimaryAdmin.copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Retention Rate", value = "$retRate%", change = "Weekly", icon = Icons.Default.Update, iconColor = Color(0xFF22C55E), bgColor = Color(0xFF22C55E).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Retention Rate", value = "$retRate%", change = "Weekly", icon = Icons.Default.Update, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
             }
         }
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = "${avgTime}m", change = "Per Active User", icon = Icons.Default.Schedule, iconColor = Color(0xFF3B82F6), bgColor = Color(0xFF3B82F6).copy(alpha = 0.1f))
-                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Revisions", value = "$totalRevisionsSum", change = "All Users", icon = Icons.Default.CheckCircle, iconColor = Color(0xFFA855F7), bgColor = Color(0xFFA855F7).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Average Study Time", value = "${avgTime}m", change = "Per Active User", icon = Icons.Default.Schedule, iconColor = Color(0xFF0E5A46), bgColor = Color(0xFF0E5A46).copy(alpha = 0.1f))
+                AdminStatCard(modifier = Modifier.weight(1f), title = "Total Revisions", value = "$totalRevisionsSum", change = "All Users", icon = Icons.Default.CheckCircle, iconColor = Color(0xFF1F8A68), bgColor = Color(0xFF1F8A68).copy(alpha = 0.1f))
             }
         }
         
@@ -1666,11 +1666,11 @@ fun AdminStatCard(modifier: Modifier = Modifier, title: String, value: String, c
                     Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(24.dp))
                 }
                 if (change.isNotEmpty()) {
-                    Text(change, color = Color(0xFF22C55E), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                    Text(change, color = Color(0xFF1F8A68), fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                 }
             }
             Column {
-                Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = TextPrimaryAdmin)
+                Text(value, fontFamily = com.example.ui.theme.Fraunces, fontWeight = FontWeight.Normal, fontSize = 30.sp, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = TextPrimaryAdmin)
                 Text(title, fontSize = 13.sp, color = TextSecondaryAdmin, fontWeight = FontWeight.Medium)
             }
         }
@@ -1801,13 +1801,13 @@ fun SystemDebugTab(viewModel: RevisionViewModel) {
         item {
             AdminSettingsSection("Connection State") {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFF22C55E))
+                    Icon(Icons.Default.CloudDone, contentDescription = null, tint = Color(0xFF1F8A68))
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Firestore Network", color = TextPrimaryAdmin, fontWeight = FontWeight.Medium)
                         Text("Connected / Automatic Auto-Reconnect", color = TextSecondaryAdmin, fontSize = 12.sp)
                     }
-                    Text("ACTIVE", color = Color(0xFF22C55E), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("ACTIVE", color = Color(0xFF1F8A68), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
             }
         }
@@ -1824,7 +1824,7 @@ fun SystemDebugTab(viewModel: RevisionViewModel) {
                 )
                 stats.forEachIndexed { index, triple ->
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(8.dp).background(Color(0xFF22C55E), CircleShape))
+                        Box(modifier = Modifier.size(8.dp).background(Color(0xFF1F8A68), CircleShape))
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(triple.first, color = TextPrimaryAdmin, fontWeight = FontWeight.Medium)

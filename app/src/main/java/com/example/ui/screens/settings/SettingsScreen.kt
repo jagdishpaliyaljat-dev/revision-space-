@@ -502,7 +502,7 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                     .testTag("settings_notifications_toggle"),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
@@ -746,21 +746,19 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                 onClick = { showSyllabusFormat = true }
             )
 
-            // Dark Mode
+            // Appearance (Alabaster Studio locked Light Mode)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 5.dp)
                     .clickable {
-                        val newValue = !darkModeEnabled
-                        viewModel.setDarkMode(newValue)
-                        sharedPrefs.edit().putBoolean("dark_mode_enabled", newValue).apply()
-                        Toast.makeText(context, if (newValue) "Dark mode enabled" else "Light mode enabled", Toast.LENGTH_SHORT).show()
+                        viewModel.setDarkMode(false)
+                        Toast.makeText(context, "Alabaster Studio Light Mode is always active", Toast.LENGTH_SHORT).show()
                     }
                     .testTag("settings_dark_mode_toggle"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+                border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
@@ -775,31 +773,30 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                .background(com.example.ui.theme.AppPalette.canvasAlt),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Brightness4, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Brightness4, contentDescription = null, tint = com.example.ui.theme.AppPalette.accent, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
-                            Text("Dark Mode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Appearance", style = MaterialTheme.typography.titleSmall, color = com.example.ui.theme.AppPalette.ink)
                             Spacer(modifier = Modifier.height(1.dp))
-                            Text("Toggle app light or dark theme", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Alabaster Studio · Pure Light Mode", style = MaterialTheme.typography.bodySmall, color = com.example.ui.theme.AppPalette.muted)
                         }
                     }
-                    Switch(
-                        checked = darkModeEnabled,
-                        onCheckedChange = { isChecked ->
-                            viewModel.setDarkMode(isChecked)
-                            sharedPrefs.edit().putBoolean("dark_mode_enabled", isChecked).apply()
-                            Toast.makeText(context, if (isChecked) "Dark mode enabled" else "Light mode enabled", Toast.LENGTH_SHORT).show()
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary
-                        ),
-                        modifier = Modifier.testTag("settings_dark_mode_switch")
-                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                            .background(com.example.ui.theme.AppPalette.accentSoft)
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = "LIGHT",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = com.example.ui.theme.AppPalette.accentDeep
+                        )
+                    }
                 }
             }
 
@@ -1643,7 +1640,7 @@ fun SettingsItemRow(
             .testTag(testTag),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(

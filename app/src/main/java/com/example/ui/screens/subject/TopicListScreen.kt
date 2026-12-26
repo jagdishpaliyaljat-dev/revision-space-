@@ -104,7 +104,7 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = Color(0xFF7C3AED),
+                containerColor = Color(0xFF0E5A46),
                 contentColor = Color.White
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Topic")
@@ -136,8 +136,8 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                             ),
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
@@ -157,7 +157,7 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                                     text = "${index + 1}",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
-                                    color = Color(0xFF4F46E5)
+                                    color = Color(0xFF0E5A46)
                                 )
                             }
 
@@ -197,7 +197,7 @@ fun TopicListScreen(viewModel: RevisionViewModel, navController: NavController, 
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Edit, contentDescription = null, tint = Color(0xFF7C3AED))
+                            Icon(Icons.Default.Edit, contentDescription = null, tint = Color(0xFF0E5A46))
                             Spacer(modifier = Modifier.width(12.dp))
                             Text("Edit Topic", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
                         }

@@ -159,18 +159,18 @@ fun LeaderboardScreen(viewModel: RevisionViewModel, navController: NavController
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF7C3AED).copy(alpha = 0.06f))
+                    .background(Color(0xFF0E5A46).copy(alpha = 0.06f))
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Schedule, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = Color(0xFF0E5A46), modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "All-time Ranking — $countdownText",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF7C3AED)
+                        color = Color(0xFF0E5A46)
                     )
                 }
             }
@@ -198,7 +198,7 @@ fun LeaderboardScreen(viewModel: RevisionViewModel, navController: NavController
                             .padding(bottom = 10.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +243,7 @@ fun LeaderboardScreen(viewModel: RevisionViewModel, navController: NavController
                     color = Color.White,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(16.dp)
+                        .shadow(0.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -255,19 +255,19 @@ fun LeaderboardScreen(viewModel: RevisionViewModel, navController: NavController
                             text = "#$myRank",
                             fontWeight = FontWeight.Black,
                             fontSize = 18.sp,
-                            color = Color(0xFF7C3AED),
+                            color = Color(0xFF0E5A46),
                             modifier = Modifier.width(44.dp)
                         )
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF7C3AED).copy(alpha = 0.12f)),
+                                .background(Color(0xFF0E5A46).copy(alpha = 0.12f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 safeCurrentUserProfile.name.take(1).ifEmpty { safeCurrentUserProfile.email.take(1) }.uppercase(),
-                                color = Color(0xFF7C3AED),
+                                color = Color(0xFF0E5A46),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
@@ -311,14 +311,14 @@ fun LeaderboardPodiumSection(topThree: List<UserProfile>) {
         // Rank #1 (Gold)
         if (topThree.isNotEmpty()) {
             Box(modifier = Modifier.weight(1.2f), contentAlignment = Alignment.BottomCenter) {
-                PodiumColumn(topThree[0], 150.dp, "1", Color(0xFFFFD700), Color(0xFFFEF3C7))
+                PodiumColumn(topThree[0], 150.dp, "1", Color(0xFFFFD700), Color(0xFFFBF2E1))
             }
         }
 
         // Rank #3 (Bronze)
         if (topThree.size >= 3) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
-                PodiumColumn(topThree[2], 100.dp, "3", Color(0xFFB45309), Color(0xFFFFEDD5))
+                PodiumColumn(topThree[2], 100.dp, "3", Color(0xFFB45309), Color(0xFFFBF2E1))
             }
         } else {
             Spacer(modifier = Modifier.weight(1f))
@@ -362,7 +362,7 @@ fun PodiumColumn(user: UserProfile, height: androidx.compose.ui.unit.Dp, rankTex
             text = String.format("%.1fh", user.studyTimeMinutes / 60.0),
             fontWeight = FontWeight.Black,
             fontSize = 11.sp,
-            color = Color(0xFF7C3AED)
+            color = Color(0xFF0E5A46)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Box(
@@ -371,9 +371,7 @@ fun PodiumColumn(user: UserProfile, height: androidx.compose.ui.unit.Dp, rankTex
                 .height(height)
                 .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                 .background(
-                    Brush.verticalGradient(
-                        colors = listOf(bgContainerColor, bgContainerColor.copy(alpha = 0.4f))
-                    )
+                    bgContainerColor
                 )
         )
     }
@@ -400,11 +398,11 @@ fun LeaderboardUserRow(rank: Int, user: UserProfile, isMe: Boolean) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isMe) Color(0xFF7C3AED).copy(alpha = 0.04f) else Color.White
+            containerColor = if (isMe) Color(0xFF0E5A46).copy(alpha = 0.04f) else Color.White
         ),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isMe) Color(0xFF7C3AED).copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant
+            color = if (isMe) Color(0xFF0E5A46).copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
         Row(
@@ -429,12 +427,12 @@ fun LeaderboardUserRow(rank: Int, user: UserProfile, isMe: Boolean) {
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(if (isMe) Color(0xFF7C3AED).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant),
+                    .background(if (isMe) Color(0xFF0E5A46).copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = user.name.take(1).ifEmpty { user.email.take(1) }.uppercase(),
-                    color = if (isMe) Color(0xFF7C3AED) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (isMe) Color(0xFF0E5A46) else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )

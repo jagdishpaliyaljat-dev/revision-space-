@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -36,6 +34,7 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,22 +43,24 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.AppBorder
+import com.example.ui.theme.AppPalette
+import com.example.ui.theme.AppRadius
+import com.example.ui.theme.AppSpacing
+import com.example.ui.theme.ConcentricAura
+import com.example.ui.theme.Fraunces
 import kotlinx.coroutines.launch
 
 private data class OnboardingSlide(
     val title: String,
     val subtitle: String,
     val badge: String,
-    val icon: ImageVector,
-    val accentColor: Color
+    val icon: ImageVector
 )
 
 private val onboardingSlides = listOf(
@@ -67,29 +68,25 @@ private val onboardingSlides = listOf(
         title = "Revise Smarter with SRS",
         subtitle = "Remember every concept longer using smart spaced repetition intervals (1, 3, 7, 14, 30 days) scheduled automatically.",
         badge = "STEP 1 OF 4",
-        icon = Icons.Rounded.Psychology,
-        accentColor = Color(0xFFA855F7)
+        icon = Icons.Rounded.Psychology
     ),
     OnboardingSlide(
         title = "Organize Subjects & Topics",
         subtitle = "Structure your syllabus into subjects, chapters, and topics. Add your own exams and subjects to start tracking right away.",
         badge = "STEP 2 OF 4",
-        icon = Icons.Rounded.MenuBook,
-        accentColor = Color(0xFF6366F1)
+        icon = Icons.Rounded.MenuBook
     ),
     OnboardingSlide(
         title = "Focus Timer & Daily Streaks",
         subtitle = "Stay distraction-free with Pomodoro and Focus sessions. Complete daily goals to build streaks, track progress, and earn coins.",
         badge = "STEP 3 OF 4",
-        icon = Icons.Rounded.Timer,
-        accentColor = Color(0xFF38BDF8)
+        icon = Icons.Rounded.Timer
     ),
     OnboardingSlide(
         title = "Offline Ready & Cloud Sync",
         subtitle = "Study anytime even without internet. Sign in with Google to back up your subjects, streaks, and revision schedules across devices.",
         badge = "STEP 4 OF 4",
-        icon = Icons.Rounded.CloudDone,
-        accentColor = Color(0xFF34D399)
+        icon = Icons.Rounded.CloudDone
     )
 )
 
@@ -103,47 +100,28 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF120B2E),
-                        Color(0xFF2B1065),
-                        Color(0xFF4C1D95)
-                    )
-                )
-            )
+            .background(AppPalette.canvas)
     ) {
-        // Subtle radial lighting matching SplashScreen & LoginScreen
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFA855F7).copy(alpha = 0.28f), Color.Transparent),
-                    center = Offset(size.width * 0.85f, size.height * 0.16f),
-                    radius = size.width * 0.7f
-                ),
-                center = Offset(size.width * 0.85f, size.height * 0.16f),
-                radius = size.width * 0.7f
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF6366F1).copy(alpha = 0.24f), Color.Transparent),
-                    center = Offset(size.width * 0.15f, size.height * 0.78f),
-                    radius = size.width * 0.65f
-                ),
-                center = Offset(size.width * 0.15f, size.height * 0.78f),
-                radius = size.width * 0.65f
-            )
-        }
+        // Subtle ConcentricAura behind the onboarding showcase
+        ConcentricAura(
+            modifier = Modifier.fillMaxSize(),
+            ringCount = 5,
+            ringColor = AppPalette.line,
+            strokeWidth = AppBorder.hairline,
+            innerRadiusFraction = 0.22f,
+            stepRadiusFraction = 0.14f,
+            alphaStep = 0.10f
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = AppSpacing.screenHorizontal, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top bar with brand label & Skip
+            // Top bar with Fraunces brand label & Skip
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -151,17 +129,17 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             ) {
                 Text(
                     text = "SmartRevise",
-                    color = Color.White.copy(alpha = 0.9f),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    letterSpacing = 0.3.sp
+                    fontFamily = Fraunces,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 19.sp,
+                    letterSpacing = (-0.3).sp,
+                    color = AppPalette.ink
                 )
                 TextButton(onClick = onFinish) {
                     Text(
                         text = "Skip",
-                        color = Color.White.copy(alpha = 0.78f),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.labelLarge,
+                        color = AppPalette.muted
                     )
                 }
             }
@@ -181,99 +159,80 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // Glowing glass hero icon badge
                     Box(
                         modifier = Modifier
-                            .size(164.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        slide.accentColor.copy(alpha = 0.32f),
-                                        Color.Transparent
-                                    )
-                                )
+                            .size(116.dp)
+                            .clip(RoundedCornerShape(AppRadius.cardLarge))
+                            .background(AppPalette.surface)
+                            .border(
+                                width = AppBorder.hairline,
+                                color = AppPalette.line,
+                                shape = RoundedCornerShape(AppRadius.cardLarge)
                             ),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(112.dp)
-                                .clip(RoundedCornerShape(32.dp))
-                                .background(Color.White.copy(alpha = 0.12f))
-                                .border(
-                                    width = 1.2.dp,
-                                    color = slide.accentColor.copy(alpha = 0.6f),
-                                    shape = RoundedCornerShape(32.dp)
-                                ),
+                                .size(68.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(AppPalette.accentSoft),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = slide.icon,
                                 contentDescription = slide.title,
-                                tint = Color.White,
-                                modifier = Modifier.size(54.dp)
+                                tint = AppPalette.accent,
+                                modifier = Modifier.size(34.dp)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(30.dp))
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(slide.accentColor.copy(alpha = 0.2f))
-                            .border(
-                                width = 0.8.dp,
-                                color = slide.accentColor.copy(alpha = 0.5f),
-                                shape = RoundedCornerShape(999.dp)
-                            )
-                            .padding(horizontal = 14.dp, vertical = 5.dp)
+                            .clip(RoundedCornerShape(AppRadius.pill))
+                            .background(AppPalette.accentSoft)
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
                     ) {
                         Text(
                             text = slide.badge,
-                            color = Color.White.copy(alpha = 0.92f),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
+                            style = MaterialTheme.typography.labelSmall,
+                            color = AppPalette.accentDeep
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
                         text = slide.title,
-                        color = Color.White,
-                        fontSize = 26.sp,
-                        lineHeight = 32.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        letterSpacing = (-0.4).sp
+                        style = MaterialTheme.typography.displaySmall,
+                        color = AppPalette.ink,
+                        textAlign = TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
                         text = slide.subtitle,
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 15.sp,
-                        lineHeight = 23.sp,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = AppPalette.inkSoft,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
             }
 
-            // Animated dot indicators
+            // Minimal dot indicators
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 20.dp)
+                modifier = Modifier.padding(vertical = 22.dp)
             ) {
                 repeat(onboardingSlides.size) { index ->
                     val selected = pagerState.currentPage == index
                     val width by animateDpAsState(
-                        targetValue = if (selected) 28.dp else 8.dp,
+                        targetValue = if (selected) 26.dp else 7.dp,
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessMedium
@@ -281,21 +240,21 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         label = "onboarding_dot_width"
                     )
                     val color by animateColorAsState(
-                        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.3f),
+                        targetValue = if (selected) AppPalette.ink else AppPalette.line,
                         animationSpec = tween(200, easing = EaseOutCubic),
                         label = "onboarding_dot_color"
                     )
                     Box(
                         modifier = Modifier
-                            .height(8.dp)
+                            .height(7.dp)
                             .width(width)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(RoundedCornerShape(AppRadius.pill))
                             .background(color)
                     )
                 }
             }
 
-            // Primary Next / Get Started CTA
+            // Primary Carbon Black CTA button
             Button(
                 onClick = {
                     if (isLastPage) {
@@ -309,16 +268,19 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(AppRadius.button),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp
+                ),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color(0xFF4C1D95)
+                    containerColor = AppPalette.ink,
+                    contentColor = AppPalette.surface
                 )
             ) {
                 Text(
                     text = if (isLastPage) "Get Started" else "Next",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    style = MaterialTheme.typography.labelLarge
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(

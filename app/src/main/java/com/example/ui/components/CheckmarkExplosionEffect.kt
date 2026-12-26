@@ -56,12 +56,12 @@ fun CheckmarkExplosionEffect(
         
     val particles = remember {
         val colors = listOf(
-            Color(0xFF7C3AED), // TodoPurple
-            Color(0xFF10B981), // Emerald Green
-            Color(0xFF3B82F6), // Blue
-            Color(0xFFF59E0B), // Amber
+            Color(0xFF0E5A46), // TodoPurple
+            Color(0xFF1F8A68), // Emerald Green
+            Color(0xFF0E5A46), // Blue
+            Color(0xFF9E6312), // Amber
             Color(0xFFEC4899), // Pink
-            Color(0xFFA855F7)  // Purple
+            Color(0xFF1F8A68)  // Purple
         )
         List(40) {
             ConfettiParticle(
@@ -184,7 +184,7 @@ fun CheckmarkExplosionEffect(
                 color = Color.White.copy(alpha = 0.96f * alphaAnim.value),
                 shape = RoundedCornerShape(20.dp),
                 shadowElevation = 12.dp,
-                border = BorderStroke(1.5.dp, Color(0xFF10B981).copy(alpha = 0.6f))
+                border = BorderStroke(1.5.dp, Color(0xFF1F8A68).copy(alpha = 0.6f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
@@ -194,7 +194,7 @@ fun CheckmarkExplosionEffect(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = "Completed",
-                        tint = Color(0xFF10B981),
+                        tint = Color(0xFF1F8A68),
                         modifier = Modifier.size(22.dp)
                     )
                     Text(

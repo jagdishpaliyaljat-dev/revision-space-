@@ -79,9 +79,15 @@ fun AppDrawerContent(
     }
 
     ModalDrawerSheet(
-        drawerContainerColor = MaterialTheme.colorScheme.surface,
-        drawerShape = RoundedCornerShape(topEnd = 22.dp, bottomEnd = 22.dp),
-        modifier = Modifier.width(298.dp)
+        drawerContainerColor = com.example.ui.theme.AppPalette.canvas,
+        drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
+        modifier = Modifier
+            .width(298.dp)
+            .border(
+                com.example.ui.theme.AppBorder.hairline,
+                com.example.ui.theme.AppPalette.line,
+                RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+            )
     ) {
         Column(
             modifier = Modifier
@@ -92,30 +98,29 @@ fun AppDrawerContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 12.dp, top = 12.dp),
+                    .padding(start = 22.dp, end = 14.dp, top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     "REVISION SPACE",
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.3.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.labelSmall,
+                    color = com.example.ui.theme.AppPalette.muted
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Box(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        .background(com.example.ui.theme.AppPalette.surface)
+                        .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, CircleShape)
                         .clickable { closeDrawer() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.Close,
                         contentDescription = "Close menu",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(17.dp)
+                        tint = com.example.ui.theme.AppPalette.inkSoft,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
@@ -145,9 +150,8 @@ fun AppDrawerContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         userName,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = com.example.ui.theme.AppPalette.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -157,20 +161,20 @@ fun AppDrawerContent(
                             Icon(
                                 Icons.Default.EmojiEvents,
                                 contentDescription = null,
-                                tint = Color(0xFFF59E0B),
+                                tint = com.example.ui.theme.AppPalette.warning,
                                 modifier = Modifier.size(12.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 "AIR #$rank",
-                                fontSize = 11.5.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                color = com.example.ui.theme.AppPalette.muted
                             )
                         } else {
                             Text(
                                 "Keep learning, keep growing",
-                                fontSize = 11.5.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MaterialTheme.typography.bodySmall,
+                                color = com.example.ui.theme.AppPalette.muted
                             )
                         }
                     }
@@ -188,7 +192,8 @@ fun AppDrawerContent(
                 DrawerStatTile(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Default.Paid,
-                    iconTint = Color(0xFFF59E0B),
+                    iconTint = com.example.ui.theme.AppPalette.warning,
+                    iconBg = com.example.ui.theme.AppPalette.warningSoft,
                     value = String.format("%,d", coins),
                     label = "Coins",
                     onClick = {
@@ -198,7 +203,8 @@ fun AppDrawerContent(
                 DrawerStatTile(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Default.LocalFireDepartment,
-                    iconTint = Color(0xFFF97316),
+                    iconTint = com.example.ui.theme.AppPalette.accent,
+                    iconBg = com.example.ui.theme.AppPalette.accentSoft,
                     value = streak.toString(),
                     label = "Day streak",
                     onClick = {

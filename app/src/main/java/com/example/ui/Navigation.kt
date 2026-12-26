@@ -221,6 +221,7 @@ fun AppNavigation(
         drawerEnabled = showAppDrawer
     ) {
     androidx.compose.material3.Scaffold(
+        containerColor = com.example.ui.theme.AppPalette.canvas,
         bottomBar = {
             if (showBottomBar) {
                 AppBottomNavigationBar(
@@ -437,16 +438,16 @@ fun AppNavigation(
 
             Column(modifier = Modifier.fillMaxSize()) {
                 if (globalConfig?.activeAnnouncementTitle?.isNotBlank() == true) {
-                    androidx.compose.material3.Surface(color = Color(0xFF3B82F6), modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(globalConfig?.activeAnnouncementTitle ?: "", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                            Text(globalConfig?.activeAnnouncementMessage ?: "", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.material3.Surface(color = com.example.ui.theme.AppPalette.accentSoft, modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal, vertical = 14.dp)) {
+                            Text(globalConfig?.activeAnnouncementTitle ?: "", color = com.example.ui.theme.AppPalette.accentDeep, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                            Text(globalConfig?.activeAnnouncementMessage ?: "", color = com.example.ui.theme.AppPalette.accentDeep.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
                 if (globalConfig?.isBetaFeatureEnabled == true) {
-                    androidx.compose.material3.Surface(color = Color(0xFF10B981), modifier = Modifier.fillMaxWidth()) {
-                        Text("Beta Mode Enabled: Previewing Experimental Features", color = Color.White, modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                    androidx.compose.material3.Surface(color = com.example.ui.theme.AppPalette.warningSoft, modifier = Modifier.fillMaxWidth()) {
+                        Text("BETA MODE ENABLED · PREVIEWING EXPERIMENTAL FEATURES", color = com.example.ui.theme.AppPalette.warning, modifier = Modifier.padding(vertical = 6.dp, horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                     }
                 }
                 Box(modifier = Modifier.weight(1f)) {

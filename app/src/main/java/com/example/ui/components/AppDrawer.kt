@@ -135,7 +135,7 @@ fun AppDrawerHost(
                     },
                     modifier = Modifier.testTag("confirm_logout_button")
                 ) {
-                    Text("Logout", color = Color(0xFFEF4444))
+                    Text("Logout", color = com.example.ui.theme.AppPalette.danger)
                 }
             },
             dismissButton = {

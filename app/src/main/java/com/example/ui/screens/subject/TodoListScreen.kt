@@ -50,7 +50,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.ui.draw.alpha
 
-val TodoPurple = Color(0xFF7C3AED)
+val TodoPurple = Color(0xFF0E5A46)
 val TodoBgLight: Color
     @Composable get() = MaterialTheme.colorScheme.background
 val TodoTextDark: Color
@@ -177,35 +177,35 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                         IconButton(
                             onClick = { appDrawer.open() },
                             modifier = Modifier
-                                .padding(start = 8.dp)
+                                .padding(start = 18.dp)
                                 .size(40.dp)
-                                .background(MaterialTheme.colorScheme.surface, CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                                .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                         ) {
                             Icon(
                                 Icons.Default.Menu,
                                 contentDescription = "Menu",
-                                tint = TodoTextDark,
-                                modifier = Modifier.size(20.dp)
+                                tint = com.example.ui.theme.AppPalette.ink,
+                                modifier = Modifier.size(19.dp)
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = com.example.ui.theme.AppPalette.canvas),
                     actions = {
                         Surface(
                             onClick = { showAddQuickTaskDialog = true },
-                            shape = RoundedCornerShape(14.dp),
-                            color = TodoPurple,
-                            contentColor = Color.White,
-                            modifier = Modifier.padding(end = 12.dp)
+                            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button),
+                            color = com.example.ui.theme.AppPalette.ink,
+                            contentColor = com.example.ui.theme.AppPalette.surface,
+                            modifier = Modifier.padding(end = 22.dp)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = "Quick Task", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Add, contentDescription = "Quick Task", modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Quick Task", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("Quick Task", style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp))
                             }
                         }
                     }
@@ -216,35 +216,44 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal)
             ) {
                 // Header Progress
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+                    colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                    border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Daily Progress", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TodoTextDark)
-                                Text("$completedTodayCount of $totalTodayCount completed", fontSize = 13.sp, color = TodoTextGray)
+                                Text("DAILY PROGRESS", style = MaterialTheme.typography.labelSmall, color = com.example.ui.theme.AppPalette.muted)
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    "$completedTodayCount of $totalTodayCount completed",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                                    color = TodoTextDark
+                                )
                             }
                             Box(contentAlignment = Alignment.Center) {
                                 AnimatedCircularProgress(
                                     progress = progress,
-                                    modifier = Modifier.size(48.dp),
-                                    color = TodoPurple,
-                                    trackColor = TodoBgLight,
-                                    strokeWidth = 6.dp
+                                    modifier = Modifier.size(52.dp),
+                                    color = com.example.ui.theme.AppPalette.accent,
+                                    trackColor = com.example.ui.theme.AppPalette.line,
+                                    strokeWidth = 5.dp
                                 )
-                                Text("${(progress * 100).toInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TodoPurple)
+                                Text(
+                                    "${(progress * 100).toInt()}%",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                                    color = com.example.ui.theme.AppPalette.accentDeep
+                                )
                             }
                         }
                     }
@@ -254,17 +263,15 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
 
                 if (isLoading) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         repeat(4) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(96.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .height(88.dp)
+                                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact))
                                     .shimmerBackground()
                             )
                         }
@@ -466,7 +473,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                                                 Icon(
                                                     Icons.Default.CheckCircle,
                                                     contentDescription = null,
-                                                    tint = Color(0xFF10B981),
+                                                    tint = Color(0xFF1F8A68),
                                                     modifier = Modifier.size(40.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(16.dp))
@@ -643,7 +650,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                             overdueRevisionToComplete = null
                             showImpactAnalysisDialog = rev
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF9E6312))
                     ) {
                         Text("Analyze Impact")
                     }
@@ -690,7 +697,7 @@ fun TodoListScreen(viewModel: RevisionViewModel, navController: NavController) {
                                 Toast.makeText(context, "Revision completed with adjusted impact!", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1F8A68))
                     ) {
                         Text("Confirm & Complete")
                     }
@@ -869,29 +876,30 @@ fun QuickTaskCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            .padding(vertical = 5.dp),
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val indicatorColor = if (isCompleted) Color(0xFF10B981) else TodoPurple
+            val indicatorColor = if (isCompleted) com.example.ui.theme.AppPalette.signal else com.example.ui.theme.AppPalette.accent
             Box(
                 modifier = Modifier
-                    .size(12.dp)
+                    .size(10.dp)
                     .clip(CircleShape)
                     .background(indicatorColor)
             )
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 AnimatedStrikethroughText(
                     text = task.title,
                     isCompleted = isCompleted,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = TodoTextDark,
                     completedColor = TodoTextGray
                 )
@@ -900,18 +908,18 @@ fun QuickTaskCard(
                     subtitle.append(task.subject)
                 }
                 if (task.isCarryForward) {
-                    if (subtitle.isNotEmpty()) subtitle.append(" • ")
+                    if (subtitle.isNotEmpty()) subtitle.append(" · ")
                     subtitle.append("Carry Forward")
                 } else {
-                    if (subtitle.isNotEmpty()) subtitle.append(" • ")
+                    if (subtitle.isNotEmpty()) subtitle.append(" · ")
                     subtitle.append("One-Time")
                 }
-                Text(subtitle.toString(), fontSize = 12.sp, color = TodoTextGray)
+                Text(subtitle.toString(), style = MaterialTheme.typography.bodySmall, color = TodoTextGray)
             }
             IconButton(onClick = onComplete) {
                 Icon(
-                    imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline, 
-                    contentDescription = if (isCompleted) "Undo" else "Complete", 
+                    imageVector = if (isCompleted) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline,
+                    contentDescription = if (isCompleted) "Undo" else "Complete",
                     tint = indicatorColor
                 )
             }
@@ -922,7 +930,7 @@ fun QuickTaskCard(
                 DropdownMenu(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = com.example.ui.theme.AppPalette.surface
                 ) {
                     DropdownMenuItem(
                         text = { Text("Edit") },
@@ -930,15 +938,15 @@ fun QuickTaskCard(
                             menuExpanded = false
                             onEdit()
                         },
-                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null, tint = TodoPurple) }
+                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null, tint = com.example.ui.theme.AppPalette.accent) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete", color = Color(0xFFEF4444)) },
+                        text = { Text("Delete", color = com.example.ui.theme.AppPalette.danger) },
                         onClick = {
                             menuExpanded = false
                             onDelete()
                         },
-                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFEF4444)) }
+                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = com.example.ui.theme.AppPalette.danger) }
                     )
                 }
             }
@@ -980,18 +988,19 @@ fun TodayTaskCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .padding(vertical = 5.dp)
             .scale(scale)
             .alpha(alpha),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact),
+        colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val indicatorColor = if (isCompleted) Color(0xFF10B981) else if (isOverdue) Color(0xFFEF4444) else if (revision.status == "Pending") Color(0xFF3B82F6) else TodoPurple
+            val indicatorColor = if (isCompleted) Color(0xFF1F8A68) else if (isOverdue) Color(0xFFB8422B) else if (revision.status == "Pending") Color(0xFF0E5A46) else TodoPurple
             Box(
                 modifier = Modifier
                     .size(12.dp)
@@ -1052,12 +1061,12 @@ fun TodayTaskCard(
                             leadingIcon = { Icon(Icons.Default.Schedule, contentDescription = null, tint = TodoPurple) }
                         )
                         DropdownMenuItem(
-                            text = { Text("Delete", color = Color(0xFFEF4444)) },
+                            text = { Text("Delete", color = Color(0xFFB8422B)) },
                             onClick = {
                                 menuExpanded = false
                                 onDelete()
                             },
-                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFEF4444)) }
+                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = Color(0xFFB8422B)) }
                         )
                     }
                 }

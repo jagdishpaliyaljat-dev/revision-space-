@@ -120,17 +120,15 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                     modifier = Modifier
                         .fillMaxWidth()
                         .shadow(
-                            elevation = 14.dp,
+                            elevation = 0.dp,
                             shape = RoundedCornerShape(24.dp),
                             clip = false,
-                            ambientColor = Color(0xFF7C3AED).copy(alpha = 0.30f),
-                            spotColor = Color(0xFF7C3AED).copy(alpha = 0.35f)
+                            ambientColor = Color(0xFF0E5A46).copy(alpha = 0.30f),
+                            spotColor = Color(0xFF0E5A46).copy(alpha = 0.35f)
                         )
                         .clip(RoundedCornerShape(24.dp))
                         .background(
-                            Brush.linearGradient(
-                                colors = listOf(Color(0xFF7C3AED), Color(0xFFA855F7))
-                            )
+                            com.example.ui.theme.AppPalette.ink
                         )
                 ) {
                     // Soft decorative glow
@@ -151,8 +149,10 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                         Text(
                             text = String.format("%,d Coins", currentCoins),
                             color = Color.White,
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Black
+                            fontFamily = com.example.ui.theme.Fraunces,
+                            fontSize = 36.sp,
+                            fontWeight = FontWeight.Normal,
+                            style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum")
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Box(
@@ -178,7 +178,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Text("Payout Setup", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
@@ -199,7 +199,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .clickable { selectedMethod = "UPI" }
-                                    .background(if (selectedMethod == "UPI") Color(0xFF7C3AED) else Color.Transparent),
+                                    .background(if (selectedMethod == "UPI") Color(0xFF0E5A46) else Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -214,7 +214,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .clickable { selectedMethod = "BANK" }
-                                    .background(if (selectedMethod == "BANK") Color(0xFF7C3AED) else Color.Transparent),
+                                    .background(if (selectedMethod == "BANK") Color(0xFF0E5A46) else Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -240,7 +240,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF7C3AED),
+                                    focusedBorderColor = Color(0xFF0E5A46),
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 shape = RoundedCornerShape(12.dp)
@@ -255,7 +255,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF7C3AED),
+                                    focusedBorderColor = Color(0xFF0E5A46),
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 shape = RoundedCornerShape(12.dp)
@@ -273,7 +273,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF7C3AED),
+                                    focusedBorderColor = Color(0xFF0E5A46),
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 shape = RoundedCornerShape(12.dp)
@@ -290,7 +290,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF7C3AED),
+                                    focusedBorderColor = Color(0xFF0E5A46),
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 shape = RoundedCornerShape(12.dp)
@@ -314,7 +314,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0xFF7C3AED),
+                                    focusedBorderColor = Color(0xFF0E5A46),
                                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 shape = RoundedCornerShape(12.dp)
@@ -328,7 +328,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 "Estimated payout value: ₹${String.format("%,.2f", computedInr)} INR",
-                                color = Color(0xFF10B981),
+                                color = Color(0xFF1F8A68),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
@@ -389,7 +389,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             modifier = Modifier.fillMaxWidth(),
                             enabled = !submitLoading,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF7C3AED),
+                                containerColor = Color(0xFF0E5A46),
                                 disabledContainerColor = MaterialTheme.colorScheme.outlineVariant
                             ),
                             shape = RoundedCornerShape(12.dp)
@@ -431,7 +431,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(
                             modifier = Modifier
@@ -463,7 +463,7 @@ fun WithdrawalRequestRow(req: WithdrawalRequest) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -477,9 +477,9 @@ fun WithdrawalRequestRow(req: WithdrawalRequest) {
                 }
 
                 val (badgeBg, badgeText, statusLabel) = when (req.status) {
-                    "APPROVED" -> Triple(Color(0xFF10B981).copy(alpha = 0.12f), Color(0xFF10B981), "APPROVED")
-                    "REJECTED" -> Triple(Color(0xFFEF4444).copy(alpha = 0.1f), Color(0xFFEF4444), "REJECTED")
-                    else -> Triple(Color(0xFFF59E0B).copy(alpha = 0.15f), Color(0xFFF59E0B), "PENDING")
+                    "APPROVED" -> Triple(Color(0xFF1F8A68).copy(alpha = 0.12f), Color(0xFF1F8A68), "APPROVED")
+                    "REJECTED" -> Triple(Color(0xFFB8422B).copy(alpha = 0.1f), Color(0xFFB8422B), "REJECTED")
+                    else -> Triple(Color(0xFF9E6312).copy(alpha = 0.15f), Color(0xFF9E6312), "PENDING")
                 }
                 Box(
                     modifier = Modifier
@@ -527,12 +527,12 @@ fun WithdrawalRequestRow(req: WithdrawalRequest) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFEF4444).copy(alpha = 0.05f))
+                        .background(Color(0xFFB8422B).copy(alpha = 0.05f))
                         .padding(8.dp)
                 ) {
                     Text(
                         "Reject Reason: ${req.rejectReason}",
-                        color = Color(0xFFEF4444),
+                        color = Color(0xFFB8422B),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )

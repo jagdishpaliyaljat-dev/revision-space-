@@ -61,7 +61,7 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(viewModel: com.example.viewmodel.RevisionViewModel, navController: NavController) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = false
     val bgColor = MaterialTheme.colorScheme.background
     val surfaceColor = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
@@ -162,7 +162,7 @@ fun NotificationsScreen(viewModel: com.example.viewmodel.RevisionViewModel, navC
                             .background(if (isSelected) purplePrimary else Color.Transparent)
                             .border(
                                 1.dp,
-                                if (isSelected) Color.Transparent else (if (isDark) Color(0xFF333333) else MaterialTheme.colorScheme.outlineVariant),
+                                if (isSelected) Color.Transparent else (if (isDark) Color(0xFFE8E5DF) else MaterialTheme.colorScheme.outlineVariant),
                                 RoundedCornerShape(24.dp)
                             )
                             .clickable { selectedFilter = filter }
@@ -392,9 +392,9 @@ fun NotificationsScreen(viewModel: com.example.viewmodel.RevisionViewModel, navC
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 NotificationStatItem(Icons.Default.Notifications, unreadCount.toString(), "Unread\nNotifications", purplePrimary)
-                                NotificationStatItem(Icons.Default.BarChart, todayAlerts.toString(), "Today's\nAlerts", Color(0xFFF59E0B))
-                                NotificationStatItem(Icons.Default.Loop, revisionAlerts.toString(), "Revision\nAlerts", Color(0xFF10B981))
-                                NotificationStatItem(Icons.Default.MonetizationOn, (userProfile?.totalCoins ?: 0).toString(), "Total\nCoins", Color(0xFFF59E0B))
+                                NotificationStatItem(Icons.Default.BarChart, todayAlerts.toString(), "Today's\nAlerts", Color(0xFF9E6312))
+                                NotificationStatItem(Icons.Default.Loop, revisionAlerts.toString(), "Revision\nAlerts", Color(0xFF1F8A68))
+                                NotificationStatItem(Icons.Default.MonetizationOn, (userProfile?.totalCoins ?: 0).toString(), "Total\nCoins", Color(0xFF9E6312))
                             }
                         }
                     }
@@ -476,7 +476,7 @@ fun NotificationsScreen(viewModel: com.example.viewmodel.RevisionViewModel, navC
                                 text = "${test.marksObtained.toInt()} / ${test.totalMarks.toInt()}",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = Color(0xFF16A34A)
+                                color = Color(0xFF0E5A46)
                             )
                         }
                     }
@@ -581,7 +581,7 @@ fun SwipeableNotificationItem(
                             .fillMaxHeight()
                             .width(80.dp)
                             .clip(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
-                            .background(Color(0xFFEF4444))
+                            .background(Color(0xFFB8422B))
                             .clickable { onDelete() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -655,14 +655,13 @@ fun SwipeableNotificationItem(
 
 @Composable
 fun getIconAndColorsForType(title: String): Triple<ImageVector, Color, Color> {
-    val isDark = isSystemInDarkTheme()
     return when {
-        title.contains("Study") -> Triple(Icons.Default.MenuBook, MaterialTheme.colorScheme.primary, if (isDark) Color(0xFF2D1B4E) else MaterialTheme.colorScheme.primaryContainer)
-        title.contains("Revision") -> Triple(Icons.Default.Loop, Color(0xFF10B981), if (isDark) Color(0xFF064E3B) else Color(0xFFD1FAE5))
-        title.contains("Coins") -> Triple(Icons.Default.MonetizationOn, Color(0xFFF59E0B), if (isDark) Color(0xFF451A03) else Color(0xFFFEF3C7))
-        title.contains("Streak") -> Triple(Icons.Default.Whatshot, Color(0xFFEF4444), if (isDark) Color(0xFF450A0A) else Color(0xFFFEE2E2))
-        title.contains("Target") -> Triple(Icons.Default.GpsFixed, Color(0xFF3B82F6), if (isDark) Color(0xFF1E3A8A) else Color(0xFFDBEAFE))
-        title.contains("Backup") -> Triple(Icons.Default.CloudUpload, Color(0xFF06B6D4), if (isDark) Color(0xFF083344) else Color(0xFFCFFAFE))
-        else -> Triple(Icons.Default.Notifications, MaterialTheme.colorScheme.primary, if (isDark) Color(0xFF2D1B4E) else MaterialTheme.colorScheme.primaryContainer)
+        title.contains("Study") -> Triple(Icons.Default.MenuBook, com.example.ui.theme.AppPalette.accent, com.example.ui.theme.AppPalette.accentSoft)
+        title.contains("Revision") -> Triple(Icons.Default.Loop, com.example.ui.theme.AppPalette.signal, com.example.ui.theme.AppPalette.accentSoft)
+        title.contains("Coins") -> Triple(Icons.Default.MonetizationOn, com.example.ui.theme.AppPalette.warning, com.example.ui.theme.AppPalette.warningSoft)
+        title.contains("Streak") -> Triple(Icons.Default.Whatshot, com.example.ui.theme.AppPalette.danger, com.example.ui.theme.AppPalette.dangerSoft)
+        title.contains("Target") -> Triple(Icons.Default.GpsFixed, com.example.ui.theme.AppPalette.inkSoft, com.example.ui.theme.AppPalette.canvasAlt)
+        title.contains("Backup") -> Triple(Icons.Default.CloudUpload, com.example.ui.theme.AppPalette.accentDeep, com.example.ui.theme.AppPalette.accentSoft)
+        else -> Triple(Icons.Default.Notifications, com.example.ui.theme.AppPalette.accent, com.example.ui.theme.AppPalette.accentSoft)
     }
 }

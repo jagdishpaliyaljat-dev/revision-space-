@@ -118,9 +118,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val SuccessGreen = Color(0xFF16A34A)
-private val WarningAmber = Color(0xFFD97706)
-private val DangerRed = Color(0xFFDC2626)
+private val SuccessGreen = Color(0xFF0E5A46)
+private val WarningAmber = Color(0xFF9E6312)
+private val DangerRed = Color(0xFFB8422B)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -491,7 +491,7 @@ fun AdminUser360Screen(
                         KpiTile(
                             modifier = Modifier.weight(1f),
                             icon = Icons.Rounded.Schedule,
-                            tint = Color(0xFF6366F1),
+                            tint = Color(0xFF0E5A46),
                             label = "Study Time",
                             value = timeLabel,
                             sub = "${studyLogs.size} log days"
@@ -676,9 +676,7 @@ private fun User360HeroCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFF1E1248), Color(0xFF4C1D95), Color(0xFF7C3AED))
-                    )
+                    com.example.ui.theme.AppPalette.ink
                 )
                 .padding(20.dp)
         ) {
@@ -718,7 +716,7 @@ private fun User360HeroCard(
                                 .align(Alignment.BottomEnd)
                                 .size(14.dp)
                                 .clip(CircleShape)
-                                .background(if (isOnline) Color(0xFF22C55E) else Color(0xFF94A3B8))
+                                .background(if (isOnline) Color(0xFF1F8A68) else Color(0xFFAAA8A1))
                                 .border(2.dp, Color(0xFF2E1065), CircleShape)
                         )
                     }
@@ -779,7 +777,7 @@ private fun User360HeroCard(
                             }
                             Text(
                                 text = lastActiveLabel,
-                                color = if (isOnline) Color(0xFFDCFCE7) else Color.White.copy(alpha = 0.78f),
+                                color = if (isOnline) Color(0xFFEAF2EF) else Color.White.copy(alpha = 0.78f),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
@@ -812,7 +810,7 @@ private fun User360HeroCard(
                     HeroBadge(text = userProfile?.role ?: "User", bg = Color.White.copy(alpha = 0.16f))
                     HeroBadge(
                         text = if (userProfile?.isPremium == true) "PREMIUM" else "FREE",
-                        bg = if (userProfile?.isPremium == true) Color(0xFFF59E0B) else Color.White.copy(alpha = 0.16f)
+                        bg = if (userProfile?.isPremium == true) Color(0xFF9E6312) else Color.White.copy(alpha = 0.16f)
                     )
                     if (userProfile != null && userProfile.airRank > 0) {
                         HeroBadge(text = "AIR #${userProfile.airRank}", bg = Color.White.copy(alpha = 0.16f))
@@ -830,7 +828,7 @@ private fun User360HeroCard(
                     Surface(
                         color = DangerRed.copy(alpha = 0.24f),
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, DangerRed.copy(alpha = 0.5f))
+                        border = BorderStroke(0.75.dp, DangerRed.copy(alpha = 0.5f))
                     ) {
                         Text(
                             text = "Ban reason: ${userProfile.banReason}",
@@ -874,7 +872,7 @@ private fun QuickActionPill(
         enabled = enabled,
         shape = RoundedCornerShape(12.dp),
         color = if (enabled) containerColor else containerColor.copy(alpha = 0.5f),
-        border = if (outlined) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
+        border = if (outlined) BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant) else null
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -1334,7 +1332,7 @@ private fun AuditStatusCard(userProfile: UserProfile?, onBanToggle: () -> Unit) 
             enabled = userProfile != null,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, if (userProfile?.isBanned == true) SuccessGreen else DangerRed)
+            border = BorderStroke(0.75.dp, if (userProfile?.isBanned == true) SuccessGreen else DangerRed)
         ) {
             Text(
                 if (userProfile?.isBanned == true) "Unban This User" else "Ban This User",

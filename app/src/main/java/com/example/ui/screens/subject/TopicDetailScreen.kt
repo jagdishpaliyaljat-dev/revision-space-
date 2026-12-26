@@ -62,7 +62,7 @@ import java.util.Calendar
 import kotlinx.coroutines.launch
 
 // Colors
-val TdPurplePrimary = Color(0xFF7C3AED)
+val TdPurplePrimary = Color(0xFF0E5A46)
 val TdPurpleLight: Color
     @Composable get() = MaterialTheme.colorScheme.primaryContainer
 val TdBackgroundWhite: Color
@@ -75,8 +75,8 @@ val TdTextPrimary: Color
     @Composable get() = MaterialTheme.colorScheme.onSurface
 val TdTextSecondary: Color
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
-val TdGreen = Color(0xFF10B981)
-val TdGreenLight = Color(0xFFECFDF5)
+val TdGreen = Color(0xFF1F8A68)
+val TdGreenLight = Color(0xFFEAF2EF)
 
 // Density-aware custom dashed border modifier
 fun Modifier.dashedBorder(
@@ -266,11 +266,11 @@ fun TopicDetailScreen(
         else -> "Upcoming"
     }
     val statusColor = when (badgeText) {
-        "Overdue" -> Color(0xFFEF4444)
-        "Due Today" -> Color(0xFFF59E0B)
-        "Due Tomorrow" -> Color(0xFF3B82F6)
+        "Overdue" -> Color(0xFFB8422B)
+        "Due Today" -> Color(0xFF9E6312)
+        "Due Tomorrow" -> Color(0xFF0E5A46)
         "Upcoming" -> TdPurplePrimary
-        "Pending" -> Color(0xFF64748B)
+        "Pending" -> Color(0xFF7D7C76)
         else -> TdGreen
     }
     
@@ -345,7 +345,7 @@ fun TopicDetailScreen(
                             .padding(start = 16.dp)
                             .size(44.dp)
                             .background(TdCardWhite, RoundedCornerShape(14.dp))
-                            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                            .border(BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { navController.popBackStack() },
                         contentAlignment = Alignment.Center
@@ -366,7 +366,7 @@ fun TopicDetailScreen(
                                 .padding(end = 16.dp)
                                 .size(44.dp)
                                 .background(TdCardWhite, RoundedCornerShape(14.dp))
-                                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                                .border(BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable { menuExpanded = true },
                             contentAlignment = Alignment.Center
@@ -582,7 +582,7 @@ fun TopicDetailScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = TdCardWhite),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(20.dp)) {
@@ -661,9 +661,7 @@ fun TopicDetailScreen(
                                         .fillMaxWidth(progressFraction)
                                         .clip(RoundedCornerShape(5.dp))
                                         .background(
-                                            Brush.horizontalGradient(
-                                                listOf(TdPurplePrimary, Color(0xFFA855F7))
-                                            )
+                                            com.example.ui.theme.AppPalette.ink
                                         )
                                 )
                             }
@@ -771,7 +769,7 @@ fun TopicDetailScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(containerColor = TdCardWhite),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
@@ -792,7 +790,7 @@ fun TopicDetailScreen(
                             TdStatTile(
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Outlined.Autorenew,
-                                tint = Color(0xFF3B82F6),
+                                tint = Color(0xFF0E5A46),
                                 label = "LAST REVISION",
                                 value = lastRevisionDateStr,
                                 sub = if (hasRevised) listOf(lastRevisionDayStr, lastRevisionTimeStr)
@@ -816,7 +814,7 @@ fun TopicDetailScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = TdCardWhite),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Row(
@@ -860,10 +858,10 @@ fun TopicDetailScreen(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF3B82F6).copy(alpha = 0.12f)),
+                                        .background(Color(0xFF0E5A46).copy(alpha = 0.12f)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Outlined.HourglassEmpty, contentDescription = null, tint = Color(0xFF3B82F6), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Outlined.HourglassEmpty, contentDescription = null, tint = Color(0xFF0E5A46), modifier = Modifier.size(18.dp))
                                 }
                                 Spacer(modifier = Modifier.width(9.dp))
                                 Text("Expected Time", color = TdTextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
@@ -887,7 +885,7 @@ fun TopicDetailScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = TdCardWhite),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -953,9 +951,9 @@ fun TopicDetailScreen(
                             difficulties.forEach { diff ->
                                 val isSelected = selectedDifficulty.lowercase(Locale.getDefault()) == diff.lowercase(Locale.getDefault())
                                 val selectedBg = when (diff.lowercase(Locale.getDefault())) {
-                                    "easy" -> Color(0xFFDCFCE7)
-                                    "hard" -> Color(0xFFFEE2E2)
-                                    else -> Color(0xFFFEF3C7)
+                                    "easy" -> Color(0xFFEAF2EF)
+                                    "hard" -> Color(0xFFFCEEEB)
+                                    else -> Color(0xFFFBF2E1)
                                 }
                                 val selectedText = when (diff.lowercase(Locale.getDefault())) {
                                     "easy" -> Color(0xFF15803D)
@@ -1223,7 +1221,7 @@ fun TopicDetailScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = TdCardWhite),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -1311,7 +1309,7 @@ fun TopicDetailScreen(
                                     Card(
                                         modifier = Modifier.fillMaxWidth(),
                                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                        border = androidx.compose.foundation.BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                                     ) {
                                         Column(modifier = Modifier.padding(12.dp)) {
                                             Row(
@@ -1329,7 +1327,7 @@ fun TopicDetailScreen(
                                                     text = "Completed",
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = Color(0xFF16A34A)
+                                                    color = Color(0xFF0E5A46)
                                                 )
                                             }
                                             Spacer(modifier = Modifier.height(4.dp))
@@ -1563,8 +1561,7 @@ fun TopicDetailScreen(
                                                     .testTag("preset_time_${presetMins}"),
                                                 shape = RoundedCornerShape(10.dp),
                                                 color = if (isSelectedPreset) TdPurplePrimary else TdPurpleLight,
-                                                border = BorderStroke(
-                                                    1.dp,
+                                                border = BorderStroke(0.75.dp,
                                                     if (isSelectedPreset) TdPurplePrimary else TdPurplePrimary.copy(alpha = 0.25f)
                                                 )
                                             ) {

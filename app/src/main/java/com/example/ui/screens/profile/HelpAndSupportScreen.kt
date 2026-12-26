@@ -96,7 +96,7 @@ fun HelpAndSupportScreen(navController: NavController) {
                         android.widget.Toast.makeText(context, "No email app found to send support request.", android.widget.Toast.LENGTH_LONG).show()
                     }
                 },
-                containerColor = Color(0xFF7C3AED),
+                containerColor = Color(0xFF0E5A46),
                 contentColor = Color.White
             ) {
                 Icon(Icons.Default.Email, contentDescription = "Contact Support")
@@ -114,7 +114,7 @@ fun HelpAndSupportScreen(navController: NavController) {
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).clickable { expanded = !expanded },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {

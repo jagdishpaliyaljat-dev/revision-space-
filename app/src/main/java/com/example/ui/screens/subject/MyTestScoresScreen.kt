@@ -580,7 +580,7 @@ fun TestHistoryItem(
     val ratingColor = when {
         percentage >= 75f -> TrendGreen
         percentage >= 40f -> TrendOrange
-        else -> Color(0xFFEF4444)
+        else -> Color(0xFFB8422B)
     }
 
     val subjectName = subject?.name ?: "Unknown Subject"

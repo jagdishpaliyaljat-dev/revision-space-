@@ -64,7 +64,7 @@ val RevTextDark: Color
     @Composable get() = MaterialTheme.colorScheme.onSurface
 val RevTextGray: Color
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
-val RevPrimary = Color(0xFF7C3AED)
+val RevPrimary = Color(0xFF0E5A46)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -247,38 +247,37 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                 modifier = Modifier
                                     .padding(start = 8.dp)
                                     .size(42.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surface)
-                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                    .clip(RoundedCornerShape(13.dp))
+                                    .background(com.example.ui.theme.AppPalette.surface)
+                                    .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                                     .testTag("drawer_menu_button")
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ArrowBack,
                                     contentDescription = "Back",
-                                    tint = RevPrimary,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = com.example.ui.theme.AppPalette.ink,
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
                         },
                         actions = {
                             Box(
                                 modifier = Modifier
-                                    .padding(end = 16.dp)
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .background(Brush.horizontalGradient(listOf(RevPrimary, Color(0xFFA855F7))))
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    .padding(end = 22.dp)
+                                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                    .background(com.example.ui.theme.AppPalette.ink)
+                                    .padding(horizontal = 12.dp, vertical = 5.dp)
                             ) {
                                 Text(
                                     text = "$completionPercentage%",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                                     color = Color.White,
                                     modifier = Modifier.testTag("header_completion_percentage")
                                 )
                             }
                         },
                         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                            containerColor = RevBgLight
+                            containerColor = com.example.ui.theme.AppPalette.canvas
                         )
                     )
                 }
@@ -288,48 +287,35 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                         .fillMaxSize()
                         .padding(paddingValues)
                         .testTag("revision_scrollable_layout"),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                    contentPadding = PaddingValues(
+                        horizontal = com.example.ui.theme.AppSpacing.screenHorizontal,
+                        vertical = 14.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Section kicker — Overview
+                    // Section eyebrow — Overview
                     item {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .width(4.dp)
-                                    .height(20.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(Brush.verticalGradient(listOf(RevPrimary, Color(0xFFA855F7))))
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "OVERVIEW",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = com.example.ui.theme.AppPalette.muted
                             )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(
-                                    text = "OVERVIEW",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.4.sp,
-                                    color = RevPrimary
-                                )
-                                Text(
-                                    text = "Today's Progress",
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = RevTextDark
-                                )
-                            }
+                            Text(
+                                text = "Today's Progress",
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = com.example.ui.theme.AppPalette.ink
+                            )
                         }
                     }
 
-                    // Mobile-first "Today's Progress" card.
-                    // A compact ring on the left, readable copy on the right and the
-                    // three key numbers in equal thirds underneath so nothing squashes
-                    // on small phone widths.
+                    // Editorial "Today's Progress" card.
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+                            colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                            border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
@@ -337,7 +323,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                                        .padding(horizontal = 18.dp, vertical = 20.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     // Progress ring
@@ -348,16 +334,18 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                         CircularProgressIndicator(
                                             progress = { completionFraction },
                                             modifier = Modifier.fillMaxSize(),
-                                            color = MaterialTheme.colorScheme.primary,
-                                            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                            strokeWidth = 8.dp
+                                            color = com.example.ui.theme.AppPalette.accent,
+                                            trackColor = com.example.ui.theme.AppPalette.line,
+                                            strokeWidth = 7.dp
                                         )
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(
                                                 text = "$completionPercentage%",
-                                                fontSize = 21.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = RevTextDark,
+                                                fontFamily = com.example.ui.theme.Fraunces,
+                                                fontSize = 22.sp,
+                                                fontWeight = FontWeight.Normal,
+                                                style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                                                color = com.example.ui.theme.AppPalette.ink,
                                                 modifier = Modifier.testTag("overview_completion")
                                             )
                                             Text(
@@ -472,7 +460,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                 .testTag("todays_plan_card"),
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
@@ -480,7 +468,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(4.dp)
-                                        .background(Brush.horizontalGradient(listOf(RevPrimary, Color(0xFFA855F7))))
+                                        .background(com.example.ui.theme.AppPalette.ink)
                                 )
                                 Column(modifier = Modifier.padding(18.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -488,7 +476,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                             modifier = Modifier
                                                 .size(38.dp)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .background(Color(0xFFEDE9FE)),
+                                                .background(Color(0xFFEAF2EF)),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
@@ -575,7 +563,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                             .fillMaxWidth()
                                             .height(52.dp)
                                             .clip(RoundedCornerShape(16.dp))
-                                            .background(Brush.horizontalGradient(listOf(RevPrimary, Color(0xFFA855F7))))
+                                            .background(com.example.ui.theme.AppPalette.ink)
                                             .testTag("start_todays_revisions_button"),
                                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                                         shape = RoundedCornerShape(16.dp)
@@ -607,7 +595,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     .width(4.dp)
                                     .height(20.dp)
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(Brush.verticalGradient(listOf(RevPrimary, Color(0xFFA855F7))))
+                                    .background(com.example.ui.theme.AppPalette.accent)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
@@ -634,7 +622,7 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(modifier = Modifier.padding(vertical = 6.dp)) {
@@ -642,8 +630,8 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     title = "Overdue",
                                     count = overdueList.size,
                                     icon = Icons.Default.Circle,
-                                    iconColor = Color(0xFFEF4444),
-                                    borderColor = Color(0xFFEF4444),
+                                    iconColor = Color(0xFFB8422B),
+                                    borderColor = Color(0xFFB8422B),
                                     bgColor = Color(0xFFFEF2F2),
                                     onClick = { currentView = "overdue" },
                                     tag = "queue_overdue"
@@ -656,8 +644,8 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     title = "Today",
                                     count = todayList.size,
                                     icon = Icons.Default.Assignment,
-                                    iconColor = Color(0xFFF59E0B),
-                                    borderColor = Color(0xFFF59E0B),
+                                    iconColor = Color(0xFF9E6312),
+                                    borderColor = Color(0xFF9E6312),
                                     bgColor = Color(0xFFFFFBEB),
                                     onClick = { currentView = "today_revisions" },
                                     tag = "queue_today"
@@ -670,9 +658,9 @@ fun TodayRevisionScreen(viewModel: RevisionViewModel, navController: NavControll
                                     title = "Upcoming",
                                     count = upcomingList.size,
                                     icon = Icons.Default.CheckCircle,
-                                    iconColor = Color(0xFF7C3AED),
-                                    borderColor = Color(0xFF7C3AED),
-                                    bgColor = Color(0xFFEDE9FE),
+                                    iconColor = Color(0xFF0E5A46),
+                                    borderColor = Color(0xFF0E5A46),
+                                    bgColor = Color(0xFFEAF2EF),
                                     onClick = { currentView = "upcoming" },
                                     tag = "queue_upcoming"
                                 )
@@ -941,7 +929,7 @@ fun OverdueRevisionsView(
                             text = "(${filteredOverdueTopics.size})",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFEF4444)
+                            color = Color(0xFFB8422B)
                         )
                     }
                 },
@@ -988,7 +976,7 @@ fun OverdueRevisionsView(
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                modifier = Modifier.shadow(1.dp)
+                modifier = Modifier.shadow(0.dp)
             )
         }
     ) { paddingValues ->
@@ -1020,7 +1008,7 @@ fun OverdueRevisionsView(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = Color(0xFF7C3AED)
+                                tint = Color(0xFF0E5A46)
                             )
                         }
                         Spacer(modifier = Modifier.height(20.dp))
@@ -1055,7 +1043,7 @@ fun OverdueRevisionsView(
                                 .testTag("warning_banner"),
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2)),
-                            border = BorderStroke(1.dp, Color(0xFFFEE2E2))
+                            border = BorderStroke(0.75.dp, Color(0xFFFCEEEB))
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),
@@ -1065,7 +1053,7 @@ fun OverdueRevisionsView(
                                 Icon(
                                     imageVector = Icons.Outlined.Timer,
                                     contentDescription = null,
-                                    tint = Color(0xFFEF4444),
+                                    tint = Color(0xFFB8422B),
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Column {
@@ -1109,7 +1097,7 @@ fun OverdueRevisionsView(
                                 .testTag("keep_going_card"),
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2)),
-                            border = BorderStroke(1.dp, Color(0xFFFEE2E2))
+                            border = BorderStroke(0.75.dp, Color(0xFFFCEEEB))
                         ) {
                             Row(
                                 modifier = Modifier.padding(16.dp),
@@ -1120,13 +1108,13 @@ fun OverdueRevisionsView(
                                     modifier = Modifier
                                         .size(44.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFFFEE2E2)),
+                                        .background(Color(0xFFFCEEEB)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.CrisisAlert,
                                         contentDescription = null,
-                                        tint = Color(0xFFEF4444),
+                                        tint = Color(0xFFB8422B),
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -1190,7 +1178,7 @@ fun OverdueTopicCard(
             .testTag("overdue_topic_card_${topic.topicId}"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1224,7 +1212,7 @@ fun OverdueTopicCard(
                             text = topic.chapterName,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFFEF4444)
+                            color = Color(0xFFB8422B)
                         )
                     }
                 }
@@ -1235,14 +1223,14 @@ fun OverdueTopicCard(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
                         .background(Color(0xFFFEF2F2))
-                        .border(1.dp, Color(0xFFFEE2E2), RoundedCornerShape(6.dp))
+                        .border(1.dp, Color(0xFFFCEEEB), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = dueText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFEF4444)
+                        color = Color(0xFFB8422B)
                     )
                 }
             }
@@ -1288,7 +1276,7 @@ fun OverdueTopicCard(
                     .testTag("start_revision_button_${topic.topicId}"),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFEF4444)
+                    containerColor = Color(0xFFB8422B)
                 )
             ) {
                 Text(
@@ -1380,7 +1368,7 @@ fun PendingRevisionsView(
                             text = "(${filteredPendingTopics.size})",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF3B82F6)
+                            color = Color(0xFF0E5A46)
                         )
                     }
                 },
@@ -1429,7 +1417,7 @@ fun PendingRevisionsView(
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                modifier = Modifier.shadow(1.dp)
+                modifier = Modifier.shadow(0.dp)
             )
         }
     ) { paddingValues ->
@@ -1454,14 +1442,14 @@ fun PendingRevisionsView(
                             modifier = Modifier
                                 .size(96.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFEFF6FF)),
+                                .background(Color(0xFFEAF2EF)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(48.dp),
-                                tint = Color(0xFF3B82F6)
+                                tint = Color(0xFF0E5A46)
                             )
                         }
                         Spacer(modifier = Modifier.height(20.dp))
@@ -1495,8 +1483,8 @@ fun PendingRevisionsView(
                                 .fillMaxWidth()
                                 .testTag("pending_info_banner"),
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF)),
-                            border = BorderStroke(1.dp, Color(0xFFDBEAFE))
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF2EF)),
+                            border = BorderStroke(0.75.dp, Color(0xFFEAF2EF))
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),
@@ -1506,7 +1494,7 @@ fun PendingRevisionsView(
                                 Icon(
                                     imageVector = Icons.Default.Schedule,
                                     contentDescription = null,
-                                    tint = Color(0xFF3B82F6),
+                                    tint = Color(0xFF0E5A46),
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Column {
@@ -1567,7 +1555,7 @@ fun PendingTopicCard(
             .testTag("pending_topic_card_${topic.topicId}"),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1602,7 +1590,7 @@ fun PendingTopicCard(
                                 text = topic.chapterName,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF3B82F6)
+                                color = Color(0xFF0E5A46)
                             )
                         }
                     }
@@ -1620,15 +1608,15 @@ fun PendingTopicCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFFEFF6FF))
-                        .border(1.dp, Color(0xFFDBEAFE), RoundedCornerShape(6.dp))
+                        .background(Color(0xFFEAF2EF))
+                        .border(1.dp, Color(0xFFEAF2EF), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "Pending",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF3B82F6)
+                        color = Color(0xFF0E5A46)
                     )
                 }
             }
@@ -1667,7 +1655,7 @@ fun PendingTopicCard(
                     .testTag("start_revision_button_${topic.topicId}"),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF3B82F6)
+                    containerColor = Color(0xFF0E5A46)
                 )
             ) {
                 Text(
@@ -1721,13 +1709,13 @@ fun ErrorStateScreen(message: String, onRetry: () -> Unit) {
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFFEE2E2)),
+                    .background(Color(0xFFFCEEEB)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = Color(0xFFEF4444),
+                    tint = Color(0xFFB8422B),
                     modifier = Modifier.size(30.dp)
                 )
             }
@@ -1749,7 +1737,7 @@ fun ErrorStateScreen(message: String, onRetry: () -> Unit) {
             Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46)),
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
             ) {
@@ -1832,7 +1820,7 @@ fun ShimmerSkeletonItem(modifier: Modifier = Modifier) {
 
     val shimmerColors = listOf(
         MaterialTheme.colorScheme.outlineVariant,
-        Color(0xFFF3F4F6),
+        Color(0xFFF1EFEA),
         MaterialTheme.colorScheme.outlineVariant
     )
 
@@ -1919,7 +1907,7 @@ fun UpcomingRevisionsView(
                             text = "(${sortedTopics.size})",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF7C3AED)
+                            color = Color(0xFF0E5A46)
                         )
                     }
                 },
@@ -1931,7 +1919,7 @@ fun UpcomingRevisionsView(
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color(0xFF0F172A)
+                            tint = Color(0xFF111110)
                         )
                     }
                 },
@@ -1943,14 +1931,14 @@ fun UpcomingRevisionsView(
                         Icon(
                             imageVector = Icons.Default.FilterList,
                             contentDescription = "Filter",
-                            tint = Color(0xFF0F172A)
+                            tint = Color(0xFF111110)
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
-                modifier = Modifier.shadow(2.dp)
+                modifier = Modifier.shadow(0.dp)
             )
         }
     ) { paddingValues ->
@@ -1978,7 +1966,7 @@ fun UpcomingRevisionsView(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFF0E5A46),
                             modifier = Modifier.size(40.dp)
                         )
                     }
@@ -2014,7 +2002,7 @@ fun UpcomingRevisionsView(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer
                             ),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFFE4DBFF))
+                            border = BorderStroke(0.75.dp, Color(0xFFE4DBFF))
                         ) {
                             Row(
                                 modifier = Modifier.padding(16.dp),
@@ -2030,7 +2018,7 @@ fun UpcomingRevisionsView(
                                     Icon(
                                         imageVector = Icons.Outlined.CalendarToday,
                                         contentDescription = null,
-                                        tint = Color(0xFF7C3AED),
+                                        tint = Color(0xFF0E5A46),
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -2060,7 +2048,7 @@ fun UpcomingRevisionsView(
                                 containerColor = MaterialTheme.colorScheme.surface
                             ),
                             shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -2080,7 +2068,7 @@ fun UpcomingRevisionsView(
                                         Icon(
                                             imageVector = Icons.Outlined.CalendarToday,
                                             contentDescription = null,
-                                            tint = Color(0xFF7C3AED),
+                                            tint = Color(0xFF0E5A46),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -2120,7 +2108,7 @@ fun UpcomingRevisionsView(
                                         Icon(
                                             imageVector = Icons.Outlined.Timer,
                                             contentDescription = null,
-                                            tint = Color(0xFF7C3AED),
+                                            tint = Color(0xFF0E5A46),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -2185,7 +2173,7 @@ fun UpcomingRevisionsView(
                                 containerColor = MaterialTheme.colorScheme.surface
                             ),
                             shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
                             Column(
                                 modifier = Modifier.padding(16.dp)
@@ -2251,7 +2239,7 @@ fun UpcomingRevisionsView(
                                         Text(
                                             text = badgeText,
                                             fontSize = 11.sp,
-                                            color = if (daysRemaining == 1) Color(0xFF7C3AED) else Color(0xFF475569),
+                                            color = if (daysRemaining == 1) Color(0xFF0E5A46) else Color(0xFF4A4A46),
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -2283,7 +2271,7 @@ fun UpcomingRevisionsView(
                                         text = formattedNextDate,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF0F172A)
+                                        color = Color(0xFF111110)
                                     )
                                 }
 
@@ -2311,7 +2299,7 @@ fun UpcomingRevisionsView(
                                         text = estimatedTimeStr,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF0F172A)
+                                        color = Color(0xFF111110)
                                     )
                                 }
 
@@ -2330,13 +2318,13 @@ fun UpcomingRevisionsView(
                                         text = countText,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF7C3AED)
+                                        color = Color(0xFF0E5A46)
                                     )
                                     Spacer(modifier = Modifier.width(2.dp))
                                     Icon(
                                         imageVector = Icons.Default.KeyboardArrowRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF7C3AED),
+                                        tint = Color(0xFF0E5A46),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -2374,7 +2362,7 @@ fun UpcomingRevisionsView(
                     text = "Sort By",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF475569),
+                    color = Color(0xFF4A4A46),
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 
@@ -2418,7 +2406,7 @@ fun UpcomingRevisionsView(
                     text = "Sort Order",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF475569),
+                    color = Color(0xFF4A4A46),
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Row(
@@ -2443,7 +2431,7 @@ fun UpcomingRevisionsView(
                     text = "Filter by Subject",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF475569),
+                    color = Color(0xFF4A4A46),
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 
@@ -2468,7 +2456,7 @@ fun UpcomingRevisionsView(
                     onClick = { showFilterBottomSheet = false },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF7C3AED)
+                        containerColor = Color(0xFF0E5A46)
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -2527,11 +2515,11 @@ fun CustomFilterChip(
         animationSpec = tween(durationMillis = 200)
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) Color(0xFF7C3AED) else MaterialTheme.colorScheme.outlineVariant,
+        targetValue = if (selected) Color(0xFF0E5A46) else MaterialTheme.colorScheme.outlineVariant,
         animationSpec = tween(durationMillis = 200)
     )
     val textColor by animateColorAsState(
-        targetValue = if (selected) Color(0xFF7C3AED) else Color(0xFF475569),
+        targetValue = if (selected) Color(0xFF0E5A46) else Color(0xFF4A4A46),
         animationSpec = tween(durationMillis = 200)
     )
 
@@ -2577,7 +2565,7 @@ fun formatTotalMins(totalMins: Long): String {
     return if (m == 0L) "${h}h" else "${h}h ${m}m"
 }
 
-fun parseHexColor(hex: String, fallback: Color = Color(0xFF7C3AED)): Color {
+fun parseHexColor(hex: String, fallback: Color = Color(0xFF0E5A46)): Color {
     return try {
         if (hex.isNotEmpty()) {
             Color(android.graphics.Color.parseColor(hex))
@@ -2628,7 +2616,7 @@ fun TodayRevisionsView(
                                     text = "(${todayList.size})",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF7C3AED), // Blue-700
+                                    color = Color(0xFF0E5A46), // Blue-700
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
@@ -2684,14 +2672,14 @@ fun TodayRevisionsView(
                         modifier = Modifier
                             .size(120.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFECFDF5)), // light emerald/green
+                            .background(Color(0xFFEAF2EF)), // light emerald/green
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
                             modifier = Modifier.size(64.dp),
-                            tint = Color(0xFF10B981) // Emerald-500
+                            tint = Color(0xFF1F8A68) // Emerald-500
                         )
                     }
                     Spacer(modifier = Modifier.height(24.dp))
@@ -2723,7 +2711,7 @@ fun TodayRevisionsView(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)), // Light warning orange
-                        border = BorderStroke(1.dp, Color(0xFFFED7AA)),
+                        border = BorderStroke(0.75.dp, Color(0xFFFED7AA)),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth().testTag("info_banner_card")
                     ) {
@@ -2752,7 +2740,7 @@ fun TodayRevisionsView(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(2.dp),
+                        elevation = CardDefaults.cardElevation(0.dp),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth().testTag("today_summary_card")
                     ) {
@@ -2805,7 +2793,7 @@ fun TodayRevisionsView(
                                     text = formatTotalMins(totalMins.toLong()),
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF10B981) // Green-500
+                                    color = Color(0xFF1F8A68) // Green-500
                                 )
                             }
                         }
@@ -2850,7 +2838,7 @@ fun TodayRevisionsView(
 
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(1.dp),
+                        elevation = CardDefaults.cardElevation(0.dp),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2896,13 +2884,13 @@ fun TodayRevisionsView(
                                 Surface(
                                     color = Color(0xFFFEF2F2), // Red-50
                                     shape = RoundedCornerShape(8.dp),
-                                    border = BorderStroke(1.dp, Color(0xFFFCA5A5)) // Red-300
+                                    border = BorderStroke(0.75.dp, Color(0xFFFCA5A5)) // Red-300
                                 ) {
                                     Text(
                                         text = "Due Today",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFDC2626), // Red-600
+                                        color = Color(0xFFB8422B), // Red-600
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                     )
                                 }
@@ -2920,7 +2908,7 @@ fun TodayRevisionsView(
 
                             Spacer(modifier = Modifier.height(12.dp))
                             
-                            HorizontalDivider(color = Color(0xFFF3F4F6))
+                            HorizontalDivider(color = Color(0xFFF1EFEA))
 
                             Spacer(modifier = Modifier.height(12.dp))
 
@@ -3036,7 +3024,7 @@ fun TodayRevisionsView(
                                         .testTag("quick_complete_button_${topic.topicId}"),
                                     shape = RoundedCornerShape(10.dp),
                                     colors = IconButtonDefaults.filledIconButtonColors(
-                                        containerColor = Color(0xFFD1FAE5), // Light green-100
+                                        containerColor = Color(0xFFEAF2EF), // Light green-100
                                         contentColor = Color(0xFF065F46) // Emerald-800
                                     )
                                 ) {

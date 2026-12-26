@@ -57,7 +57,7 @@ import com.example.viewmodel.RevisionViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
-private val CalPurple = Color(0xFF7C3AED)
+private val CalPurple = Color(0xFF0E5A46)
 private val CalBg: Color
     @Composable get() = MaterialTheme.colorScheme.background
 private val CalTextDark: Color
@@ -313,10 +313,10 @@ fun CalendarScreen(
                         val allCompleted = eventsForDay.all { it.status == "Completed" }
 
                         indicatorColor = when {
-                            isToday -> Color(0xFF3B82F6) // Blue
-                            allCompleted -> Color(0xFF22C55E) // Green
-                            anyOverdue -> Color(0xFFEF4444) // Red
-                            anyPending -> Color(0xFFF97316) // Orange
+                            isToday -> Color(0xFF0E5A46) // Blue
+                            allCompleted -> Color(0xFF1F8A68) // Green
+                            anyOverdue -> Color(0xFFB8422B) // Red
+                            anyPending -> Color(0xFF9E6312) // Orange
                             else -> CalPurple
                         }
                     }
@@ -341,7 +341,7 @@ fun CalendarScreen(
                                 fontWeight = if (isSelected || hasEvents || isToday) FontWeight.Bold else FontWeight.Medium,
                                 color = when {
                                     isSelected -> Color.White
-                                    isToday && !isSelected -> Color(0xFF3B82F6)
+                                    isToday && !isSelected -> Color(0xFF0E5A46)
                                     hasEvents -> CalTextDark
                                     else -> CalTextDark
                                 }
@@ -394,12 +394,12 @@ fun CalendarScreen(
                         var showRescheduleDialog by remember { mutableStateOf(false) }
 
                         val isCompleted = rev.status == "Completed" || rev.status == "Complete"
-                        val eventColor = if (isCompleted) Color(0xFF22C55E) else if (rev.nextRevisionDateMs < startOfToday && (selectedDay != todayDay || currentMonth != todayMonth || currentYear != todayYear)) Color(0xFFEF4444) else Color(0xFFF97316)
+                        val eventColor = if (isCompleted) Color(0xFF1F8A68) else if (rev.nextRevisionDateMs < startOfToday && (selectedDay != todayDay || currentMonth != todayMonth || currentYear != todayYear)) Color(0xFFB8422B) else Color(0xFF9E6312)
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(2.dp),
+                            elevation = CardDefaults.cardElevation(0.dp),
                             shape = RoundedCornerShape(16.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -455,7 +455,7 @@ fun CalendarScreen(
                                                 Toast.makeText(context, "Completing revision...", Toast.LENGTH_SHORT).show()
                                             }
                                         }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Check, contentDescription = "Complete", tint = Color(0xFF22C55E), modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Default.Check, contentDescription = "Complete", tint = Color(0xFF1F8A68), modifier = Modifier.size(20.dp))
                                         }
                                         IconButton(onClick = {
                                             navController.navigate(com.example.ui.TimerRoute(rev.topicId, true))
@@ -588,7 +588,7 @@ fun CalendarScreen(
                     Icon(
                         Icons.Default.Warning,
                         contentDescription = null,
-                        tint = Color(0xFFEF4444),
+                        tint = Color(0xFFB8422B),
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))

@@ -101,7 +101,7 @@ fun CongratsBadgeLottieAnimation(
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(Color(0xFFFBBF24), Color(0xFFD97706))
+                            colors = listOf(Color(0xFFFBBF24), Color(0xFF9E6312))
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -138,7 +138,7 @@ fun DailyGoalCongratsDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .shadow(16.dp, RoundedCornerShape(28.dp), spotColor = Color(0xFFF59E0B).copy(alpha = 0.3f))
+                .shadow(0.dp, RoundedCornerShape(28.dp), spotColor = Color(0xFF9E6312).copy(alpha = 0.3f))
                 .testTag("daily_goal_congrats_dialog"),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White)
@@ -149,7 +149,7 @@ fun DailyGoalCongratsDialog(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFFFEF3C7).copy(alpha = 0.5f),
+                                Color(0xFFFBF2E1).copy(alpha = 0.5f),
                                 Color.White
                             )
                         )
@@ -162,9 +162,9 @@ fun DailyGoalCongratsDialog(
                 ) {
                     // Header Tag
                     Surface(
-                        color = Color(0xFFFEF3C7),
+                        color = Color(0xFFFBF2E1),
                         shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, Color(0xFFFDE68A))
+                        border = BorderStroke(0.75.dp, Color(0xFFFBF2E1))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -174,7 +174,7 @@ fun DailyGoalCongratsDialog(
                             Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = null,
-                                tint = Color(0xFFD97706),
+                                tint = Color(0xFF9E6312),
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
@@ -227,7 +227,7 @@ fun DailyGoalCongratsDialog(
                         Surface(
                             color = Color(0xFFFFF7ED),
                             shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFEDD5))
+                            border = BorderStroke(0.75.dp, Color(0xFFFBF2E1))
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -264,13 +264,13 @@ fun DailyGoalCongratsDialog(
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Text(
                                 "Replay",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF475569)
+                                color = Color(0xFF4A4A46)
                             )
                         }
 
@@ -279,7 +279,7 @@ fun DailyGoalCongratsDialog(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF7C3AED)
+                                containerColor = Color(0xFF0E5A46)
                             )
                         ) {
                             Text(
@@ -310,19 +310,19 @@ fun CongratsBadgeCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(4.dp, RoundedCornerShape(20.dp), spotColor = Color(0xFFF59E0B).copy(alpha = 0.2f))
+            .shadow(0.dp, RoundedCornerShape(20.dp), spotColor = Color(0xFF9E6312).copy(alpha = 0.2f))
             .clickable { onClick() }
             .testTag("congrats_badge_card"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = BorderStroke(1.dp, Color(0xFFFDE68A))
+        border = BorderStroke(0.75.dp, Color(0xFFFBF2E1))
     ) {
         Row(
             modifier = Modifier
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(
-                            Color(0xFFFEF3C7).copy(alpha = 0.6f),
+                            Color(0xFFFBF2E1).copy(alpha = 0.6f),
                             Color.White
                         )
                     )

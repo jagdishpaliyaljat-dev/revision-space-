@@ -2,28 +2,24 @@ package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -50,19 +46,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -72,10 +62,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.AppBorder
 import com.example.ui.theme.AppPalette
+import com.example.ui.theme.AppRadius
+import com.example.ui.theme.AppSpacing
 
-val DashPurplePrimaryShared = AppPalette.Brand
-val DashTextGrayShared = AppPalette.InkSecondary
+val DashPurplePrimaryShared = AppPalette.accent
+val DashTextGrayShared = AppPalette.inkSoft
 
 private data class BottomNavTab(
     val index: Int,
@@ -88,13 +81,12 @@ private data class BottomNavTab(
 )
 
 /**
- * Adaptive Minimal Glass Dock bottom navigation bar.
+ * Alabaster Studio Floating Light Pill Dock.
  *
- * - Frosted white capsule in Light mode, deep obsidian glass in Dark mode.
- * - Five equal-width slots so inactive icons never shift horizontally on tap.
- * - Single spring-gliding active pill with a subtle bottom micro-bar signature.
- * - Tactile press-down bounce, Role.Tab accessibility semantics, and an optional
- *   live indicator dot on Focus while a study timer is running.
+ * - Pure white (#FFFFFF) floating capsule with zero drop shadow and a crisp 1.dp #E6E3DC border.
+ * - Active tab expands into a solid Carbon Black (#111110) pill with white icon & Plus Jakarta Sans label.
+ * - Inactive tabs use Stone Gray (#7D7C76) icons.
+ * - Optional Signal Green (#1F8A68) live dot on Focus while a study timer is active.
  */
 @Composable
 fun AppBottomNavigationBar(
@@ -106,46 +98,6 @@ fun AppBottomNavigationBar(
     onNavigateToProfile: () -> Unit,
     isFocusActive: Boolean = false
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-
-    val dockSurface = if (isDark) {
-        AppPalette.DarkSurface.copy(alpha = 0.95f)
-    } else {
-        Color.White.copy(alpha = 0.95f)
-    }
-    val dockBorder = if (isDark) {
-        Color.White.copy(alpha = 0.09f)
-    } else {
-        AppPalette.Border.copy(alpha = 0.90f)
-    }
-    val dockShadowAmbient = if (isDark) {
-        Color.Black.copy(alpha = 0.45f)
-    } else {
-        Color(0xFF1E1B4B).copy(alpha = 0.10f)
-    }
-    val dockShadowSpot = if (isDark) {
-        AppPalette.Brand.copy(alpha = 0.24f)
-    } else {
-        Color(0xFF1E1B4B).copy(alpha = 0.12f)
-    }
-    val activePillBg = if (isDark) {
-        AppPalette.Brand.copy(alpha = 0.24f)
-    } else {
-        AppPalette.BrandSoft.copy(alpha = 0.88f)
-    }
-    val activePillBorder = if (isDark) {
-        AppPalette.BrandLight.copy(alpha = 0.28f)
-    } else {
-        AppPalette.Brand.copy(alpha = 0.14f)
-    }
-    val activeTint = if (isDark) Color(0xFFD8B4FE) else AppPalette.Brand
-    val inactiveTint = if (isDark) {
-        AppPalette.DarkInkSecondary.copy(alpha = 0.68f)
-    } else {
-        AppPalette.InkMuted.copy(alpha = 0.78f)
-    }
-    val indicatorBarColor = if (isDark) Color(0xFFD8B4FE) else AppPalette.Brand
-
     val tabs = listOf(
         BottomNavTab(
             index = 0,
@@ -190,144 +142,80 @@ fun AppBottomNavigationBar(
         )
     )
 
-    val hasSelection = selectedBottomNav in tabs.indices
-    var lastValidIndex by remember {
-        mutableIntStateOf(if (hasSelection) selectedBottomNav else 0)
-    }
-    LaunchedEffect(selectedBottomNav) {
-        if (selectedBottomNav in tabs.indices) {
-            lastValidIndex = selectedBottomNav
-        }
-    }
-    val targetIndex = if (hasSelection) selectedBottomNav else lastValidIndex
-
-    val indicatorAlpha by animateFloatAsState(
-        targetValue = if (hasSelection) 1f else 0f,
-        animationSpec = tween(durationMillis = 160, easing = EaseOutCubic),
-        label = "nav_indicator_alpha"
-    )
-
-    val barShape = RoundedCornerShape(32.dp)
-    val pillShape = RoundedCornerShape(26.dp)
+    val barShape = RoundedCornerShape(AppRadius.pill)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .background(Color.Transparent)
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = AppSpacing.screenHorizontal, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        BoxWithConstraints(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
-                .shadow(
-                    elevation = 12.dp,
-                    shape = barShape,
-                    clip = false,
-                    ambientColor = dockShadowAmbient,
-                    spotColor = dockShadowSpot
-                )
+                .height(60.dp)
                 .clip(barShape)
-                .background(dockSurface, barShape)
-                .border(1.dp, dockBorder, barShape)
+                .background(AppPalette.surface, barShape)
+                .border(AppBorder.dock, AppPalette.dockBorder, barShape)
                 .padding(horizontal = 6.dp, vertical = 6.dp)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            val slotWidth = maxWidth / tabs.size
-            val indicatorOffsetX by animateDpAsState(
-                targetValue = slotWidth * targetIndex,
-                animationSpec = spring(
-                    dampingRatio = 0.78f,
-                    stiffness = Spring.StiffnessMediumLow
-                ),
-                label = "nav_indicator_offset"
-            )
-
-            // Single continuous gliding active capsule + bottom micro-bar
-            Box(
-                modifier = Modifier
-                    .offset(x = indicatorOffsetX)
-                    .width(slotWidth)
-                    .fillMaxHeight()
-                    .padding(horizontal = 2.dp)
-                    .alpha(indicatorAlpha)
-                    .clip(pillShape)
-                    .background(activePillBg, pillShape)
-                    .border(0.8.dp, activePillBorder, pillShape),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                Box(
-                    modifier = Modifier
-                        .padding(bottom = 3.dp)
-                        .width(14.dp)
-                        .height(2.5.dp)
-                        .clip(CircleShape)
-                        .background(indicatorBarColor)
+            tabs.forEach { tab ->
+                FloatingPillNavItem(
+                    tab = tab,
+                    isSelected = selectedBottomNav == tab.index,
+                    modifier = if (selectedBottomNav == tab.index) {
+                        Modifier
+                    } else {
+                        Modifier
+                    }
                 )
-            }
-
-            // Equal-width interactive tab slots (zero sideways layout shift)
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                tabs.forEach { tab ->
-                    MinimalGlassNavItem(
-                        tab = tab,
-                        isSelected = selectedBottomNav == tab.index,
-                        activeTint = activeTint,
-                        inactiveTint = inactiveTint,
-                        dockSurfaceOpaque = if (isDark) AppPalette.DarkSurface else Color.White,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    )
-                }
             }
         }
     }
 }
 
 @Composable
-private fun MinimalGlassNavItem(
+private fun FloatingPillNavItem(
     tab: BottomNavTab,
     isSelected: Boolean,
-    activeTint: Color,
-    inactiveTint: Color,
-    dockSurfaceOpaque: Color,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val iconTint by animateColorAsState(
-        targetValue = if (isSelected) activeTint else inactiveTint,
+    val pillColor by animateColorAsState(
+        targetValue = if (isSelected) AppPalette.ink else Color.Transparent,
+        animationSpec = tween(durationMillis = 200, easing = EaseOutCubic),
+        label = "dock_pill_bg"
+    )
+    val contentTint by animateColorAsState(
+        targetValue = if (isSelected) AppPalette.surface else AppPalette.muted,
         animationSpec = tween(durationMillis = 180, easing = EaseOutCubic),
-        label = "nav_item_tint"
+        label = "dock_item_tint"
     )
     val pressScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.90f else 1f,
+        targetValue = if (isPressed) 0.94f else 1f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
         ),
-        label = "nav_item_press_scale"
-    )
-    val iconSize by animateDpAsState(
-        targetValue = if (isSelected) 20.dp else 22.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "nav_item_icon_size"
+        label = "dock_item_scale"
     )
 
-    Column(
+    val pillShape = RoundedCornerShape(AppRadius.pill)
+
+    Row(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
+            .height(46.dp)
+            .scale(pressScale)
+            .clip(pillShape)
+            .background(pillColor, pillShape)
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
@@ -340,29 +228,34 @@ private fun MinimalGlassNavItem(
                     tab.onClick()
                 }
             )
-            .scale(pressScale)
-            .padding(bottom = if (isSelected) 4.dp else 0.dp)
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
+            .padding(horizontal = if (isSelected) 16.dp else 13.dp)
             .testTag(tab.testTag),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
     ) {
         Box(contentAlignment = Alignment.TopEnd) {
             Icon(
                 imageVector = if (isSelected) tab.activeIcon else tab.inactiveIcon,
                 contentDescription = tab.label,
-                tint = iconTint,
-                modifier = Modifier.size(iconSize)
+                tint = contentTint,
+                modifier = Modifier.size(20.dp)
             )
             if (tab.showLiveDot) {
                 Box(
                     modifier = Modifier
                         .offset(x = 3.dp, y = (-2).dp)
-                        .size(8.dp)
+                        .size(7.dp)
                         .clip(CircleShape)
-                        .background(dockSurfaceOpaque)
-                        .padding(1.2.dp)
+                        .background(if (isSelected) AppPalette.ink else AppPalette.surface)
+                        .padding(1.dp)
                         .clip(CircleShape)
-                        .background(AppPalette.Success)
+                        .background(AppPalette.signal)
                 )
             }
         }
@@ -370,25 +263,26 @@ private fun MinimalGlassNavItem(
         AnimatedVisibility(
             visible = isSelected,
             enter = fadeIn(tween(150, easing = EaseOutCubic)) +
-                expandVertically(
-                    animationSpec = tween(160, easing = EaseOutCubic),
-                    expandFrom = Alignment.Top
+                expandHorizontally(
+                    animationSpec = tween(180, easing = EaseOutCubic),
+                    expandFrom = Alignment.Start
                 ),
             exit = fadeOut(tween(100)) +
-                shrinkVertically(
-                    animationSpec = tween(120),
-                    shrinkTowards = Alignment.Top
+                shrinkHorizontally(
+                    animationSpec = tween(140, easing = EaseOutCubic),
+                    shrinkTowards = Alignment.Start
                 )
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(modifier = Modifier.height(1.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(modifier = Modifier.width(7.dp))
                 Text(
                     text = tab.label,
-                    color = activeTint,
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.1.sp,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.sp
+                    ),
+                    color = AppPalette.surface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

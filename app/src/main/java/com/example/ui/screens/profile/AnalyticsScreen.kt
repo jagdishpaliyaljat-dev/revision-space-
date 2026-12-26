@@ -323,7 +323,7 @@ fun EmptyAnalyticsState(onStartStudying: () -> Unit) {
         Spacer(modifier = Modifier.height(24.dp))
         Button(
             onClick = onStartStudying,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E5A46)),
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.height(48.dp)
         ) {
@@ -376,7 +376,7 @@ fun StudyRecommendationsCard(metrics: AnalyticsMetrics) {
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .background(Color(0xFF7C3AED), CircleShape),
+                    .background(Color(0xFF0E5A46), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Outlined.Lightbulb, contentDescription = null, tint = Color.White)
@@ -423,9 +423,9 @@ fun KeyStatsRow(metrics: AnalyticsMetrics) {
                 modifier = Modifier.weight(1f),
                 title = "Avg Score",
                 value = "${metrics.averageScore}%",
-                valueColor = Color(0xFFE65100),
+                valueColor = Color(0xFF9E6312),
                 icon = Icons.Default.BarChart,
-                iconColor = Color(0xFFE65100),
+                iconColor = Color(0xFF9E6312),
                 iconBg = Color.White,
                 bgColor = Color(0xFFFFF3E0),
             )
@@ -470,7 +470,7 @@ fun StatCard(
                     Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(16.dp))
                 }
             }
-            Text(title, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color(0xFF475569))
+            Text(title, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = Color(0xFF4A4A46))
         }
     }
 }
@@ -487,7 +487,7 @@ fun FocusInsightsCard(metrics: AnalyticsMetrics) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Insights, contentDescription = null, tint = Color(0xFFA855F7))
+                Icon(Icons.Outlined.Insights, contentDescription = null, tint = Color(0xFF1F8A68))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Focus & Session Insights", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             }
@@ -495,16 +495,16 @@ fun FocusInsightsCard(metrics: AnalyticsMetrics) {
             
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(modifier = Modifier.weight(1f)) {
-                    InsightItem(Icons.Outlined.Visibility, "Deep Focus", metrics.deepFocusTimeStr, Color(0xFF3B82F6))
+                    InsightItem(Icons.Outlined.Visibility, "Deep Focus", metrics.deepFocusTimeStr, Color(0xFF0E5A46))
                     Spacer(modifier = Modifier.height(12.dp))
-                    InsightItem(Icons.Outlined.Timer, "Avg Session", metrics.averageSessionStr, Color(0xFF10B981))
+                    InsightItem(Icons.Outlined.Timer, "Avg Session", metrics.averageSessionStr, Color(0xFF1F8A68))
                     Spacer(modifier = Modifier.height(12.dp))
                     InsightItem(Icons.Outlined.WarningAmber, "Distractions", metrics.distractionCount.toString(), Color(0xFFF43F5E))
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    InsightItem(Icons.Outlined.Headphones, "Total Sessions", metrics.focusSessions.toString(), Color(0xFFA855F7))
+                    InsightItem(Icons.Outlined.Headphones, "Total Sessions", metrics.focusSessions.toString(), Color(0xFF1F8A68))
                     Spacer(modifier = Modifier.height(12.dp))
-                    InsightItem(Icons.Outlined.WorkspacePremium, "Longest", metrics.longestSessionStr, Color(0xFFF59E0B))
+                    InsightItem(Icons.Outlined.WorkspacePremium, "Longest", metrics.longestSessionStr, Color(0xFF9E6312))
                     Spacer(modifier = Modifier.height(12.dp))
                     InsightItem(Icons.Outlined.MonetizationOn, "Coins Earned", metrics.coinsEarned.toString(), Color(0xFFEAB308))
                 }
@@ -609,7 +609,7 @@ fun SubjectTimeDonutChart(metrics: AnalyticsMetrics) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(modifier = Modifier.size(10.dp).background(color, CircleShape))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(subj.name, fontSize = 12.sp, color = Color(0xFF475569), modifier = Modifier.weight(1f), maxLines = 1)
+                                Text(subj.name, fontSize = 12.sp, color = Color(0xFF4A4A46), modifier = Modifier.weight(1f), maxLines = 1)
                                 Text("$percent%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
@@ -637,7 +637,7 @@ fun StreaksCard(modifier: Modifier = Modifier, metrics: AnalyticsMetrics, isStre
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.LocalFireDepartment, contentDescription = null, tint = Color(0xFFF97316), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.LocalFireDepartment, contentDescription = null, tint = Color(0xFF9E6312), modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Streaks", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
@@ -651,10 +651,10 @@ fun StreaksCard(modifier: Modifier = Modifier, metrics: AnalyticsMetrics, isStre
                         Text("Current Streak", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text(if (isStreakSystemEnabled) metrics.currentStreak.toString() else "0", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(if (isStreakSystemEnabled) metrics.currentStreak.toString() else "0", fontFamily = com.example.ui.theme.Fraunces, fontSize = 32.sp, fontWeight = FontWeight.Normal, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = com.example.ui.theme.AppPalette.ink)
                             Text("Days", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
                         }
-                        Icon(Icons.Default.Whatshot, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.align(Alignment.End).size(28.dp))
+                        Icon(Icons.Default.Whatshot, contentDescription = null, tint = Color(0xFFB8422B), modifier = Modifier.align(Alignment.End).size(28.dp))
                     }
                 }
                 Box(
@@ -664,10 +664,10 @@ fun StreaksCard(modifier: Modifier = Modifier, metrics: AnalyticsMetrics, isStre
                         Text("Best Streak", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text(metrics.bestStreak.toString(), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(metrics.bestStreak.toString(), fontFamily = com.example.ui.theme.Fraunces, fontSize = 32.sp, fontWeight = FontWeight.Normal, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), color = com.example.ui.theme.AppPalette.ink)
                             Text("Days", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
                         }
-                        Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.align(Alignment.End).size(28.dp))
+                        Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFF9E6312), modifier = Modifier.align(Alignment.End).size(28.dp))
                     }
                 }
             }
@@ -709,7 +709,7 @@ fun ExamReadinessCard(metrics: AnalyticsMetrics) {
                     LinearProgressIndicator(
                         progress = { animatedProgress },
                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-                        color = Color(0xFFEF4444),
+                        color = Color(0xFFB8422B),
                         trackColor = Color(0xFFFFE4E6)
                     )
                 }
@@ -717,7 +717,7 @@ fun ExamReadinessCard(metrics: AnalyticsMetrics) {
                     Canvas(modifier = Modifier.size(90.dp)) {
                         val strokeWidth = 16.dp.toPx()
                         drawArc(Color(0xFFFFE4E6), 0f, 360f, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
-                        drawArc(Color(0xFFEF4444), 270f, (metrics.readinessPercentage / 100f) * 360f, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
+                        drawArc(Color(0xFFB8422B), 270f, (metrics.readinessPercentage / 100f) * 360f, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
                     }
                     Text("${metrics.readinessPercentage}%", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
@@ -738,10 +738,10 @@ fun RevisionStats(modifier: Modifier = Modifier, metrics: AnalyticsMetrics) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text("Revision Overview", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             Spacer(modifier = Modifier.height(16.dp))
-            RevisionStatRow(icon = Icons.Outlined.DoneAll, iconColor = Color(0xFF10B981), iconBg = Color(0xFFECFDF5), title = "Total Revisions", value = metrics.totalRevisions.toString())
-            RevisionStatRow(icon = Icons.Outlined.PlaylistAddCheck, iconColor = Color(0xFF3B82F6), iconBg = Color(0xFFEFF6FF), title = "Completed Topics", value = metrics.completedTopics.toString())
-            RevisionStatRow(icon = Icons.Outlined.PendingActions, iconColor = Color(0xFFF59E0B), iconBg = Color(0xFFFEF3C7), title = "Pending Topics", value = metrics.pendingTopics.toString(), valueColor = Color(0xFFF59E0B))
-            RevisionStatRow(icon = Icons.Outlined.Psychology, iconColor = Color(0xFFA855F7), iconBg = Color(0xFFF5F3FF), title = "Retention Rate", value = "${metrics.retentionRate}%", valueColor = Color(0xFFA855F7))
+            RevisionStatRow(icon = Icons.Outlined.DoneAll, iconColor = Color(0xFF1F8A68), iconBg = Color(0xFFEAF2EF), title = "Total Revisions", value = metrics.totalRevisions.toString())
+            RevisionStatRow(icon = Icons.Outlined.PlaylistAddCheck, iconColor = Color(0xFF0E5A46), iconBg = Color(0xFFEAF2EF), title = "Completed Topics", value = metrics.completedTopics.toString())
+            RevisionStatRow(icon = Icons.Outlined.PendingActions, iconColor = Color(0xFF9E6312), iconBg = Color(0xFFFBF2E1), title = "Pending Topics", value = metrics.pendingTopics.toString(), valueColor = Color(0xFF9E6312))
+            RevisionStatRow(icon = Icons.Outlined.Psychology, iconColor = Color(0xFF1F8A68), iconBg = Color(0xFFEAF2EF), title = "Retention Rate", value = "${metrics.retentionRate}%", valueColor = Color(0xFF1F8A68))
         }
     }
 }
@@ -756,7 +756,7 @@ fun RevisionStatRow(icon: ImageVector, iconColor: Color, iconBg: Color, title: S
             Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(16.dp))
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Text(title, fontSize = 14.sp, color = Color(0xFF475569), modifier = Modifier.weight(1f))
+        Text(title, fontSize = 14.sp, color = Color(0xFF4A4A46), modifier = Modifier.weight(1f))
         Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = valueColor)
     }
 }

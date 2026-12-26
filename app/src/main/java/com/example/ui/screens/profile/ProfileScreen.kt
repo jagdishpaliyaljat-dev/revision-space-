@@ -81,7 +81,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 // Styling Color Constants
-val ProfilePurple = Color(0xFF7C3AED)
+val ProfilePurple = Color(0xFF0E5A46)
 val ProfilePurpleLight: Color
     @Composable get() = MaterialTheme.colorScheme.primaryContainer
 val ProfilePurpleSuperLight: Color
@@ -94,9 +94,9 @@ val ProfileTextGray: Color
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
 // Sparkline trends colors
-val TrendGreen = Color(0xFF10B981)
-val TrendOrange = Color(0xFFF59E0B)
-val TrendBlue = Color(0xFF3B82F6)
+val TrendGreen = Color(0xFF1F8A68)
+val TrendOrange = Color(0xFF9E6312)
+val TrendBlue = Color(0xFF0E5A46)
 
 @Composable
 fun ProfileScreen(
@@ -311,55 +311,55 @@ fun ProfileScreen(
                     IconButton(
                         onClick = { appDrawer.open() },
                         modifier = Modifier
-                            .padding(start = 12.dp)
-                            .size(42.dp)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .padding(start = 18.dp)
+                            .size(40.dp)
+                            .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                     ) {
-                        Icon(Icons.Default.Menu, "Menu", tint = ProfileTextDark, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Menu, "Menu", tint = ProfileTextDark, modifier = Modifier.size(19.dp))
                     }
                 },
                 actions = {
                     IconButton(
                         onClick = { showSavedTopicsDialog = true },
-                        modifier = Modifier.size(42.dp)
+                        modifier = Modifier.size(40.dp)
                     ) {
-                        Icon(Icons.Default.BookmarkBorder, contentDescription = "Saved topics", tint = ProfileTextDark)
+                        Icon(Icons.Default.BookmarkBorder, contentDescription = "Saved topics", tint = ProfileTextDark, modifier = Modifier.size(20.dp))
                     }
-                    // Coin pill
+                    Spacer(modifier = Modifier.width(6.dp))
+                    // Coin pill (calm Ochre Gold instead of garish yellow)
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(com.example.ui.theme.AppRadius.pill),
+                        color = com.example.ui.theme.AppPalette.warningSoft,
+                        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.warning.copy(alpha = 0.25f)),
                         modifier = Modifier
-                            .padding(end = 16.dp)
-                            .height(38.dp)
+                            .padding(end = 22.dp)
+                            .height(36.dp)
                             .clickable { navController.navigate(CoinHistoryRoute) }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(20.dp)
+                                    .size(18.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFFFD700)),
+                                    .background(com.example.ui.theme.AppPalette.warning),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("₹", color = ProfileTextDark, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("₹", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = String.format("%,d", displayCoins),
-                                color = ProfileTextDark,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 14.sp
+                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                color = com.example.ui.theme.AppPalette.ink
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = ProfileBgLight)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = com.example.ui.theme.AppPalette.canvas)
             )
         }
     ) { innerPadding ->
@@ -367,57 +367,75 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            contentPadding = PaddingValues(
+                start = com.example.ui.theme.AppSpacing.screenHorizontal,
+                end = com.example.ui.theme.AppSpacing.screenHorizontal,
+                top = 12.dp,
+                bottom = 104.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            
+
             // 1. Profile Card (primary section)
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth().shadow(0.dp, RoundedCornerShape(24.dp)),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(24.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
+                    colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
+                    shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     if (userProfile == null && nearestExam == null) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(24.dp),
+                            modifier = Modifier.fillMaxWidth().padding(22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Icon(Icons.Default.PersonOutline, contentDescription = null, tint = ProfileTextGray, modifier = Modifier.size(64.dp))
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text("Welcome!", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = ProfileTextDark)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text("Complete your profile setup.", color = ProfileTextGray, fontSize = 14.sp)
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(com.example.ui.theme.AppPalette.canvasAlt),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.PersonOutline, contentDescription = null, tint = com.example.ui.theme.AppPalette.inkSoft, modifier = Modifier.size(28.dp))
+                            }
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Text("Welcome", style = MaterialTheme.typography.headlineSmall, color = ProfileTextDark)
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text("Complete your profile setup.", style = MaterialTheme.typography.bodyMedium, color = ProfileTextGray)
+                            Spacer(modifier = Modifier.height(18.dp))
                             Button(
                                 onClick = { showExamGoalDialog = true },
-                                colors = ButtonDefaults.buttonColors(containerColor = ProfilePurple),
-                                shape = RoundedCornerShape(12.dp)
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = com.example.ui.theme.AppPalette.ink,
+                                    contentColor = com.example.ui.theme.AppPalette.surface
+                                ),
+                                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button)
                             ) {
-                                Text("Select Target Exam")
+                                Text("Select Target Exam", style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     } else {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                        // Avatar Section
+                        // Avatar Section (balanced 72.dp with hairline ring)
                         Box(contentAlignment = Alignment.BottomEnd, modifier = Modifier.padding(end = 16.dp)) {
                             Box(
                                 modifier = Modifier
-                                    .size(96.dp)
+                                    .size(72.dp)
                                     .clip(CircleShape)
                                     .border(
-                                        width = 2.5.dp,
-                                        brush = com.example.ui.theme.AppPalette.BrandGradient,
+                                        width = 1.dp,
+                                        color = com.example.ui.theme.AppPalette.line,
                                         shape = CircleShape
                                     )
-                                    .padding(3.dp)
+                                    .padding(2.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surface)
+                                    .background(com.example.ui.theme.AppPalette.canvasAlt)
                                     .clickable { showPhotoBottomSheet = true },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -557,7 +575,7 @@ fun ProfileScreen(
                                     modifier = Modifier
                                         .clip(CircleShape)
                                         .background(ProfilePurpleSuperLight)
-                                        .border(BorderStroke(1.dp, ProfilePurpleLight.copy(alpha = 0.5f)), CircleShape)
+                                        .border(BorderStroke(0.75.dp, ProfilePurpleLight.copy(alpha = 0.5f)), CircleShape)
                                         .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -597,7 +615,7 @@ fun ProfileScreen(
                                             style = Stroke(width = 8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                         )
                                         drawArc(
-                                            brush = Brush.horizontalGradient(listOf(ProfilePurple, AppPalette.BrandLight)),
+                                            brush = androidx.compose.ui.graphics.SolidColor(com.example.ui.theme.AppPalette.accent),
                                             startAngle = -220f,
                                             sweepAngle = sweepAngle,
                                             useCenter = false,
@@ -613,7 +631,7 @@ fun ProfileScreen(
                                     }
                                     // Flame icon at top center-ish
                                     Box(modifier = Modifier.fillMaxSize().padding(bottom = 60.dp), contentAlignment = Alignment.TopCenter) {
-                                        Icon(Icons.Default.LocalFireDepartment, contentDescription = "Fire", tint = Color(0xFFF97316), modifier = Modifier.size(24.dp).offset(y = (-8).dp))
+                                        Icon(Icons.Default.LocalFireDepartment, contentDescription = "Fire", tint = Color(0xFF9E6312), modifier = Modifier.size(24.dp).offset(y = (-8).dp))
                                     }
                                 }
                             }
@@ -634,7 +652,7 @@ fun ProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.MenuBook, iconTint = ProfilePurple, iconBg = ProfilePurpleSuperLight, label = "Syllabus", onClick = { navController.navigate(SyllabusRoute) })
-                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.EventAvailable, iconTint = TrendGreen, iconBg = Color(0xFF10B981).copy(alpha = 0.12f), label = "Revision\nPlanner", onClick = { navController.navigate(CalendarRoute) })
+                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.EventAvailable, iconTint = TrendGreen, iconBg = Color(0xFF1F8A68).copy(alpha = 0.12f), label = "Revision\nPlanner", onClick = { navController.navigate(CalendarRoute) })
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -643,7 +661,7 @@ fun ProfileScreen(
                             ProfileQuickAction(Modifier.weight(1f).testTag("my_test_scores_button"), icon = Icons.Default.Leaderboard, iconTint = TrendOrange, iconBg = Color(0xFFFFFBEB), label = "My Test\nScores", onClick = {
                                 navController.navigate(MyTestScoresRoute)
                             })
-                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.BarChart, iconTint = TrendBlue, iconBg = Color(0xFF3B82F6).copy(alpha = 0.12f), label = "Analytics", onClick = { navController.navigate(AnalyticsRoute) })
+                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.BarChart, iconTint = TrendBlue, iconBg = Color(0xFF0E5A46).copy(alpha = 0.12f), label = "Analytics", onClick = { navController.navigate(AnalyticsRoute) })
                         }
                     }
                 }
@@ -655,7 +673,7 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Row(
@@ -663,13 +681,13 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ProfileHeroStat(Icons.Default.LocalFireDepartment, Color(0xFFF97316), Color(0xFFF97316).copy(alpha = 0.12f), "Streak", "${displayStreak} days")
+                        ProfileHeroStat(Icons.Default.LocalFireDepartment, Color(0xFF9E6312), Color(0xFF9E6312).copy(alpha = 0.12f), "Streak", "${displayStreak} days")
                         Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        ProfileHeroStat(Icons.Default.Paid, Color(0xFFF59E0B), Color(0xFFF59E0B).copy(alpha = 0.12f), "Coins", String.format("%,d", displayCoins))
+                        ProfileHeroStat(Icons.Default.Paid, Color(0xFF9E6312), Color(0xFF9E6312).copy(alpha = 0.12f), "Coins", String.format("%,d", displayCoins))
                         Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        ProfileHeroStat(Icons.Default.Timer, Color(0xFF3B82F6), Color(0xFF3B82F6).copy(alpha = 0.12f), "Study Time", displayStudyTimeStr)
+                        ProfileHeroStat(Icons.Default.Timer, Color(0xFF0E5A46), Color(0xFF0E5A46).copy(alpha = 0.12f), "Study Time", displayStudyTimeStr)
                         Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        ProfileHeroStat(Icons.Default.FactCheck, Color(0xFF10B981), Color(0xFF10B981).copy(alpha = 0.12f), "Revisions", "$displayRevisions")
+                        ProfileHeroStat(Icons.Default.FactCheck, Color(0xFF1F8A68), Color(0xFF1F8A68).copy(alpha = 0.12f), "Revisions", "$displayRevisions")
                     }
                 }
             }
@@ -685,8 +703,8 @@ fun ProfileScreen(
                         .testTag("profile_logout_button"),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFEF4444).copy(alpha = 0.12f),
-                        contentColor = Color(0xFFDC2626)
+                        containerColor = Color(0xFFB8422B).copy(alpha = 0.12f),
+                        contentColor = Color(0xFFB8422B)
                     ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                 ) {
@@ -715,7 +733,7 @@ fun ProfileScreen(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB8422B))
                 ) {
                     Text("Log Out", color = Color.White, fontWeight = FontWeight.Bold)
                 }
@@ -995,7 +1013,7 @@ fun ProfileScreen(
                                 try {
                                     Color(android.graphics.Color.parseColor(topic.subjectColorHex))
                                 } catch (e: Exception) {
-                                    Color(0xFF7C3AED)
+                                    Color(0xFF0E5A46)
                                 }
                             }
                             Card(
@@ -1007,7 +1025,7 @@ fun ProfileScreen(
                                     },
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -1163,10 +1181,10 @@ fun StatisticSparklineCard(
 ) {
     Card(
         modifier = modifier
-            .shadow(1.dp, RoundedCornerShape(16.dp)),
+            .shadow(0.dp, RoundedCornerShape(16.dp)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -1629,7 +1647,7 @@ fun PhotoOptionsBottomSheet(
                 ProfileSettingRow(
                     icon = Icons.Default.Delete,
                     iconBg = Color(0xFFFFE4E6),
-                    iconTint = Color(0xFFEF4444),
+                    iconTint = Color(0xFFB8422B),
                     title = "Remove Photo",
                     onClick = {
                         onDismiss()
@@ -1772,11 +1790,11 @@ fun ReferralSection(
                 }
                 Column {
                     Text("Successful", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    Text("$successfulReferrals", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF10B981))
+                    Text("$successfulReferrals", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF1F8A68))
                 }
                 Column {
                     Text("Coins Earned", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    Text("$totalEarnings", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFFF59E0B))
+                    Text("$totalEarnings", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF9E6312))
                 }
             }
             
@@ -1798,7 +1816,7 @@ fun ReferralSection(
                     text = referralCode,
                     fontWeight = FontWeight.Black,
                     fontSize = 18.sp,
-                    color = Color(0xFF7C3AED),
+                    color = Color(0xFF0E5A46),
                     letterSpacing = 2.sp
                 )
                 Row {
@@ -1811,7 +1829,7 @@ fun ReferralSection(
                         },
                         modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = Color(0xFF7C3AED))
+                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = Color(0xFF0E5A46))
                     }
                     IconButton(
                         onClick = {
@@ -1827,7 +1845,7 @@ fun ReferralSection(
                         },
                         modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = "Share", tint = Color(0xFF7C3AED))
+                        Icon(Icons.Default.Share, contentDescription = "Share", tint = Color(0xFF0E5A46))
                     }
                 }
             }
@@ -1850,9 +1868,7 @@ private fun DefaultProfileAvatar(name: String) {
             .fillMaxSize()
             .clip(CircleShape)
             .background(
-                androidx.compose.ui.graphics.Brush.linearGradient(
-                    colors = listOf(Color(0xFF7C3AED), Color(0xFF4F46E5))
-                )
+                com.example.ui.theme.AppPalette.ink
             ),
         contentAlignment = Alignment.Center
     ) {

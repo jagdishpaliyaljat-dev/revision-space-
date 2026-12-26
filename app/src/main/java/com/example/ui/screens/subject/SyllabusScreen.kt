@@ -45,11 +45,11 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
 
-val SyllabusPurple = Color(0xFF6C4DFF)
-val SyllabusPurpleLight = Color(0xFFEDE9FE)
-val SyllabusGreen = Color(0xFF10B981)
-val SyllabusAmber = Color(0xFFF59E0B)
-val SyllabusRed = Color(0xFFEF4444)
+val SyllabusPurple = Color(0xFF0E5A46)
+val SyllabusPurpleLight = Color(0xFFEAF2EF)
+val SyllabusGreen = Color(0xFF1F8A68)
+val SyllabusAmber = Color(0xFF9E6312)
+val SyllabusRed = Color(0xFFB8422B)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -199,7 +199,7 @@ fun SyllabusMainContent(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(
                         modifier = Modifier.padding(24.dp),
@@ -284,8 +284,7 @@ fun SyllabusMainContent(
                                 selectedContainerColor = SyllabusPurple,
                                 selectedLabelColor = Color.White
                             ),
-                            border = BorderStroke(
-                                1.dp,
+                            border = BorderStroke(0.75.dp,
                                 if (selectedExamTabId == "all") SyllabusPurple else MaterialTheme.colorScheme.outlineVariant
                             )
                         )
@@ -303,8 +302,7 @@ fun SyllabusMainContent(
                                     selectedContainerColor = SyllabusPurple,
                                     selectedLabelColor = Color.White
                                 ),
-                                border = BorderStroke(
-                                    1.dp,
+                                border = BorderStroke(0.75.dp,
                                     if (isSelected) SyllabusPurple else MaterialTheme.colorScheme.outlineVariant
                                 )
                             )
@@ -435,8 +433,8 @@ private fun OverallMultiExamBanner(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -531,8 +529,8 @@ private fun ExamSyllabusCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header Row: Exam Title + Days Badge + Menu
@@ -754,7 +752,7 @@ private fun ExamSyllabusCard(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.background,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -825,7 +823,7 @@ private fun ExamSubjectProgressCard(
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.background,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(12.dp)) {

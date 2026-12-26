@@ -53,7 +53,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 
 // Shared Colors (Ideally from a central theme, defined here for self-containment matching the image)
-val SubPurplePrimary = Color(0xFF7C3AED)
+val SubPurplePrimary = Color(0xFF0E5A46)
 val SubPurpleLight: Color
     @Composable get() = MaterialTheme.colorScheme.primaryContainer
 val SubBackgroundWhite: Color
@@ -544,8 +544,8 @@ fun ChapterItemCard(
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = androidx.compose.foundation.BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -565,7 +565,7 @@ fun ChapterItemCard(
                     text = "$index",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = Color(0xFF4F46E5)
+                    color = Color(0xFF0E5A46)
                 )
             }
 

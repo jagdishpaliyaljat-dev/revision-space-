@@ -203,8 +203,7 @@ fun RevisionListScreen(viewModel: RevisionViewModel, navController: NavControlle
                             selectedContainerColor = RevPrimary,
                             selectedLabelColor = Color.White
                         ),
-                        border = BorderStroke(
-                            1.dp,
+                        border = BorderStroke(0.75.dp,
                             if (selectedFilter == filter) RevPrimary else MaterialTheme.colorScheme.outlineVariant
                         )
                     )
@@ -224,7 +223,7 @@ fun RevisionListScreen(viewModel: RevisionViewModel, navController: NavControlle
                         label = { Text(selectedSubjectFilter) },
                         trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFDBEAFE),
+                            selectedContainerColor = Color(0xFFEAF2EF),
                             selectedLabelColor = RevPrimary
                         )
                     )
@@ -424,7 +423,7 @@ fun RevisionItemCard(topic: com.example.data.TopicWithSubjectAndChapter, onClick
             modifier = Modifier.fillMaxWidth().scale(cardScale),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(2.dp)
+            elevation = CardDefaults.cardElevation(0.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -438,7 +437,7 @@ fun RevisionItemCard(topic: com.example.data.TopicWithSubjectAndChapter, onClick
                             Text(
                                 text = "${topic.subjectName} • ${topic.chapterName}",
                                 fontSize = 12.sp,
-                                color = Color(0xFF7C3AED),
+                                color = Color(0xFF0E5A46),
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -485,7 +484,7 @@ fun RevisionItemCard(topic: com.example.data.TopicWithSubjectAndChapter, onClick
                         CircularProgressIndicator(
                             progress = { progress },
                             modifier = Modifier.fillMaxSize(),
-                            color = Color(0xFF10B981),
+                            color = Color(0xFF1F8A68),
                             trackColor = Color.Transparent,
                             strokeWidth = 3.dp
                         )
@@ -493,7 +492,7 @@ fun RevisionItemCard(topic: com.example.data.TopicWithSubjectAndChapter, onClick
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF10B981).copy(alpha = if (isCompleting || progress == 1f) 1f else 0.1f))
+                                .background(Color(0xFF1F8A68).copy(alpha = if (isCompleting || progress == 1f) 1f else 0.1f))
                                 .pointerInput(Unit) {
                                     detectTapGestures(
                                         onPress = {
@@ -508,7 +507,7 @@ fun RevisionItemCard(topic: com.example.data.TopicWithSubjectAndChapter, onClick
                             Icon(
                                 Icons.Default.Check, 
                                 contentDescription = "Hold to Complete", 
-                                tint = if (isCompleting || progress == 1f) Color.White else Color(0xFF10B981), 
+                                tint = if (isCompleting || progress == 1f) Color.White else Color(0xFF1F8A68), 
                                 modifier = Modifier.size(20.dp)
                             )
                         }

@@ -161,9 +161,7 @@ fun CoinHistoryScreen(viewModel: RevisionViewModel, navController: NavController
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(Color(0xFF7C3AED), Color(0xFFA855F7))
-                                    )
+                                    com.example.ui.theme.AppPalette.ink
                                 )
                                 .padding(24.dp)
                         ) {
@@ -201,14 +199,16 @@ fun CoinHistoryScreen(viewModel: RevisionViewModel, navController: NavController
                                             .background(Color(0xFFFFD700)),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text("₹", color = Color(0xFF7C3AED), fontWeight = FontWeight.Black, fontSize = 16.sp)
+                                        Text("₹", color = Color(0xFF0E5A46), fontWeight = FontWeight.Black, fontSize = 16.sp)
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = String.format("%,d", animatedCoins),
                                         color = Color.White,
-                                        fontSize = 32.sp,
-                                        fontWeight = FontWeight.Black
+                                        fontFamily = com.example.ui.theme.Fraunces,
+                                        fontSize = 36.sp,
+                                        fontWeight = FontWeight.Normal,
+                                        style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum")
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -264,7 +264,7 @@ fun CoinHistoryScreen(viewModel: RevisionViewModel, navController: NavController
                             title = "Withdraw",
                             subtitle = "Bank/UPI Payout",
                             icon = Icons.Default.AccountBalanceWallet,
-                            tint = Color(0xFF10B981),
+                            tint = Color(0xFF1F8A68),
                             modifier = Modifier.weight(1f),
                             onClick = { navController.navigate(WithdrawalRoute) }
                         )
@@ -306,11 +306,11 @@ fun CoinHistoryScreen(viewModel: RevisionViewModel, navController: NavController
                     TabRow(
                         selectedTabIndex = selectedTab,
                         containerColor = Color.Transparent,
-                        contentColor = Color(0xFF7C3AED),
+                        contentColor = Color(0xFF0E5A46),
                         indicator = { tabPositions ->
                             TabRowDefaults.SecondaryIndicator(
                                 Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                                color = Color(0xFF7C3AED)
+                                color = Color(0xFF0E5A46)
                             )
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -370,7 +370,7 @@ fun QuickActionCard(title: String, subtitle: String, icon: androidx.compose.ui.g
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -399,7 +399,7 @@ fun CoinTransactionRow(tx: CoinTransaction) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier
@@ -411,13 +411,13 @@ fun CoinTransactionRow(tx: CoinTransaction) {
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(if (isDebit) Color(0xFFEF4444).copy(alpha = 0.08f) else Color(0xFF10B981).copy(alpha = 0.1f)),
+                    .background(if (isDebit) Color(0xFFB8422B).copy(alpha = 0.08f) else Color(0xFF1F8A68).copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (isDebit) Icons.Default.Remove else Icons.Default.Add,
                     contentDescription = null,
-                    tint = if (isDebit) Color(0xFFEF4444) else Color(0xFF10B981),
+                    tint = if (isDebit) Color(0xFFB8422B) else Color(0xFF1F8A68),
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -434,7 +434,7 @@ fun CoinTransactionRow(tx: CoinTransaction) {
             Text(
                 text = if (isDebit) "${tx.amount}" else "+${tx.amount}",
                 fontWeight = FontWeight.Black,
-                color = if (isDebit) Color(0xFFEF4444) else Color(0xFF10B981),
+                color = if (isDebit) Color(0xFFB8422B) else Color(0xFF1F8A68),
                 fontSize = 15.sp
             )
         }
@@ -447,7 +447,7 @@ fun WithdrawalRecordListItem(req: WithdrawalRequest) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier
@@ -465,9 +465,9 @@ fun WithdrawalRecordListItem(req: WithdrawalRequest) {
             }
 
             val (colorStr, label) = when (req.status) {
-                "APPROVED" -> Pair(Color(0xFF10B981), "COMPLETED")
-                "REJECTED" -> Pair(Color(0xFFEF4444), "REJECTED")
-                else -> Pair(Color(0xFFF59E0B), "PENDING")
+                "APPROVED" -> Pair(Color(0xFF1F8A68), "COMPLETED")
+                "REJECTED" -> Pair(Color(0xFFB8422B), "REJECTED")
+                else -> Pair(Color(0xFF9E6312), "PENDING")
             }
             Box(
                 modifier = Modifier
@@ -503,7 +503,7 @@ fun RecentEarningWidget(recentEarnings: List<CoinTransaction>) {
             .testTag("recent_activity_widget"),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -516,13 +516,13 @@ fun RecentEarningWidget(recentEarnings: List<CoinTransaction>) {
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF7C3AED).copy(alpha = 0.1f)),
+                            .background(Color(0xFF0E5A46).copy(alpha = 0.1f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Default.Bolt,
                             contentDescription = null,
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFF0E5A46),
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -596,8 +596,8 @@ fun RecentEarningWidget(recentEarnings: List<CoinTransaction>) {
                 ) {
                     recentEarnings.forEach { tx ->
                         val isReferral = tx.description.contains("Referral", ignoreCase = true) || tx.description.contains("Invite", ignoreCase = true)
-                        val iconBg = if (isReferral) Color(0xFF7C3AED).copy(alpha = 0.08f) else Color(0xFF10B981).copy(alpha = 0.08f)
-                        val iconTint = if (isReferral) Color(0xFF7C3AED) else Color(0xFF10B981)
+                        val iconBg = if (isReferral) Color(0xFF0E5A46).copy(alpha = 0.08f) else Color(0xFF1F8A68).copy(alpha = 0.08f)
+                        val iconTint = if (isReferral) Color(0xFF0E5A46) else Color(0xFF1F8A68)
                         val vectorIcon = if (isReferral) Icons.Default.GroupAdd else Icons.Default.Timer
 
                         Row(
@@ -702,7 +702,7 @@ fun DailyEarningsChart(transactions: List<CoinTransaction>) {
             .testTag("daily_earnings_chart"),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -713,13 +713,13 @@ fun DailyEarningsChart(transactions: List<CoinTransaction>) {
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF7C3AED).copy(alpha = 0.1f)),
+                        .background(Color(0xFF0E5A46).copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.BarChart,
                         contentDescription = null,
-                        tint = Color(0xFF7C3AED),
+                        tint = Color(0xFF0E5A46),
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -750,7 +750,7 @@ fun DailyEarningsChart(transactions: List<CoinTransaction>) {
                             Text(
                                 text = amount.toString(),
                                 fontSize = 9.sp,
-                                color = Color(0xFF7C3AED),
+                                color = Color(0xFF0E5A46),
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -761,7 +761,7 @@ fun DailyEarningsChart(transactions: List<CoinTransaction>) {
                                 .fillMaxWidth(0.6f)
                                 .fillMaxHeight(heightFraction.coerceAtLeast(0.02f))
                                 .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                .background(Brush.verticalGradient(listOf(Color(0xFFA855F7), Color(0xFF7C3AED))))
+                                .background(com.example.ui.theme.AppPalette.accent)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(

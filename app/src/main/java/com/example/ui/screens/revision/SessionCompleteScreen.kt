@@ -66,12 +66,12 @@ private val TextDark: Color
 private val TextGray: Color
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 
-private val PurplePrimary = Color(0xFF7C3AED)
-private val PurpleGlow = Color(0xFF7C3AED).copy(alpha = 0.15f)
+private val PurplePrimary = Color(0xFF0E5A46)
+private val PurpleGlow = Color(0xFF0E5A46).copy(alpha = 0.15f)
 private val PurpleLight: Color
     @Composable get() = MaterialTheme.colorScheme.primaryContainer
 
-private val TrophyBadgeGreen = Color(0xFF10B981)
+private val TrophyBadgeGreen = Color(0xFF1F8A68)
 
 @Composable
 fun SessionCompleteScreen(
@@ -205,7 +205,7 @@ fun SessionCompleteScreen(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .height(340.dp)
-                    .background(Brush.verticalGradient(listOf(Color(0xFFEDE9FE), Color(0xFFF6F7FB))))
+                    .background(com.example.ui.theme.AppPalette.canvas)
             )
 
             // Confetti Burst Background
@@ -257,7 +257,7 @@ fun SessionCompleteScreen(
                             .align(Alignment.BottomEnd)
                             .offset(x = (-16).dp, y = (-16).dp)
                             .size(38.dp)
-                            .shadow(4.dp, CircleShape)
+                            .shadow(0.dp, CircleShape)
                             .background(MaterialTheme.colorScheme.surface, CircleShape)
                             .padding(2.dp)
                             .background(TrophyBadgeGreen, CircleShape),
@@ -289,7 +289,7 @@ fun SessionCompleteScreen(
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontSize = 30.sp,
                             fontWeight = FontWeight.Bold,
-                            brush = Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFFA855F7)))
+                            brush = com.example.ui.theme.AppPalette.ink
                         ),
                         textAlign = TextAlign.Center
                     )
@@ -354,23 +354,23 @@ fun SessionCompleteScreen(
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.Schedule,
                                 iconColor = PurplePrimary,
-                                bgColor = Color(0xFFF5F3FF),
+                                bgColor = Color(0xFFEAF2EF),
                                 label = "Study Time",
                                 value = "$studyTimeAddedMins min"
                             )
                             StatItem(
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.MenuBook,
-                                iconColor = Color(0xFF3B82F6),
-                                bgColor = Color(0xFFEFF6FF),
+                                iconColor = Color(0xFF0E5A46),
+                                bgColor = Color(0xFFEAF2EF),
                                 label = "Topics Revised",
                                 value = "$topicsRevised"
                             )
                             StatItem(
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.CheckCircle,
-                                iconColor = Color(0xFF10B981),
-                                bgColor = Color(0xFFECFDF5),
+                                iconColor = Color(0xFF1F8A68),
+                                bgColor = Color(0xFFEAF2EF),
                                 label = "Goal Status",
                                 value = "Completed"
                             )
@@ -378,7 +378,7 @@ fun SessionCompleteScreen(
                                 modifier = Modifier.weight(1f),
                                 icon = Icons.Default.Stars,
                                 iconColor = Color(0xFFFFB020),
-                                bgColor = Color(0xFFFEF3C7),
+                                bgColor = Color(0xFFFBF2E1),
                                 label = "Coins Earned",
                                 value = "+$coinsEarned"
                             )
@@ -490,7 +490,7 @@ fun SessionCompleteScreen(
                                     text = "+$todayCoinsEarned",
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF10B981)
+                                    color = Color(0xFF1F8A68)
                                 )
                             }
 
@@ -519,16 +519,14 @@ fun SessionCompleteScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .shadow(
-                                elevation = 12.dp,
+                                elevation = 0.dp,
                                 shape = RoundedCornerShape(18.dp),
                                 clip = false,
                                 ambientColor = PurplePrimary.copy(alpha = 0.4f),
                                 spotColor = PurplePrimary.copy(alpha = 0.6f)
                             )
                             .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(Color(0xFF7C3AED), Color(0xFFA855F7))
-                                ),
+                                color = com.example.ui.theme.AppPalette.ink,
                                 shape = RoundedCornerShape(18.dp)
                             )
                             .clickable {
@@ -688,7 +686,7 @@ fun PremiumCard(
             .offset(y = offsetY)
             .alpha(alpha)
             .shadow(
-                elevation = 6.dp,
+                elevation = 0.dp,
                 shape = RoundedCornerShape(22.dp),
                 clip = false,
                 ambientColor = PurplePrimary.copy(alpha = 0.06f),
@@ -696,7 +694,7 @@ fun PremiumCard(
             ),
         colors = CardDefaults.cardColors(containerColor = CardBackground),
         shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             // Premium brand accent strip
@@ -704,7 +702,7 @@ fun PremiumCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(3.dp)
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF7C3AED), Color(0xFFA855F7))))
+                    .background(com.example.ui.theme.AppPalette.ink)
             )
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -736,7 +734,7 @@ private fun GoldCoin(size: androidx.compose.ui.unit.Dp = 20.dp) {
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(Brush.radialGradient(listOf(Color(0xFFFFDE8A), Color(0xFFF59E0B))))
+            .background(Brush.radialGradient(listOf(Color(0xFFFFDE8A), Color(0xFF9E6312))))
             .border(1.dp, Color(0xFFD4AF37), CircleShape)
     )
 }
@@ -793,7 +791,7 @@ fun PremiumCoinsIllustration(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val goldLight = Color(0xFFFFD700)
         val goldDark = Color(0xFFD4AF37)
-        val goldOrange = Color(0xFFF59E0B)
+        val goldOrange = Color(0xFF9E6312)
 
         // Draw shadow base
         drawOval(
@@ -864,11 +862,11 @@ fun PremiumCoinsIllustration(modifier: Modifier = Modifier) {
 fun ConfettiAnimation(onFinished: () -> Unit) {
     val colors = listOf(
         Color(0xFF7C4DFF), // Purple
-        Color(0xFF3B82F6), // Blue
-        Color(0xFF10B981), // Green
+        Color(0xFF0E5A46), // Blue
+        Color(0xFF1F8A68), // Green
         Color(0xFFFFB020), // Yellow/Gold
         Color(0xFFF43F5E), // Pink/Red
-        Color(0xFF06B6D4)  // Cyan
+        Color(0xFF0E5A46)  // Cyan
     )
 
     // Particle state representation
