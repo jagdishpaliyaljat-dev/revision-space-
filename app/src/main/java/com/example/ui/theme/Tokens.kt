@@ -46,20 +46,14 @@ object AppPalette {
     val BrandSoft = accentSoft
     val BrandSofter = canvasAlt
 
-    val Ink = ink
     val InkSecondary = inkSoft
     val InkMuted = muted
     val Background = canvas
-    val Surface = surface
     val SurfaceAlt = canvasAlt
     val Border = line
 
     val Success = signal
     val SuccessSoft = accentSoft
-    val Warning = warning
-    val WarningSoft = warningSoft
-    val Danger = danger
-    val DangerSoft = dangerSoft
     val Info = accent
     val InfoSoft = accentSoft
 
