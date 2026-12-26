@@ -200,7 +200,33 @@ open class RevisionRepository {
     }
 
     suspend fun deleteExam(examId: String) {
-        roomDb?.examDao()?.delete(examId)
+        val rDb = roomDb
+        if (rDb != null) {
+            rDb.withTransaction {
+                rDb.examDao().delete(examId)
+                val subjects = rDb.subjectDao().getSubjectsList("offline_user")
+                subjects.forEach { subject ->
+                    val merged = (subject.examIds + listOfNotNull(subject.examId.takeIf { it.isNotBlank() })).distinct()
+                    if (merged.contains(examId)) {
+                        val remaining = merged.filterNot { it == examId }
+                        rDb.subjectDao().insert(
+                            subject.copy(
+                                examId = remaining.firstOrNull().orEmpty(),
+                                examIds = remaining
+                            )
+                        )
+                    }
+                }
+                val topics = rDb.topicDao().getTopicsList("offline_user")
+                topics.forEach { topic ->
+                    if (topic.examIds.contains(examId)) {
+                        rDb.topicDao().insert(
+                            topic.copy(examIds = topic.examIds.filterNot { it == examId })
+                        )
+                    }
+                }
+            }
+        }
         // try { db.collection("exams").document(examId).delete() } catch (e: Exception) {}
     }
 
@@ -359,14 +385,46 @@ open class RevisionRepository {
             var chaptersMatched = 0
             var topicsAdded = 0
             var topicsMatched = 0
+            var examsAdded = 0
 
             rDb.withTransaction {
                 val allSubjects = rDb.subjectDao().getSubjectsList("offline_user").toMutableList()
                 val allChapters = rDb.chapterDao().getChaptersList("offline_user").toMutableList()
                 val allTopics = rDb.topicDao().getTopicsList("offline_user").toMutableList()
+                val allExams = (rDb.examDao().getExams("offline_user").firstOrNull() ?: emptyList()).toMutableList()
+
+                val examNameToId = mutableMapOf<String, String>()
+                allExams.forEach { exam ->
+                    examNameToId.putIfAbsent(
+                        com.example.data.syllabus.SyllabusImportFormat.normalize(exam.name),
+                        exam.id
+                    )
+                }
+
+                tree.examNames.forEach { rawExamName ->
+                    val examKey = com.example.data.syllabus.SyllabusImportFormat.normalize(rawExamName)
+                    if (!examNameToId.containsKey(examKey)) {
+                        val examEntity = com.example.data.local.ExamEntity(
+                            id = java.util.UUID.randomUUID().toString(),
+                            userId = "offline_user",
+                            name = rawExamName,
+                            createdAtMs = System.currentTimeMillis()
+                        )
+                        rDb.examDao().insert(examEntity)
+                        allExams += examEntity
+                        examNameToId[examKey] = examEntity.id
+                        examsAdded++
+                    }
+                }
+
+                fun resolveExamIds(names: List<String>?): List<String> =
+                    names.orEmpty()
+                        .mapNotNull { examNameToId[com.example.data.syllabus.SyllabusImportFormat.normalize(it)] }
+                        .distinct()
 
                 tree.subjects.forEach { subject ->
                     val subjectKey = com.example.data.syllabus.SyllabusImportFormat.normalize(subject.name)
+                    val importedSubjectExamIds = resolveExamIds(tree.subjectExamLinks[subjectKey])
                     val storedSubject = allSubjects.firstOrNull {
                         com.example.data.syllabus.SyllabusImportFormat.normalize(it.name) == subjectKey
                     }
@@ -374,6 +432,8 @@ open class RevisionRepository {
                     if (storedSubject == null) {
                         val entity = com.example.data.local.SubjectEntity(
                             id = java.util.UUID.randomUUID().toString(),
+                            examId = importedSubjectExamIds.firstOrNull().orEmpty(),
+                            examIds = importedSubjectExamIds,
                             name = subject.name
                         )
                         rDb.subjectDao().insert(entity)
@@ -383,10 +443,16 @@ open class RevisionRepository {
                     } else {
                         subjectId = storedSubject.id
                         subjectsMatched++
-                        if (storedSubject.name != subject.name) {
-                            val renamed = storedSubject.copy(name = subject.name)
-                            rDb.subjectDao().insert(renamed)
-                            allSubjects[allSubjects.indexOf(storedSubject)] = renamed
+                        val existingExamIds = (storedSubject.examIds + listOfNotNull(storedSubject.examId.takeIf { it.isNotBlank() })).distinct()
+                        val mergedExamIds = (existingExamIds + importedSubjectExamIds).distinct()
+                        if (storedSubject.name != subject.name || mergedExamIds != existingExamIds) {
+                            val updated = storedSubject.copy(
+                                name = subject.name,
+                                examId = mergedExamIds.firstOrNull().orEmpty(),
+                                examIds = mergedExamIds
+                            )
+                            rDb.subjectDao().insert(updated)
+                            allSubjects[allSubjects.indexOf(storedSubject)] = updated
                         }
                     }
 
@@ -421,6 +487,12 @@ open class RevisionRepository {
                         chapter.topics.forEach { topic ->
                             val topicKey =
                                 com.example.data.syllabus.SyllabusImportFormat.normalize(topic)
+                            val linkKey = com.example.data.syllabus.SyllabusImportFormat.topicKey(
+                                subject.name,
+                                chapter.name,
+                                topic
+                            )
+                            val importedTopicExamIds = resolveExamIds(tree.topicExamLinks[linkKey])
                             val storedTopic = allTopics.firstOrNull {
                                 it.chapterId == chapterId &&
                                     com.example.data.syllabus.SyllabusImportFormat.normalize(it.name) == topicKey
@@ -430,17 +502,22 @@ open class RevisionRepository {
                                     id = java.util.UUID.randomUUID().toString(),
                                     subjectId = subjectId,
                                     chapterId = chapterId,
-                                    name = topic
+                                    name = topic,
+                                    examIds = importedTopicExamIds
                                 )
                                 rDb.topicDao().insert(entity)
                                 allTopics += entity
                                 topicsAdded++
                             } else {
                                 topicsMatched++
-                                if (storedTopic.name != topic) {
-                                    val renamed = storedTopic.copy(name = topic)
-                                    rDb.topicDao().insert(renamed)
-                                    allTopics[allTopics.indexOf(storedTopic)] = renamed
+                                val mergedTopicExamIds = (storedTopic.examIds + importedTopicExamIds).distinct()
+                                if (storedTopic.name != topic || mergedTopicExamIds != storedTopic.examIds) {
+                                    val updated = storedTopic.copy(
+                                        name = topic,
+                                        examIds = mergedTopicExamIds
+                                    )
+                                    rDb.topicDao().insert(updated)
+                                    allTopics[allTopics.indexOf(storedTopic)] = updated
                                 }
                             }
                         }
@@ -454,7 +531,8 @@ open class RevisionRepository {
                 chaptersAdded = chaptersAdded,
                 chaptersMatched = chaptersMatched,
                 topicsAdded = topicsAdded,
-                topicsMatched = topicsMatched
+                topicsMatched = topicsMatched,
+                examsAdded = examsAdded
             )
         }
 
@@ -463,10 +541,14 @@ open class RevisionRepository {
         if (rDb != null) {
             val existingList = rDb.subjectDao().getSubjects("offline_user").firstOrNull() ?: emptyList()
             val existing = existingList.find { it.id == subjectId }
+            val preservedExamIds = existing?.let {
+                (it.examIds + listOfNotNull(it.examId.takeIf { id -> id.isNotBlank() })).distinct()
+            } ?: emptyList()
             val updated = Subject(
                 id = subjectId,
                 userId = "offline_user",
-                examId = existing?.examId ?: "",
+                examId = preservedExamIds.firstOrNull().orEmpty(),
+                examIds = preservedExamIds,
                 name = name,
                 colorHex = colorHex,
                 icon = icon,
@@ -487,18 +569,110 @@ open class RevisionRepository {
     }
 
     open suspend fun updateSubjectExam(subjectId: String, examId: String) {
+        val list = if (examId.isNotBlank()) listOf(examId) else emptyList()
+        updateSubjectExamIds(subjectId, list)
+    }
+
+    open suspend fun updateSubjectExamIds(subjectId: String, examIds: List<String>) {
+        val cleaned = examIds.filter { it.isNotBlank() }.distinct()
         val rDb = roomDb
         if (rDb != null) {
             val existingList = rDb.subjectDao().getSubjects("offline_user").firstOrNull() ?: emptyList()
             val existing = existingList.find { it.id == subjectId }
             if (existing != null) {
-                val updated = existing.copy(examId = examId)
+                val updated = existing.copy(
+                    examId = cleaned.firstOrNull().orEmpty(),
+                    examIds = cleaned
+                )
                 rDb.subjectDao().insert(updated)
             }
         }
         try {
-            db.collection("subjects").document(subjectId).update("examId", examId)
+            db.collection("subjects").document(subjectId).update(
+                mapOf(
+                    "examId" to cleaned.firstOrNull().orEmpty(),
+                    "examIds" to cleaned
+                )
+            )
         } catch (e: Exception) {}
+    }
+
+    open suspend fun updateTopicExamIds(topicId: String, examIds: List<String>) {
+        val cleaned = examIds.filter { it.isNotBlank() }.distinct()
+        val rDb = roomDb
+        if (rDb != null) {
+            val existing = rDb.topicDao().getTopicsList("offline_user").find { it.id == topicId }
+            if (existing != null) {
+                rDb.topicDao().insert(existing.copy(examIds = cleaned))
+            }
+        }
+        try {
+            db.collection("topics").document(topicId).update("examIds", cleaned)
+        } catch (e: Exception) {}
+    }
+
+    open suspend fun updateChapterExamIds(chapterId: String, examIds: List<String>) {
+        val cleaned = examIds.filter { it.isNotBlank() }.distinct()
+        val rDb = roomDb
+        if (rDb != null) {
+            rDb.withTransaction {
+                val chapterTopics = rDb.topicDao().getTopicsList("offline_user").filter { it.chapterId == chapterId }
+                chapterTopics.forEach { topic ->
+                    rDb.topicDao().insert(topic.copy(examIds = cleaned))
+                }
+            }
+        }
+    }
+
+    /**
+     * Explicit 3-stage syllabus tracker transition without recording fake timer sessions.
+     * Stages: "Not Started" | "Studied" | "Mastered"
+     */
+    open suspend fun setSyllabusTopicStage(topicId: String, stage: String) {
+        val rDb = roomDb ?: return
+        val existing = rDb.topicDao().getTopicsList("offline_user").find { it.id == topicId } ?: return
+        val updated = when (stage) {
+            "Not Started" -> existing.copy(
+                studyCompleted = false,
+                status = "Pending",
+                revisionStatus = "Pending",
+                completedRevisions = 0,
+                masteryScore = 0,
+                progressScore = 0,
+                nextRevisionDate = null,
+                nextRevisionDateMs = 0L
+            )
+            "Studied" -> {
+                val required = existing.totalRequiredRevisions.coerceAtLeast(1)
+                val revs = existing.completedRevisions.coerceAtMost((required - 1).coerceAtLeast(0))
+                val nextScore = calculateProgressScore(true, revs, required).coerceIn(20, 95)
+                existing.copy(
+                    studyCompleted = true,
+                    status = "Complete",
+                    revisionStatus = if (existing.nextRevisionDateMs > 0L || (existing.nextRevisionDate ?: 0L) > 0L) {
+                        existing.revisionStatus
+                    } else {
+                        "Pending Revision"
+                    },
+                    completedRevisions = revs,
+                    masteryScore = existing.masteryScore.coerceAtLeast(40).coerceAtMost(95),
+                    progressScore = nextScore
+                )
+            }
+            "Mastered" -> {
+                val required = existing.totalRequiredRevisions.coerceAtLeast(1)
+                existing.copy(
+                    studyCompleted = true,
+                    status = "Completed",
+                    revisionStatus = "Completed",
+                    completedRevisions = maxOf(existing.completedRevisions, required),
+                    masteryScore = 100,
+                    progressScore = 100
+                )
+            }
+            else -> return
+        }
+        rDb.topicDao().insert(updated)
     }
 
     open suspend fun deleteSubject(id: String) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

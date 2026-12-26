@@ -81,12 +81,16 @@ data class Subject(
     var id: String = "",
     var userId: String = "",
     var examId: String = "",
+    var examIds: List<String> = emptyList(),
     var name: String = "",
     var colorHex: String = "#0061A4",
     var icon: String = "book",
     var totalTopicsExpected: Int = 0,
     @get:PropertyName("isArchived") @set:PropertyName("isArchived") var isArchived: Boolean = false 
 )
+
+fun Subject.effectiveExamIds(): List<String> =
+    (examIds + listOfNotNull(examId.takeIf { it.isNotBlank() })).distinct()
 
 data class Chapter(
     var id: String = "",

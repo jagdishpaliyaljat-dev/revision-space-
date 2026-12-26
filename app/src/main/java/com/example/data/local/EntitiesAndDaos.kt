@@ -35,6 +35,7 @@ data class SubjectEntity(
     @PrimaryKey val id: String,
     val userId: String = "offline_user",
     val examId: String = "",
+    val examIds: List<String> = emptyList(),
     val name: String = "",
     val colorHex: String = "#0061A4",
     val icon: String = "book",

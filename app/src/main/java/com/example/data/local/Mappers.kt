@@ -6,6 +6,7 @@ fun SubjectEntity.toDomain(): Subject = Subject(
     id = id,
     userId = userId,
     examId = examId,
+    examIds = (examIds + listOfNotNull(examId.takeIf { it.isNotBlank() })).distinct(),
     name = name,
     colorHex = colorHex,
     icon = icon,
@@ -13,16 +14,20 @@ fun SubjectEntity.toDomain(): Subject = Subject(
     isArchived = isArchived
 )
 
-fun Subject.toEntity(): SubjectEntity = SubjectEntity(
-    id = id.ifBlank { java.util.UUID.randomUUID().toString() },
-    userId = userId.ifBlank { "offline_user" },
-    examId = examId,
-    name = name,
-    colorHex = colorHex,
-    icon = icon,
-    totalTopicsExpected = totalTopicsExpected,
-    isArchived = isArchived
-)
+fun Subject.toEntity(): SubjectEntity {
+    val mergedExamIds = effectiveExamIds()
+    return SubjectEntity(
+        id = id.ifBlank { java.util.UUID.randomUUID().toString() },
+        userId = userId.ifBlank { "offline_user" },
+        examId = mergedExamIds.firstOrNull().orEmpty(),
+        examIds = mergedExamIds,
+        name = name,
+        colorHex = colorHex,
+        icon = icon,
+        totalTopicsExpected = totalTopicsExpected,
+        isArchived = isArchived
+    )
+}
 
 fun ChapterEntity.toDomain(): Chapter = Chapter(
     id = id,

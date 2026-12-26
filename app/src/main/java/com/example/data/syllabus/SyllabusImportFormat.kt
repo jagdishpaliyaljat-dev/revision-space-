@@ -12,13 +12,20 @@ class SyllabusImportException(message: String) : IllegalArgumentException(messag
 /** A parsed, de-duplicated syllabus tree, ready to be written to the database. */
 data class SyllabusTree(
     val subjects: List<SyllabusSubject>,
-    val warnings: List<String> = emptyList()
+    val warnings: List<String> = emptyList(),
+    val examNames: List<String> = emptyList(),
+    val subjectExamLinks: Map<String, List<String>> = emptyMap(),
+    val topicExamLinks: Map<String, List<String>> = emptyMap()
 ) {
     val subjectCount: Int get() = subjects.size
     val chapterCount: Int get() = subjects.sumOf { it.chapters.size }
     val topicCount: Int get() = subjects.sumOf { subject -> subject.chapters.sumOf { it.topics.size } }
     val isEmpty: Boolean get() = subjects.isEmpty()
-    val summary: String get() = "$subjectCount subjects · $chapterCount chapters · $topicCount topics"
+    val summary: String
+        get() = buildString {
+            append("$subjectCount subjects · $chapterCount chapters · $topicCount topics")
+            if (examNames.isNotEmpty()) append(" · ${examNames.size} exams")
+        }
 }
 
 data class SyllabusSubject(val name: String, val chapters: List<SyllabusChapter>)
@@ -32,9 +39,10 @@ data class SyllabusImportOutcome(
     val chaptersAdded: Int,
     val chaptersMatched: Int,
     val topicsAdded: Int,
-    val topicsMatched: Int
+    val topicsMatched: Int,
+    val examsAdded: Int = 0
 ) {
-    val totalAdded: Int get() = subjectsAdded + chaptersAdded + topicsAdded
+    val totalAdded: Int get() = subjectsAdded + chaptersAdded + topicsAdded + examsAdded
     val totalMatched: Int get() = subjectsMatched + chaptersMatched + topicsMatched
 }
 
@@ -68,6 +76,19 @@ object SyllabusImportFormat {
     fun normalize(name: String): String =
         name.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
 
+    /** Stable normalized key for looking up topic-level exam links in [SyllabusTree.topicExamLinks]. */
+    fun topicKey(subjectName: String, chapterName: String, topicName: String): String =
+        "${normalize(subjectName)}||${normalize(chapterName)}||${normalize(topicName)}"
+
+    /** Splits an optional exams cell like "SSC CGL|RRB NTPC" or "UPSC;State PCS" into clean names. */
+    fun parseExamNames(raw: String?): List<String> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split('|', ';', ',')
+            .map { it.trim().replace(Regex("\\s+"), " ") }
+            .filter { it.isNotEmpty() && it.length <= MAX_NAME_LENGTH }
+            .distinctBy { normalize(it) }
+    }
+
     fun parse(text: String, fileName: String? = null): SyllabusTree {
         if (text.length > MAX_FILE_CHARS) {
             throw SyllabusImportException(
@@ -90,13 +111,13 @@ object SyllabusImportFormat {
     }
 
     fun sampleCsv(): String = """
-        subject,chapter,topic
-        Mathematics,Algebra,Linear Equations
-        Mathematics,Algebra,Quadratic Equations
-        Mathematics,Geometry,Triangles
-        Science,Physics,Light
-        Science,Chemistry,Acids and Bases
-        English,Grammar,Nouns
+        subject,chapter,topic,exams
+        Mathematics,Algebra,Linear Equations,SSC CGL|RRB NTPC
+        Mathematics,Algebra,Quadratic Equations,SSC CGL
+        Mathematics,Geometry,Triangles,SSC CGL|RRB NTPC
+        Science,Physics,Light,RRB NTPC
+        Science,Chemistry,Acids and Bases,RRB NTPC
+        English,Grammar,Nouns,SSC CGL
     """.trimIndent()
 
     fun sampleJson(): String = """
@@ -104,6 +125,7 @@ object SyllabusImportFormat {
           "subjects": [
             {
               "name": "Mathematics",
+              "exams": ["SSC CGL", "RRB NTPC"],
               "chapters": [
                 {
                   "name": "Algebra",
@@ -138,7 +160,7 @@ object SyllabusImportFormat {
                     columns = header
                     return@forEachIndexed
                 }
-                columns = intArrayOf(0, 1, 2)
+                columns = intArrayOf(0, 1, 2, 3)
             }
             val cols = columns!!
 
@@ -148,6 +170,7 @@ object SyllabusImportFormat {
             val rawSubject = cell(cols[0])
             val rawChapter = cell(cols[1])
             val rawTopic = cell(cols[2])
+            val rawExams = if (cols.size > 3) cell(cols[3]) else ""
             if (rawSubject.isBlank() && rawChapter.isBlank() && rawTopic.isBlank()) {
                 return@forEachIndexed
             }
@@ -178,7 +201,7 @@ object SyllabusImportFormat {
             if (rawChapter.isNotBlank()) lastChapter = rawChapter
 
             dataRows++
-            builder.add(subject, chapter, rawTopic, "Row $rowNumber")
+            builder.add(subject, chapter, rawTopic, "Row $rowNumber", parseExamNames(rawExams))
             builder.enforceLimits()
         }
 
@@ -239,7 +262,7 @@ object SyllabusImportFormat {
         return cells
     }
 
-    /** Returns the subject/chapter/topic column indexes, or null for a data row. */
+    /** Returns the subject/chapter/topic/exams column indexes, or null for a data row. */
     private fun headerColumns(cells: List<String>): IntArray? {
         val names = cells.map { normalize(it) }
         fun find(vararg keys: String): Int = names.indexOfFirst { it in keys }
@@ -247,7 +270,8 @@ object SyllabusImportFormat {
         if (subject < 0) return null
         val chapter = find("chapter", "chapters", "chapter name", "unit", "units")
         val topic = find("topic", "topics", "topic name", "subtopic", "subtopics")
-        return intArrayOf(subject, chapter, if (topic >= 0) topic else -1)
+        val exams = find("exam", "exams", "exam name", "exam names", "target exam", "target exams")
+        return intArrayOf(subject, chapter, if (topic >= 0) topic else -1, if (exams >= 0) exams else -1)
     }
 
     // ----------------------------------------------------------------- JSON
@@ -315,10 +339,11 @@ object SyllabusImportFormat {
             return
         }
 
+        val subjectExams = subject.examList("exams", "exam")
         val chapters = (subject["chapters"] ?: subject["units"]) as? JsonArray ?: JsonArray(emptyList())
         val topics = subject["topics"] as? JsonArray
         if (chapters.isEmpty() && topics == null) {
-            builder.add(subjectName, "", "", label)
+            builder.add(subjectName, "", "", label, subjectExams)
             return
         }
         if (chapters.isEmpty() && topics != null) {
@@ -329,15 +354,17 @@ object SyllabusImportFormat {
         chapters.forEachIndexed { chapterIndex, element ->
             val chapterLabel = "$label chapter ${chapterIndex + 1}"
             when (element) {
-                is JsonPrimitive -> builder.add(subjectName, element.textOrEmpty(), "", chapterLabel)
+                is JsonPrimitive -> builder.add(subjectName, element.textOrEmpty(), "", chapterLabel, subjectExams)
                 is JsonObject -> {
                     val chapterName = element.stringOrNull("name", "chapter", "title")
                     if (chapterName.isNullOrBlank()) {
                         builder.warn("$chapterLabel: chapter name is missing — skipped.")
                     } else {
+                        val chapterExams = (subjectExams + element.examList("exams", "exam"))
+                            .distinctBy { normalize(it) }
                         val chapterTopics = (element["topics"] ?: element["subtopics"]) as? JsonArray
                         if (chapterTopics == null) {
-                            builder.add(subjectName, chapterName, "", chapterLabel)
+                            builder.add(subjectName, chapterName, "", chapterLabel, chapterExams)
                         } else {
                             chapterTopics.forEachIndexed { topicIndex, topicElement ->
                                 val topicName = when (topicElement) {
@@ -345,10 +372,16 @@ object SyllabusImportFormat {
                                     is JsonObject -> topicElement.stringOrNull("name", "topic", "title")
                                     else -> null
                                 }
+                                val topicExams = if (topicElement is JsonObject) {
+                                    (chapterExams + topicElement.examList("exams", "exam"))
+                                        .distinctBy { normalize(it) }
+                                } else {
+                                    chapterExams
+                                }
                                 if (topicName.isNullOrBlank()) {
                                     builder.warn("$chapterLabel: topic ${topicIndex + 1} is empty — skipped.")
                                 } else {
-                                    builder.add(subjectName, chapterName, topicName, chapterLabel)
+                                    builder.add(subjectName, chapterName, topicName, chapterLabel, topicExams)
                                 }
                             }
                         }
@@ -364,8 +397,25 @@ object SyllabusImportFormat {
             row.stringOrNull("subject"),
             row.stringOrNull("chapter"),
             row.stringOrNull("topic"),
-            label
+            label,
+            row.examList("exams", "exam")
         )
+    }
+
+    private fun JsonObject.examList(vararg keys: String): List<String> {
+        keys.forEach { key ->
+            when (val value = this[key]) {
+                is JsonArray -> return value.mapNotNull { el ->
+                    (el as? JsonPrimitive)?.textOrEmpty()?.trim()?.takeIf { it.isNotEmpty() }
+                }.distinctBy { normalize(it) }
+                is JsonPrimitive -> {
+                    val parsed = parseExamNames(value.textOrEmpty())
+                    if (parsed.isNotEmpty()) return parsed
+                }
+                else -> Unit
+            }
+        }
+        return emptyList()
     }
 
     private fun JsonObject.stringOrNull(vararg keys: String): String? {
@@ -399,15 +449,40 @@ private class SyllabusTreeBuilder {
 
     private val subjects = LinkedHashMap<String, MutableSubject>()
     private val warnings = mutableListOf<String>()
+    private val allExams = LinkedHashMap<String, String>()
+    private val subjectExams = LinkedHashMap<String, LinkedHashMap<String, String>>()
+    private val topicExams = LinkedHashMap<String, LinkedHashMap<String, String>>()
 
     fun warn(message: String) {
         if (warnings.size < SyllabusImportFormat.MAX_WARNINGS) warnings += message
     }
 
-    fun add(subjectName: String?, chapterName: String?, topicName: String?, where: String) {
+    fun add(
+        subjectName: String?,
+        chapterName: String?,
+        topicName: String?,
+        where: String,
+        exams: List<String> = emptyList()
+    ) {
         val subject = cleanName(subjectName, where, "subject") ?: return
-        val subjectNode = subjects.getOrPut(SyllabusImportFormat.normalize(subject)) {
+        val normalizedSubject = SyllabusImportFormat.normalize(subject)
+        val subjectNode = subjects.getOrPut(normalizedSubject) {
             MutableSubject(subject)
+        }
+
+        val cleanExams = exams
+            .map { it.trim().replace(Regex("\\s+"), " ") }
+            .filter { it.isNotEmpty() && it.length <= SyllabusImportFormat.MAX_NAME_LENGTH }
+        if (cleanExams.isNotEmpty()) {
+            cleanExams.forEach { ex ->
+                allExams.putIfAbsent(SyllabusImportFormat.normalize(ex), ex)
+            }
+            if (topicName.isNullOrBlank()) {
+                val sMap = subjectExams.getOrPut(normalizedSubject) { LinkedHashMap() }
+                cleanExams.forEach { ex ->
+                    sMap.putIfAbsent(SyllabusImportFormat.normalize(ex), ex)
+                }
+            }
         }
 
         if (chapterName.isNullOrBlank() && topicName.isNullOrBlank()) return
@@ -424,6 +499,14 @@ private class SyllabusTreeBuilder {
         if (topicName.isNullOrBlank()) return
         val topic = cleanName(topicName, where, "topic") ?: return
         chapterNode.topics.getOrPut(SyllabusImportFormat.normalize(topic)) { topic }
+
+        if (cleanExams.isNotEmpty()) {
+            val tKey = SyllabusImportFormat.topicKey(subject, chapter, topic)
+            val tMap = topicExams.getOrPut(tKey) { LinkedHashMap() }
+            cleanExams.forEach { ex ->
+                tMap.putIfAbsent(SyllabusImportFormat.normalize(ex), ex)
+            }
+        }
     }
 
     fun enforceLimits() {
@@ -461,7 +544,10 @@ private class SyllabusTreeBuilder {
                     }
                 )
             },
-            warnings = warnings.toList()
+            warnings = warnings.toList(),
+            examNames = allExams.values.toList(),
+            subjectExamLinks = subjectExams.mapValues { it.value.values.toList() },
+            topicExamLinks = topicExams.mapValues { it.value.values.toList() }
         )
     }
 

@@ -19,7 +19,7 @@ import androidx.room.TypeConverters
         CoinTransactionEntity::class,
         AppNotificationEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 @TypeConverters(RoomConverters::class)
@@ -286,6 +286,13 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("DROP TABLE `revision_history`")
                 db.execSQL("ALTER TABLE `revision_history_new` RENAME TO `revision_history`")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_revision_history_userId_completedDateMs` ON `revision_history` (`userId`, `completedDateMs`)")
+            }
+        }
+
+        val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `subjects` ADD COLUMN `examIds` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("UPDATE `subjects` SET `examIds` = `examId` WHERE `examId` != ''")
             }
         }
     }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.example.services.AnalyticsService
 
 import com.example.data.Subject
+import com.example.data.effectiveExamIds
 import com.example.data.Topic
 import com.example.data.Chapter
 import com.example.data.TopicWithSubjectAndChapter
@@ -491,7 +492,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
                         subjectId = resolvedSubjectId,
                         subjectName = subject?.name ?: "Unknown Subject",
                         subjectColorHex = subject?.colorHex ?: "#0061A4",
-                        examIds = if (topic.examIds.isNotEmpty()) topic.examIds else if (subject?.examId?.isNotEmpty() == true) listOf(subject.examId) else emptyList(),
+                        examIds = (topic.examIds + (subject?.effectiveExamIds().orEmpty())).distinct(),
                         tags = topic.tags,
                         totalTopicsExpected = 0,
                         revisionPattern = topic.revisionPattern,
@@ -1341,6 +1342,22 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
 
     fun updateSubjectExam(subjectId: String, examId: String) = launchSafe {
         repository.updateSubjectExam(subjectId, examId)
+    }
+
+    fun updateSubjectExamIds(subjectId: String, examIds: List<String>) = launchSafe {
+        repository.updateSubjectExamIds(subjectId, examIds)
+    }
+
+    fun updateChapterExamIds(chapterId: String, examIds: List<String>) = launchSafe {
+        repository.updateChapterExamIds(chapterId, examIds)
+    }
+
+    fun updateTopicExamIds(topicId: String, examIds: List<String>) = launchSafe {
+        repository.updateTopicExamIds(topicId, examIds)
+    }
+
+    fun setSyllabusTopicStage(topicId: String, stage: String) = launchSafe {
+        repository.setSyllabusTopicStage(topicId, stage)
     }
 
 

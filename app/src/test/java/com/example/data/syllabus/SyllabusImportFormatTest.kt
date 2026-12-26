@@ -304,4 +304,39 @@ class SyllabusImportFormatTest {
         assertEquals(0, tree.chapterCount)
         assertTrue(tree.warnings.any { it.contains("longer than") })
     }
+
+    @Test
+    fun csvOptionalExamsColumnParsesCommonTagsWithoutLeakingToSiblings() {
+        val tree = SyllabusImportFormat.parse(
+            """
+            subject,chapter,topic,exams
+            Polity,Fundamental Rights,Articles 12-35,SSC CGL|RRB NTPC
+            Polity,Emergency,Article 352,UPSC
+            """.trimIndent(),
+            "common.csv"
+        )
+
+        assertEquals(listOf("SSC CGL", "RRB NTPC", "UPSC"), tree.examNames)
+        assertTrue(tree.subjectExamLinks.isEmpty())
+        assertEquals(
+            listOf("SSC CGL", "RRB NTPC"),
+            tree.topicExamLinks[SyllabusImportFormat.topicKey("Polity", "Fundamental Rights", "Articles 12-35")]
+        )
+        assertEquals(
+            listOf("UPSC"),
+            tree.topicExamLinks[SyllabusImportFormat.topicKey("Polity", "Emergency", "Article 352")]
+        )
+    }
+
+    @Test
+    fun jsonPropagatesExamsFromSubjectToTopics() {
+        val tree = SyllabusImportFormat.parse(SyllabusImportFormat.sampleJson(), "sample.json")
+
+        assertEquals(listOf("SSC CGL", "RRB NTPC"), tree.examNames)
+        assertEquals(
+            listOf("SSC CGL", "RRB NTPC"),
+            tree.topicExamLinks[SyllabusImportFormat.topicKey("Mathematics", "Algebra", "Linear Equations")]
+        )
+    }
 }
+
