@@ -118,39 +118,35 @@ fun ProfileScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .background(AppPalette.canvas)
+                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .shimmerBackground()
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.5f)
-                    .height(24.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .shimmerBackground()
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .height(16.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .shimmerBackground()
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            repeat(3) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(96.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .shimmerBackground()
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).shimmerBackground())
+                Box(modifier = Modifier.width(88.dp).height(24.dp).clip(RoundedCornerShape(8.dp)).shimmerBackground())
+                Box(modifier = Modifier.width(92.dp).height(36.dp).clip(RoundedCornerShape(999.dp)).shimmerBackground())
             }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardLarge))
+                    .background(AppPalette.surface)
+                    .border(com.example.ui.theme.AppBorder.hairline, AppPalette.line, RoundedCornerShape(com.example.ui.theme.AppRadius.cardLarge))
+                    .padding(vertical = 28.dp, horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(modifier = Modifier.size(88.dp).clip(CircleShape).shimmerBackground())
+                Box(modifier = Modifier.fillMaxWidth(0.48f).height(22.dp).clip(RoundedCornerShape(8.dp)).shimmerBackground())
+                Box(modifier = Modifier.fillMaxWidth(0.68f).height(14.dp).clip(RoundedCornerShape(8.dp)).shimmerBackground())
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(152.dp).clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact)).shimmerBackground())
+            Box(modifier = Modifier.fillMaxWidth().height(232.dp).clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact)).shimmerBackground())
         }
         return
     }
@@ -302,10 +298,13 @@ fun ProfileScreen(
     
 
     Scaffold(
-        containerColor = ProfileBgLight,
+        containerColor = AppPalette.canvas,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {},
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = AppPalette.canvas,
+                    scrolledContainerColor = AppPalette.canvas
+                ),
                 navigationIcon = {
                     val appDrawer = LocalAppDrawer.current
                     IconButton(
@@ -313,53 +312,78 @@ fun ProfileScreen(
                         modifier = Modifier
                             .padding(start = 18.dp)
                             .size(40.dp)
-                            .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
-                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
+                            .background(AppPalette.surface, RoundedCornerShape(13.dp))
+                            .border(com.example.ui.theme.AppBorder.hairline, AppPalette.line, RoundedCornerShape(13.dp))
                     ) {
-                        Icon(Icons.Default.Menu, "Menu", tint = ProfileTextDark, modifier = Modifier.size(19.dp))
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = "Menu",
+                            tint = AppPalette.ink,
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
+                },
+                title = {
+                    Text(
+                        text = "Profile",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = AppPalette.ink,
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
                 },
                 actions = {
                     IconButton(
                         onClick = { showSavedTopicsDialog = true },
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(AppPalette.surface, RoundedCornerShape(13.dp))
+                            .border(com.example.ui.theme.AppBorder.hairline, AppPalette.line, RoundedCornerShape(13.dp))
                     ) {
-                        Icon(Icons.Default.BookmarkBorder, contentDescription = "Saved topics", tint = ProfileTextDark, modifier = Modifier.size(20.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.BookmarkBorder,
+                            contentDescription = "Saved topics",
+                            tint = AppPalette.ink,
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    // Coin pill (calm Ochre Gold instead of garish yellow)
+                    Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         shape = RoundedCornerShape(com.example.ui.theme.AppRadius.pill),
-                        color = com.example.ui.theme.AppPalette.warningSoft,
-                        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.warning.copy(alpha = 0.25f)),
+                        color = AppPalette.warningSoft,
+                        border = BorderStroke(com.example.ui.theme.AppBorder.hairline, AppPalette.warning.copy(alpha = 0.25f)),
                         modifier = Modifier
                             .padding(end = 22.dp)
-                            .height(36.dp)
+                            .height(38.dp)
                             .clickable { navController.navigate(CoinHistoryRoute) }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp),
+                            modifier = Modifier.padding(horizontal = 11.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
                                     .size(18.dp)
                                     .clip(CircleShape)
-                                    .background(com.example.ui.theme.AppPalette.warning),
+                                    .background(AppPalette.warning),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("₹", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text(
+                                    text = "₹",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp
+                                )
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = String.format("%,d", displayCoins),
                                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                                color = com.example.ui.theme.AppPalette.ink
+                                color = AppPalette.ink,
+                                maxLines = 1
                             )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = com.example.ui.theme.AppPalette.canvas)
+                }
             )
         }
     ) { innerPadding ->
@@ -370,268 +394,249 @@ fun ProfileScreen(
             contentPadding = PaddingValues(
                 start = com.example.ui.theme.AppSpacing.screenHorizontal,
                 end = com.example.ui.theme.AppSpacing.screenHorizontal,
-                top = 12.dp,
-                bottom = 104.dp
+                top = 10.dp,
+                bottom = 32.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-
-            // 1. Profile Card (primary section)
+            // 1. Editorial Identity Hero Card (centered avatar, name, bio + target exam strip)
             item {
-                Card(
+                com.example.ui.theme.AppSurfaceCard(
                     modifier = Modifier.fillMaxWidth(),
-                    border = BorderStroke(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line),
-                    colors = CardDefaults.cardColors(containerColor = com.example.ui.theme.AppPalette.surface),
-                    shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    cornerRadius = com.example.ui.theme.AppRadius.cardLarge,
+                    containerColor = AppPalette.surface,
+                    borderColor = AppPalette.line
                 ) {
-                    if (userProfile == null && nearestExam == null) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        com.example.ui.theme.ConcentricAura(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(168.dp),
+                            ringCount = 3,
+                            ringColor = AppPalette.line,
+                            centerFraction = Offset(0.5f, 0.42f),
+                            innerRadiusFraction = 0.28f,
+                            stepRadiusFraction = 0.14f,
+                            alphaStep = 0.16f
+                        )
+
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(22.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 26.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(com.example.ui.theme.AppPalette.canvasAlt),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.PersonOutline, contentDescription = null, tint = com.example.ui.theme.AppPalette.inkSoft, modifier = Modifier.size(28.dp))
-                            }
-                            Spacer(modifier = Modifier.height(14.dp))
-                            Text("Welcome", style = MaterialTheme.typography.headlineSmall, color = ProfileTextDark)
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text("Complete your profile setup.", style = MaterialTheme.typography.bodyMedium, color = ProfileTextGray)
-                            Spacer(modifier = Modifier.height(18.dp))
-                            Button(
-                                onClick = { showExamGoalDialog = true },
-                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = com.example.ui.theme.AppPalette.ink,
-                                    contentColor = com.example.ui.theme.AppPalette.surface
-                                ),
-                                shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button)
-                            ) {
-                                Text("Select Target Exam", style = MaterialTheme.typography.labelLarge)
-                            }
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                        // Avatar Section (balanced 72.dp with hairline ring)
-                        Box(contentAlignment = Alignment.BottomEnd, modifier = Modifier.padding(end = 16.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .clip(CircleShape)
-                                    .border(
-                                        width = 1.dp,
-                                        color = com.example.ui.theme.AppPalette.line,
-                                        shape = CircleShape
-                                    )
-                                    .padding(2.dp)
-                                    .clip(CircleShape)
-                                    .background(com.example.ui.theme.AppPalette.canvasAlt)
-                                    .clickable { showPhotoBottomSheet = true },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isUploading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(24.dp),
-                                        color = ProfilePurple,
-                                        strokeWidth = 2.dp
-                                    )
-                                } else if (userProfile != null && (!safeProfile.profileImageUrl.isNullOrBlank() || !safeProfile.profilePictureUrl.isNullOrBlank())) {
-                                    val url = if (!safeProfile.profileImageUrl.isNullOrBlank()) safeProfile.profileImageUrl ?: "" else safeProfile.profilePictureUrl ?: ""
-                                    if (url.startsWith("data:image")) {
-                                        val bitmap = remember(url) {
-                                            val base64String = url.substringAfter("base64,")
-                                            try {
-                                                val imageBytes = android.util.Base64.decode(base64String, android.util.Base64.DEFAULT)
-                                                val androidBitmap = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-                                                androidBitmap?.asImageBitmap()
-                                            } catch (e: Exception) {
-                                                android.util.Log.e("ProfileScreen", "Unable to decode saved profile image", e)
-                                                null
-                                            }
+                            // Centered avatar with hairline ring and subtle camera badge
+                            Box(contentAlignment = Alignment.BottomEnd) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(88.dp)
+                                        .clip(CircleShape)
+                                        .border(1.dp, AppPalette.line, CircleShape)
+                                        .padding(3.dp)
+                                        .clip(CircleShape)
+                                        .background(AppPalette.canvasAlt)
+                                        .clickable { showPhotoBottomSheet = true },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (isUploading) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(26.dp),
+                                            color = AppPalette.accent,
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else if (!safeProfile.profileImageUrl.isNullOrBlank() || !safeProfile.profilePictureUrl.isNullOrBlank()) {
+                                        val url = if (!safeProfile.profileImageUrl.isNullOrBlank()) {
+                                            safeProfile.profileImageUrl ?: ""
+                                        } else {
+                                            safeProfile.profilePictureUrl ?: ""
                                         }
-                                        if (bitmap != null) {
-                                            androidx.compose.foundation.Image(
-                                                bitmap = bitmap,
+                                        if (url.startsWith("data:image")) {
+                                            val bitmap = remember(url) {
+                                                val base64String = url.substringAfter("base64,")
+                                                try {
+                                                    val imageBytes = android.util.Base64.decode(base64String, android.util.Base64.DEFAULT)
+                                                    val androidBitmap = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+                                                    androidBitmap?.asImageBitmap()
+                                                } catch (e: Exception) {
+                                                    android.util.Log.e("ProfileScreen", "Unable to decode saved profile image", e)
+                                                    null
+                                                }
+                                            }
+                                            if (bitmap != null) {
+                                                androidx.compose.foundation.Image(
+                                                    bitmap = bitmap,
+                                                    contentDescription = "Profile Photo",
+                                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                                    contentScale = ContentScale.Crop
+                                                )
+                                            } else {
+                                                DefaultProfileAvatar(name = safeProfile.name)
+                                            }
+                                        } else {
+                                            AsyncImage(
+                                                model = url,
                                                 contentDescription = "Profile Photo",
                                                 modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                                contentScale = ContentScale.Crop,
+                                                placeholder = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.app_icon),
+                                                error = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.app_icon)
                                             )
-                                        } else {
-                                            DefaultProfileAvatar(name = safeProfile.name)
                                         }
                                     } else {
-                                        coil.compose.AsyncImage(
-                                            model = url,
-                                            contentDescription = "Profile Photo",
-                                            modifier = Modifier.fillMaxSize().clip(CircleShape),
-                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                                            placeholder = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.app_icon),
-                                            error = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.app_icon)
-                                        )
+                                        DefaultProfileAvatar(name = safeProfile.name)
                                     }
-                                } else {
-                                    DefaultProfileAvatar(name = safeProfile.name)
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .offset(x = 2.dp, y = 2.dp)
+                                        .clip(CircleShape)
+                                        .background(AppPalette.ink)
+                                        .border(2.dp, AppPalette.surface, CircleShape)
+                                        .clickable { showPhotoBottomSheet = true },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PhotoCamera,
+                                        contentDescription = "Change Profile Photo",
+                                        tint = AppPalette.surface,
+                                        modifier = Modifier.size(14.dp)
+                                    )
                                 }
                             }
-                            // Edit Camera Badges
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .offset(x = 4.dp, y = 4.dp) // Offset
-                                    .clip(CircleShape)
-                                    .background(ProfilePurple)
-                                    .border(2.dp, Color.White, CircleShape)
-                                    .clickable { showPhotoBottomSheet = true },
-                                contentAlignment = Alignment.Center
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.PhotoCamera,
-                                    contentDescription = "Change Profile Photo",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-
-                        // Middle Info Section
-                        Column(modifier = Modifier.weight(1f)) {
-                            val glowTransition = rememberInfiniteTransition(label = "glowTransition")
-                            val glowScale by glowTransition.animateFloat(
-                                initialValue = 1.0f,
-                                targetValue = 1.8f,
-                                animationSpec = infiniteRepeatable(
-                                    animation = tween(2000, easing = FastOutSlowInEasing),
-                                    repeatMode = RepeatMode.Restart
-                                ),
-                                label = "glowScale"
-                            )
-                            val glowAlpha by glowTransition.animateFloat(
-                                initialValue = 0.45f,
-                                targetValue = 0f,
-                                animationSpec = infiniteRepeatable(
-                                    animation = tween(2000, easing = FastOutSlowInEasing),
-                                    repeatMode = RepeatMode.Restart
-                                ),
-                                label = "glowAlpha"
-                            )
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = nameField,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    color = ProfileTextDark,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = AppPalette.ink,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1f, fill = false)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
                                 if (safeProfile.isEmailVerified || safeProfile.isMobileVerified) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .scale(glowScale)
-                                                .clip(CircleShape)
-                                                .background(ProfilePurple.copy(alpha = glowAlpha))
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Default.Verified,
-                                            contentDescription = "Verified",
-                                            tint = ProfilePurple,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.Verified,
+                                        contentDescription = "Verified",
+                                        tint = AppPalette.accent,
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
-                                Spacer(modifier = Modifier.width(4.dp))
                             }
-                            
+
                             if (bioField.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = bioField,
-                                    fontSize = 13.sp,
-                                    color = ProfileTextGray,
-                                    lineHeight = 16.sp,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = AppPalette.muted,
+                                    textAlign = TextAlign.Center,
                                     maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 12.dp)
                                 )
                             }
-                            
-                            Spacer(modifier = Modifier.height(8.dp))
-                            
-                            if (examGoalNameField.isNotBlank()) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(CircleShape)
-                                        .background(ProfilePurpleSuperLight)
-                                        .border(BorderStroke(0.75.dp, ProfilePurpleLight.copy(alpha = 0.5f)), CircleShape)
-                                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Default.School,
-                                            contentDescription = null,
-                                            tint = ProfilePurple,
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
-                                            text = examGoalNameField,
-                                            color = ProfilePurple,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 11.sp
-                                        )
-                                    }
+                        }
+                    }
+
+                    // Embedded Target Exam Strip (shown only when a target exam exists)
+                    if (examGoalNameField.isNotBlank()) {
+                        com.example.ui.theme.Hairline(color = AppPalette.lineSoft)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(AppPalette.canvas.copy(alpha = 0.55f))
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                com.example.ui.theme.AppIconBadge(
+                                    icon = Icons.Outlined.School,
+                                    tint = AppPalette.accent,
+                                    backgroundColor = AppPalette.accentSoft,
+                                    size = 42.dp,
+                                    iconSize = 20.dp,
+                                    cornerRadius = 12.dp
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    com.example.ui.theme.Eyebrow(
+                                        text = "Target Exam",
+                                        color = AppPalette.muted
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = examGoalNameField,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        color = AppPalette.ink,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
                             }
-                        }
 
-                        // Right Circular Progress Info
-                        if (examGoalNameField.isNotBlank() && daysLeft > 0L) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            if (daysLeft > 0L) {
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Box(
-                                    modifier = Modifier
-                                        .size(90.dp)
-                                        .padding(4.dp),
+                                    modifier = Modifier.size(58.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Canvas(modifier = Modifier.fillMaxSize()) {
+                                        val strokePx = 4.5.dp.toPx()
+                                        val pad = strokePx / 2f
+                                        val arcSize = androidx.compose.ui.geometry.Size(
+                                            size.width - strokePx,
+                                            size.height - strokePx
+                                        )
                                         drawArc(
-                                            color = Color.White,
+                                            color = AppPalette.line,
                                             startAngle = -220f,
                                             sweepAngle = 260f,
                                             useCenter = false,
-                                            style = Stroke(width = 8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                            topLeft = Offset(pad, pad),
+                                            size = arcSize,
+                                            style = Stroke(width = strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                         )
                                         drawArc(
-                                            brush = androidx.compose.ui.graphics.SolidColor(com.example.ui.theme.AppPalette.accent),
+                                            color = AppPalette.accent,
                                             startAngle = -220f,
                                             sweepAngle = sweepAngle,
                                             useCenter = false,
-                                            style = Stroke(width = 8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                                            topLeft = Offset(pad, pad),
+                                            size = arcSize,
+                                            style = Stroke(width = strokePx, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                         )
                                     }
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(text = "$daysLeft", color = ProfileTextDark, fontWeight = FontWeight.Black, fontSize = 24.sp)
-                                        Text(text = "Days Left", color = ProfileTextGray, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                                    }
-                                    // Flame icon at top center-ish
-                                    Box(modifier = Modifier.fillMaxSize().padding(bottom = 60.dp), contentAlignment = Alignment.TopCenter) {
-                                        Icon(Icons.Default.LocalFireDepartment, contentDescription = "Fire", tint = Color(0xFF9E6312), modifier = Modifier.size(24.dp).offset(y = (-8).dp))
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = "$daysLeft",
+                                            fontFamily = com.example.ui.theme.Fraunces,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 17.sp,
+                                            lineHeight = 18.sp,
+                                            color = AppPalette.ink,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+                                        )
+                                        Text(
+                                            text = "DAYS",
+                                            fontSize = 7.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            letterSpacing = 0.8.sp,
+                                            color = AppPalette.muted
+                                        )
                                     }
                                 }
                             }
@@ -639,82 +644,170 @@ fun ProfileScreen(
                     }
                 }
             }
-            }
 
-            // 2. Quick Actions Section
+            // 2. Study Overview (2x2 clean architectural grid — roomy, tabular Fraunces numerals)
             item {
-                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Text("Quick Actions", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ProfileTextDark)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.MenuBook, iconTint = ProfilePurple, iconBg = ProfilePurpleSuperLight, label = "Syllabus", onClick = { navController.navigate(SyllabusRoute) })
-                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.EventAvailable, iconTint = TrendGreen, iconBg = Color(0xFF1F8A68).copy(alpha = 0.12f), label = "Revision\nPlanner", onClick = { navController.navigate(CalendarRoute) })
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            ProfileQuickAction(Modifier.weight(1f).testTag("my_test_scores_button"), icon = Icons.Default.Leaderboard, iconTint = TrendOrange, iconBg = Color(0xFFFFFBEB), label = "My Test\nScores", onClick = {
-                                navController.navigate(MyTestScoresRoute)
-                            })
-                            ProfileQuickAction(Modifier.weight(1f), icon = Icons.Default.BarChart, iconTint = TrendBlue, iconBg = Color(0xFF0E5A46).copy(alpha = 0.12f), label = "Analytics", onClick = { navController.navigate(AnalyticsRoute) })
-                        }
-                    }
-                }
-            }
-
-            // 3. Stats Hero (Streak, Coins, Study Time, Revisions) - kept below Quick Actions
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.example.ui.theme.Eyebrow(
+                        text = "Study Overview",
+                        modifier = Modifier.padding(start = 2.dp)
+                    )
+                    com.example.ui.theme.AppSurfaceCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = com.example.ui.theme.AppRadius.cardCompact,
+                        containerColor = AppPalette.surface,
+                        borderColor = AppPalette.line
                     ) {
-                        ProfileHeroStat(Icons.Default.LocalFireDepartment, Color(0xFF9E6312), Color(0xFF9E6312).copy(alpha = 0.12f), "Streak", "${displayStreak} days")
-                        Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        ProfileHeroStat(Icons.Default.Paid, Color(0xFF9E6312), Color(0xFF9E6312).copy(alpha = 0.12f), "Coins", String.format("%,d", displayCoins))
-                        Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        ProfileHeroStat(Icons.Default.Timer, Color(0xFF0E5A46), Color(0xFF0E5A46).copy(alpha = 0.12f), "Study Time", displayStudyTimeStr)
-                        Box(modifier = Modifier.width(1.dp).height(40.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        ProfileHeroStat(Icons.Default.FactCheck, Color(0xFF1F8A68), Color(0xFF1F8A68).copy(alpha = 0.12f), "Revisions", "$displayRevisions")
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min)
+                        ) {
+                            ProfileOverviewCell(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Outlined.LocalFireDepartment,
+                                iconTint = AppPalette.warning,
+                                iconBg = AppPalette.warningSoft,
+                                value = "$displayStreak days",
+                                label = "Streak"
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(com.example.ui.theme.AppBorder.hairline)
+                                    .fillMaxHeight()
+                                    .background(AppPalette.lineSoft)
+                            )
+                            ProfileOverviewCell(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Outlined.Paid,
+                                iconTint = AppPalette.warning,
+                                iconBg = AppPalette.warningSoft,
+                                value = String.format("%,d", displayCoins),
+                                label = "Coins"
+                            )
+                        }
+                        com.example.ui.theme.Hairline(color = AppPalette.lineSoft)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min)
+                        ) {
+                            ProfileOverviewCell(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Outlined.Timer,
+                                iconTint = AppPalette.accent,
+                                iconBg = AppPalette.accentSoft,
+                                value = displayStudyTimeStr,
+                                label = "Study Time"
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(com.example.ui.theme.AppBorder.hairline)
+                                    .fillMaxHeight()
+                                    .background(AppPalette.lineSoft)
+                            )
+                            ProfileOverviewCell(
+                                modifier = Modifier.weight(1f),
+                                icon = Icons.Outlined.FactCheck,
+                                iconTint = AppPalette.signal,
+                                iconBg = AppPalette.accentSoft,
+                                value = "$displayRevisions",
+                                label = "Revisions"
+                            )
+                        }
                     }
                 }
             }
 
-            // 4. Account Actions
+            // 3. Quick Actions (grouped minimal hairline rows — zero chunky boxes)
             item {
-                Spacer(modifier = Modifier.height(6.dp))
-                Button(
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.example.ui.theme.Eyebrow(
+                        text = "Quick Actions",
+                        modifier = Modifier.padding(start = 2.dp)
+                    )
+                    com.example.ui.theme.AppSurfaceCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = com.example.ui.theme.AppRadius.cardCompact,
+                        containerColor = AppPalette.surface,
+                        borderColor = AppPalette.line
+                    ) {
+                        ProfileActionRow(
+                            icon = Icons.Outlined.MenuBook,
+                            iconTint = AppPalette.accent,
+                            iconBg = AppPalette.canvasAlt,
+                            label = "Syllabus",
+                            onClick = { navController.navigate(SyllabusRoute) }
+                        )
+                        com.example.ui.theme.Hairline(
+                            modifier = Modifier.padding(start = 68.dp),
+                            color = AppPalette.lineSoft
+                        )
+                        ProfileActionRow(
+                            icon = Icons.Outlined.EventAvailable,
+                            iconTint = AppPalette.signal,
+                            iconBg = AppPalette.accentSoft,
+                            label = "Revision Planner",
+                            onClick = { navController.navigate(CalendarRoute) }
+                        )
+                        com.example.ui.theme.Hairline(
+                            modifier = Modifier.padding(start = 68.dp),
+                            color = AppPalette.lineSoft
+                        )
+                        ProfileActionRow(
+                            modifier = Modifier.testTag("my_test_scores_button"),
+                            icon = Icons.Outlined.Leaderboard,
+                            iconTint = AppPalette.warning,
+                            iconBg = AppPalette.warningSoft,
+                            label = "My Test Scores",
+                            onClick = { navController.navigate(MyTestScoresRoute) }
+                        )
+                        com.example.ui.theme.Hairline(
+                            modifier = Modifier.padding(start = 68.dp),
+                            color = AppPalette.lineSoft
+                        )
+                        ProfileActionRow(
+                            icon = Icons.Outlined.BarChart,
+                            iconTint = AppPalette.accent,
+                            iconBg = AppPalette.canvasAlt,
+                            label = "Analytics",
+                            onClick = { navController.navigate(AnalyticsRoute) }
+                        )
+                    }
+                }
+            }
+
+            // 4. Account Action (restrained terracotta hairline button)
+            item {
+                OutlinedButton(
                     onClick = { showLogoutDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
                         .testTag("profile_logout_button"),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFB8422B).copy(alpha = 0.12f),
-                        contentColor = Color(0xFFB8422B)
+                    shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button),
+                    border = BorderStroke(
+                        com.example.ui.theme.AppBorder.hairline,
+                        AppPalette.danger.copy(alpha = 0.24f)
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = AppPalette.dangerSoft,
+                        contentColor = AppPalette.danger
                     ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                 ) {
-                    Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        imageVector = Icons.Default.Logout,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Log Out", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(
+                        text = "Log Out",
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
             }
-
         }
     }
 
@@ -1867,18 +1960,117 @@ private fun DefaultProfileAvatar(name: String) {
         modifier = Modifier
             .fillMaxSize()
             .clip(CircleShape)
-            .background(
-                com.example.ui.theme.AppPalette.ink
-            ),
+            .background(AppPalette.ink),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = initials,
-            color = Color.White,
-            fontWeight = FontWeight.ExtraBold,
+            fontFamily = com.example.ui.theme.Fraunces,
+            color = AppPalette.surface,
+            fontWeight = FontWeight.Normal,
             fontSize = 30.sp,
-            letterSpacing = 1.sp
+            letterSpacing = 0.5.sp
         )
     }
 }
 
+@Composable
+private fun ProfileOverviewCell(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    iconTint: Color,
+    iconBg: Color,
+    value: String,
+    label: String
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(iconBg),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = value,
+                fontFamily = com.example.ui.theme.Fraunces,
+                fontWeight = FontWeight.Medium,
+                fontSize = 21.sp,
+                lineHeight = 24.sp,
+                letterSpacing = (-0.3).sp,
+                color = AppPalette.ink,
+                style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = AppPalette.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfileActionRow(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    iconTint: Color,
+    iconBg: Color,
+    label: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(62.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(iconBg)
+                .border(com.example.ui.theme.AppBorder.hairline, AppPalette.line, RoundedCornerShape(11.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(19.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+            color = AppPalette.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.Default.KeyboardArrowRight,
+            contentDescription = null,
+            tint = AppPalette.mutedLight,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}

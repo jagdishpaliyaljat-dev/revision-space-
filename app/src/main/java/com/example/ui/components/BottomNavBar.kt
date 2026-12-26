@@ -1,25 +1,28 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -50,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -65,7 +69,6 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.theme.AppBorder
 import com.example.ui.theme.AppPalette
 import com.example.ui.theme.AppRadius
-import com.example.ui.theme.AppSpacing
 
 val DashPurplePrimaryShared = AppPalette.accent
 val DashTextGrayShared = AppPalette.inkSoft
@@ -81,12 +84,13 @@ private data class BottomNavTab(
 )
 
 /**
- * Alabaster Studio Floating Light Pill Dock.
+ * Alabaster Studio Floating Dock Navigation Bar.
  *
- * - Pure white (#FFFFFF) floating capsule with zero drop shadow and a crisp 1.dp #E6E3DC border.
- * - Active tab expands into a solid Carbon Black (#111110) pill with white icon & Plus Jakarta Sans label.
- * - Inactive tabs use Stone Gray (#7D7C76) icons.
- * - Optional Signal Green (#1F8A68) live dot on Focus while a study timer is active.
+ * - Pure white (#FFFFFF) floating capsule with a crisp 1.dp #E6E3DC border.
+ * - Five fixed equal-width slots so buttons never shift sideways under the user's thumb.
+ * - Smoothly gliding Carbon Black (#111110) active pill behind the selected tab.
+ * - Always-visible short labels under every icon for instant clarity.
+ * - Breathing Signal Green (#1F8A68) live dot on Focus while a study timer is running.
  */
 @Composable
 fun AppBottomNavigationBar(
@@ -143,44 +147,77 @@ fun AppBottomNavigationBar(
     )
 
     val barShape = RoundedCornerShape(AppRadius.pill)
+    val hasValidSelection = selectedBottomNav in tabs.indices
+    val targetIndex = if (hasValidSelection) selectedBottomNav else 0
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.Transparent)
             .navigationBarsPadding()
-            .padding(horizontal = AppSpacing.screenHorizontal, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(64.dp)
                 .clip(barShape)
                 .background(AppPalette.surface, barShape)
                 .border(AppBorder.dock, AppPalette.dockBorder, barShape)
-                .padding(horizontal = 6.dp, vertical = 6.dp)
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(5.dp)
         ) {
-            tabs.forEach { tab ->
-                FloatingPillNavItem(
-                    tab = tab,
-                    isSelected = selectedBottomNav == tab.index,
-                    modifier = if (selectedBottomNav == tab.index) {
-                        Modifier
-                    } else {
-                        Modifier
-                    }
-                )
+            val slotWidth = maxWidth / tabs.size
+            val indicatorOffset by animateDpAsState(
+                targetValue = slotWidth * targetIndex,
+                animationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "dock_indicator_offset"
+            )
+            val indicatorAlpha by animateFloatAsState(
+                targetValue = if (hasValidSelection) 1f else 0f,
+                animationSpec = tween(durationMillis = 180, easing = EaseOutCubic),
+                label = "dock_indicator_alpha"
+            )
+
+            // Gliding Carbon Black active pill
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(slotWidth)
+                    .fillMaxHeight()
+                    .alpha(indicatorAlpha)
+                    .padding(horizontal = 2.dp, vertical = 1.dp)
+                    .clip(RoundedCornerShape(AppRadius.pill))
+                    .background(AppPalette.ink)
+            )
+
+            // Fixed equal-width interactive tabs
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                tabs.forEach { tab ->
+                    DockNavItem(
+                        tab = tab,
+                        isSelected = selectedBottomNav == tab.index,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun FloatingPillNavItem(
+private fun DockNavItem(
     tab: BottomNavTab,
     isSelected: Boolean,
     modifier: Modifier = Modifier
@@ -189,18 +226,13 @@ private fun FloatingPillNavItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val pillColor by animateColorAsState(
-        targetValue = if (isSelected) AppPalette.ink else Color.Transparent,
-        animationSpec = tween(durationMillis = 200, easing = EaseOutCubic),
-        label = "dock_pill_bg"
-    )
     val contentTint by animateColorAsState(
         targetValue = if (isSelected) AppPalette.surface else AppPalette.muted,
         animationSpec = tween(durationMillis = 180, easing = EaseOutCubic),
         label = "dock_item_tint"
     )
     val pressScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
+        targetValue = if (isPressed) 0.91f else 1f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium
@@ -208,14 +240,10 @@ private fun FloatingPillNavItem(
         label = "dock_item_scale"
     )
 
-    val pillShape = RoundedCornerShape(AppRadius.pill)
-
-    Row(
+    Column(
         modifier = modifier
-            .height(46.dp)
             .scale(pressScale)
-            .clip(pillShape)
-            .background(pillColor, pillShape)
+            .clip(RoundedCornerShape(AppRadius.pill))
             .selectable(
                 selected = isSelected,
                 role = Role.Tab,
@@ -228,16 +256,9 @@ private fun FloatingPillNavItem(
                     tab.onClick()
                 }
             )
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            )
-            .padding(horizontal = if (isSelected) 16.dp else 13.dp)
             .testTag(tab.testTag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Box(contentAlignment = Alignment.TopEnd) {
             Icon(
@@ -247,46 +268,58 @@ private fun FloatingPillNavItem(
                 modifier = Modifier.size(20.dp)
             )
             if (tab.showLiveDot) {
-                Box(
-                    modifier = Modifier
-                        .offset(x = 3.dp, y = (-2).dp)
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(if (isSelected) AppPalette.ink else AppPalette.surface)
-                        .padding(1.dp)
-                        .clip(CircleShape)
-                        .background(AppPalette.signal)
+                LiveFocusIndicatorDot(
+                    ringColor = if (isSelected) AppPalette.ink else AppPalette.surface,
+                    modifier = Modifier.offset(x = 4.dp, y = (-2).dp)
                 )
             }
         }
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(
+            text = tab.label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 9.5.sp,
+                lineHeight = 11.sp,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                letterSpacing = 0.1.sp
+            ),
+            color = contentTint,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip
+        )
+    }
+}
 
-        AnimatedVisibility(
-            visible = isSelected,
-            enter = fadeIn(tween(150, easing = EaseOutCubic)) +
-                expandHorizontally(
-                    animationSpec = tween(180, easing = EaseOutCubic),
-                    expandFrom = Alignment.Start
-                ),
-            exit = fadeOut(tween(100)) +
-                shrinkHorizontally(
-                    animationSpec = tween(140, easing = EaseOutCubic),
-                    shrinkTowards = Alignment.Start
-                )
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(modifier = Modifier.width(7.dp))
-                Text(
-                    text = tab.label,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.sp
-                    ),
-                    color = AppPalette.surface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+@Composable
+private fun LiveFocusIndicatorDot(
+    ringColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val pulseTransition = rememberInfiniteTransition(label = "focus_live_dot")
+    val pulseScale by pulseTransition.animateFloat(
+        initialValue = 0.9f,
+        targetValue = 1.25f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "focus_dot_scale"
+    )
+    Box(
+        modifier = modifier
+            .size(9.dp)
+            .clip(CircleShape)
+            .background(ringColor)
+            .padding(1.5.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .scale(pulseScale)
+                .clip(CircleShape)
+                .background(AppPalette.signal)
+        )
     }
 }

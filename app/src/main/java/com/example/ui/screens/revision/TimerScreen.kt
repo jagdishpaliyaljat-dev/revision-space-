@@ -54,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -468,78 +469,113 @@ fun TimerScreen(
     }
     val isBreakSession = currentSessionTypeState == "Break"
 
+    val isSessionActive = isRunning || isPaused || elapsedMs > 0L
+    val hasChapterSelected = currentChapterId.isNotEmpty() || effectiveTopicId.isNotEmpty()
+    val liveStatusText = when {
+        isBreakSession && isPaused -> "BREAK PAUSED"
+        isBreakSession -> "BREAK"
+        isPaused -> "PAUSED"
+        isRunning -> statusLabel
+        else -> "READY"
+    }
+    val liveDotColor = when {
+        isBreakSession || isPaused -> com.example.ui.theme.AppPalette.warning
+        isRunning -> com.example.ui.theme.AppPalette.signal
+        else -> com.example.ui.theme.AppPalette.mutedLight
+    }
+    val isAmbientActive = settings.soundEnabled && settings.ambientSound != "None"
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = com.example.ui.theme.AppPalette.canvas,
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            "Focus",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 19.sp,
-                            letterSpacing = (-0.2).sp,
-                            color = FocusTextDark
-                        )
-                        Text(
-                            "Deep work timer",
-                            fontSize = 11.sp,
-                            color = FocusTextGray
-                        )
-                    }
-                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = com.example.ui.theme.AppPalette.canvas,
+                    scrolledContainerColor = com.example.ui.theme.AppPalette.canvas
+                ),
                 navigationIcon = {
                     val appDrawer = LocalAppDrawer.current
-                    // Opened as a tab -> hamburger menu. Opened from a topic -> back arrow.
                     val openedFromTopic = topicId.isNotEmpty()
                     IconButton(
                         onClick = {
                             if (openedFromTopic) navController.popBackStack() else appDrawer.open()
                         },
                         modifier = Modifier
-                            .padding(start = 8.dp)
+                            .padding(start = 18.dp)
                             .size(40.dp)
-                            .background(MaterialTheme.colorScheme.surface, CircleShape)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .background(com.example.ui.theme.AppPalette.surface, RoundedCornerShape(13.dp))
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
                     ) {
                         Icon(
-                            if (openedFromTopic) Icons.Default.ArrowBack else Icons.Default.Menu,
+                            imageVector = if (openedFromTopic) Icons.Default.ArrowBack else Icons.Default.Menu,
                             contentDescription = if (openedFromTopic) "Back" else "Menu",
-                            tint = FocusTextDark,
+                            tint = com.example.ui.theme.AppPalette.ink,
                             modifier = Modifier.size(19.dp)
                         )
                     }
                 },
+                title = {
+                    Text(
+                        text = "Focus",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = com.example.ui.theme.AppPalette.ink,
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                },
                 actions = {
-                    Row(modifier = Modifier.padding(end = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                                .clickable { showAmbientSoundSheet = true },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Default.MusicNote,
-                                contentDescription = "Music",
-                                tint = if (settings.soundEnabled && settings.ambientSound != "None") MaterialTheme.colorScheme.primary else FocusTextGray,
-                                modifier = Modifier.size(18.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(
+                                if (isAmbientActive) com.example.ui.theme.AppPalette.accentSoft
+                                else com.example.ui.theme.AppPalette.surface
+                            )
+                            .border(
+                                com.example.ui.theme.AppBorder.hairline,
+                                if (isAmbientActive) com.example.ui.theme.AppPalette.accent.copy(alpha = 0.35f)
+                                else com.example.ui.theme.AppPalette.line,
+                                RoundedCornerShape(13.dp)
+                            )
+                            .clickable { showAmbientSoundSheet = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.MusicNote,
+                            contentDescription = "Music",
+                            tint = if (isAmbientActive) com.example.ui.theme.AppPalette.accent else com.example.ui.theme.AppPalette.inkSoft,
+                            modifier = Modifier.size(19.dp)
+                        )
+                        if (isAmbientActive) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(7.dp)
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(com.example.ui.theme.AppPalette.signal)
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                                .clickable { showSettingsSheet = true },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Settings, contentDescription = "Settings", tint = FocusTextDark, modifier = Modifier.size(18.dp))
-                        }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .padding(end = 22.dp)
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(com.example.ui.theme.AppPalette.surface)
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(13.dp))
+                            .clickable { showSettingsSheet = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = "Settings",
+                            tint = com.example.ui.theme.AppPalette.ink,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
             )
         }
     ) { padding ->
@@ -547,137 +583,140 @@ fun TimerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(modifier = Modifier.height(6.dp))
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // ---------- 1. MODE ----------
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SectionKicker("MODE")
-                    if (isSavingMode) {
-                        Text("Saving...", fontSize = 11.sp, color = FocusTextGray)
-                    } else if (saveSuccess) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = FocusTextGray,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Text("Saved", fontSize = 11.sp, color = FocusTextGray)
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val modeOptions = listOf(
-                        "Study Mode",
-                        "Revision Mode",
-                        "Practice Mode",
-                        "Mock Test Mode",
-                        "Writing Practice Mode"
-                    )
-                    modeOptions.forEach { mode ->
-                        ModePill(
-                            label = mode.replace(" Mode", ""),
-                            selected = mode == activeMode,
-                            enabled = !isSavingMode && !isRunning && !isPaused,
-                            onClick = { changeMode(mode) }
-                        )
-                    }
-                }
-            }
-
-            // ---------- 2. CHAPTER ----------
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal).padding(top = 16.dp)) {
+            // ---------- 1. CHAPTER CONTEXT PILL ----------
+            com.example.ui.theme.AppSurfaceCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(enabled = !isRunning) { showTopicSelectionSheet = true },
+                cornerRadius = 18.dp,
+                containerColor = com.example.ui.theme.AppPalette.surface,
+                borderColor = if (hasChapterSelected) com.example.ui.theme.AppPalette.line else com.example.ui.theme.AppPalette.accent.copy(alpha = 0.35f)
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact))
-                        .background(com.example.ui.theme.AppPalette.surface)
-                        .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact))
-                        .clickable(enabled = !isRunning) { showTopicSelectionSheet = true }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(38.dp)
                             .clip(RoundedCornerShape(11.dp))
-                            .background(com.example.ui.theme.AppPalette.canvasAlt),
+                            .background(
+                                if (hasChapterSelected) com.example.ui.theme.AppPalette.accentSoft
+                                else com.example.ui.theme.AppPalette.canvasAlt
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Outlined.MenuBook,
+                            imageVector = Icons.Outlined.MenuBook,
                             contentDescription = null,
-                            tint = com.example.ui.theme.AppPalette.accent,
-                            modifier = Modifier.size(18.dp)
+                            tint = if (hasChapterSelected) com.example.ui.theme.AppPalette.accent else com.example.ui.theme.AppPalette.inkSoft,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "CHAPTER",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = com.example.ui.theme.AppPalette.muted
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
                             text = if (currentChapterName.isNotEmpty()) currentChapterName else "Choose a chapter",
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = com.example.ui.theme.AppPalette.ink,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(1.dp))
+                        Text(
+                            text = when {
+                                currentSubjectName.isNotEmpty() -> currentSubjectName
+                                hasChapterSelected -> activeMode.replace(" Mode", "")
+                                else -> "Tap to pick a chapter before starting"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = com.example.ui.theme.AppPalette.muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                     Icon(
-                        Icons.Default.KeyboardArrowDown,
+                        imageVector = Icons.Default.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = FocusTextGray,
-                        modifier = Modifier.size(16.dp)
+                        tint = if (!isRunning) com.example.ui.theme.AppPalette.muted else com.example.ui.theme.AppPalette.mutedLight,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            if (currentChapterId.isEmpty() && effectiveTopicId.isEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.Info,
-                        contentDescription = null,
-                        tint = FocusTextGray,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        "Select a chapter to start",
-                        fontSize = 11.sp,
-                        color = FocusTextGray
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(14.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // ---------- 3. SESSION PROGRESS ----------
+            // ---------- 2. CALM SEGMENTED MODE SWITCHER ----------
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                    .background(com.example.ui.theme.AppPalette.canvasAlt)
+                    .padding(4.dp)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val modeOptions = listOf(
+                    "Study Mode",
+                    "Revision Mode",
+                    "Practice Mode",
+                    "Mock Test Mode",
+                    "Writing Practice Mode"
+                )
+                modeOptions.forEach { mode ->
+                    ModePill(
+                        label = mode.replace(" Mode", ""),
+                        selected = mode == activeMode,
+                        enabled = !isSavingMode && !isRunning && !isPaused,
+                        onClick = { changeMode(mode) }
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = isSavingMode || saveSuccess || errorMessage.isNotEmpty(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Row(
+                    modifier = Modifier.padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    if (saveSuccess) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = com.example.ui.theme.AppPalette.signal,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    }
+                    Text(
+                        text = when {
+                            errorMessage.isNotEmpty() -> errorMessage
+                            isSavingMode -> "Saving mode..."
+                            else -> "Mode saved"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (errorMessage.isNotEmpty()) com.example.ui.theme.AppPalette.danger else com.example.ui.theme.AppPalette.muted
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            // ---------- 3. SESSION PROGRESS DOTS ----------
+            Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
@@ -685,69 +724,110 @@ fun TimerScreen(
                 for (i in 1..4) {
                     Box(
                         modifier = Modifier
-                            .width(26.dp)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(if (i <= currentSession) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+                            .width(if (i == currentSession) 24.dp else 10.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                            .background(
+                                if (i <= currentSession) com.example.ui.theme.AppPalette.accent
+                                else com.example.ui.theme.AppPalette.line
+                            )
                     )
-                    if (i < 4) Spacer(modifier = Modifier.width(6.dp))
+                    if (i < 4) Spacer(modifier = Modifier.width(5.dp))
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    "SESSION $currentSession / 4",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp,
-                    color = FocusTextGray
+                    text = "SESSION $currentSession OF 4",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = com.example.ui.theme.AppPalette.muted
                 )
             }
 
-            // ---------- 4. TIMER ----------
-            val ringAccent = if (isBreakSession) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // ---------- 4. HERO TIMER STAGE ----------
+            val auraTransition = rememberInfiniteTransition(label = "timer_aura_pulse")
+            val auraScale by auraTransition.animateFloat(
+                initialValue = 1f,
+                targetValue = if (isRunning && !isPaused) 1.035f else 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "aura_scale"
+            )
+            val smoothProgress by animateFloatAsState(
+                targetValue = progress,
+                animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
+                label = "timer_ring_progress"
+            )
+
             Box(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = com.example.ui.theme.AppSpacing.screenHorizontal),
+                modifier = Modifier.size(276.dp),
                 contentAlignment = Alignment.Center
             ) {
                 com.example.ui.theme.ConcentricAura(
-                    modifier = Modifier.size(300.dp),
+                    modifier = Modifier
+                        .size(276.dp)
+                        .graphicsLayer {
+                            scaleX = auraScale
+                            scaleY = auraScale
+                        },
                     ringCount = 3,
                     ringColor = com.example.ui.theme.AppPalette.line,
-                    innerRadiusFraction = 0.36f,
-                    stepRadiusFraction = 0.08f,
-                    alphaStep = 0.14f
+                    innerRadiusFraction = 0.39f,
+                    stepRadiusFraction = 0.065f,
+                    alphaStep = 0.16f
                 )
                 Box(
-                    modifier = Modifier.size(250.dp),
+                    modifier = Modifier.size(236.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     PremiumTimerRing(
-                        progress = progress,
+                        progress = smoothProgress,
                         isBreak = isBreakSession,
                         modifier = Modifier.fillMaxSize()
                     )
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Calm status pill
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                .background(
+                                    when {
+                                        isBreakSession || isPaused -> com.example.ui.theme.AppPalette.warningSoft
+                                        isRunning -> com.example.ui.theme.AppPalette.accentSoft
+                                        else -> com.example.ui.theme.AppPalette.canvasAlt
+                                    }
+                                )
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(if (isBreakSession) com.example.ui.theme.AppPalette.warning else com.example.ui.theme.AppPalette.signal)
+                                    .background(liveDotColor)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (isBreakSession) "BREAK" else statusLabel,
+                                text = liveStatusText,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = FocusTextGray
+                                color = when {
+                                    isBreakSession || isPaused -> com.example.ui.theme.AppPalette.warning
+                                    isRunning -> com.example.ui.theme.AppPalette.accentDeep
+                                    else -> com.example.ui.theme.AppPalette.inkSoft
+                                }
                             )
                         }
+
                         Spacer(modifier = Modifier.height(14.dp))
 
                         val remainingMs = (focusMs - elapsedMs).coerceAtLeast(0L)
                         val minsLeft = (remainingMs / 1000) / 60
                         val secsLeft = (remainingMs / 1000) % 60
                         Text(
-                            String.format("%02d:%02d", minsLeft, secsLeft),
+                            text = String.format("%02d:%02d", minsLeft, secsLeft),
                             fontFamily = com.example.ui.theme.Fraunces,
                             fontWeight = FontWeight.Light,
                             fontSize = 60.sp,
@@ -757,58 +837,92 @@ fun TimerScreen(
                             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum")
                         )
 
+                        Spacer(modifier = Modifier.height(6.dp))
+
                         val elapsedM = (elapsedMs / 1000) / 60
                         val elapsedS = (elapsedMs / 1000) % 60
                         Text(
                             text = String.format("Elapsed %02d:%02d", elapsedM, elapsedS),
                             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                            color = FocusTextGray,
+                            color = com.example.ui.theme.AppPalette.muted,
                             modifier = Modifier.testTag("timer_elapsed_text")
                         )
 
-                        Spacer(modifier = Modifier.height(12.dp))
-                        val focusContext = when {
-                            isBreakSession -> "Break"
-                            currentSubjectName.isNotEmpty() && currentChapterName.isNotEmpty() -> "$currentSubjectName • $currentChapterName"
-                            else -> "No chapter selected"
-                        }
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            focusContext,
-                            fontSize = 11.sp,
-                            color = FocusTextGray,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 28.dp)
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            "$focusDurationMins min session",
-                            fontSize = 10.5.sp,
-                            color = FocusTextGray
+                            text = "$focusDurationMins min target",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = com.example.ui.theme.AppPalette.mutedLight
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            // ---------- 5. QUICK DURATION PRESETS (visible above fold before starting) ----------
+            AnimatedVisibility(
+                visible = !isRunning && !isPaused && !isBreakSession,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(15, 25, 45, 60, 90).forEach { mins ->
+                        val isSelected = mins == focusDurationMins
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                                .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.pill))
+                                .background(
+                                    if (isSelected) com.example.ui.theme.AppPalette.ink
+                                    else com.example.ui.theme.AppPalette.surface
+                                )
+                                .border(
+                                    com.example.ui.theme.AppBorder.hairline,
+                                    if (isSelected) com.example.ui.theme.AppPalette.ink
+                                    else com.example.ui.theme.AppPalette.line,
+                                    RoundedCornerShape(com.example.ui.theme.AppRadius.pill)
+                                )
+                                .clickable { updateActiveDuration(mins) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${mins}m",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                color = if (isSelected) com.example.ui.theme.AppPalette.surface else com.example.ui.theme.AppPalette.inkSoft,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
 
+            Spacer(modifier = Modifier.height(26.dp))
+
+            // ---------- 6. PRIMARY CONTROLS ----------
             Row(
-                horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val hasChapterSelected = currentChapterId.isNotEmpty() || effectiveTopicId.isNotEmpty()
                 val controlsEnabled = hasChapterSelected && !isSavingCompletion
 
-                // Stop
+                // Stop / Back
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val stopClickable = !isSavingCompletion
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
+                            .size(56.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .background(com.example.ui.theme.AppPalette.surface)
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, CircleShape)
                             .clickable(enabled = stopClickable) {
                                 if (elapsedMs > 0 || isRunning || isPaused) showStopDialog = true else navController.popBackStack()
                             }
@@ -816,31 +930,33 @@ fun TimerScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Default.Stop,
+                            imageVector = if (isSessionActive) Icons.Default.Stop else Icons.Default.ArrowBack,
                             contentDescription = "Stop",
-                            tint = if (stopClickable) FocusTextDark else FocusTextGray,
-                            modifier = Modifier.size(20.dp)
+                            tint = if (stopClickable) com.example.ui.theme.AppPalette.ink else com.example.ui.theme.AppPalette.mutedLight,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Stop",
-                        fontSize = 11.sp,
-                        color = FocusTextGray,
-                        fontWeight = FontWeight.Medium
+                        text = if (isSessionActive) "End" else "Back",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = com.example.ui.theme.AppPalette.muted
                     )
                 }
 
-                Spacer(modifier = Modifier.width(32.dp))
+                Spacer(modifier = Modifier.width(30.dp))
 
-                // Play / Pause
+                // Play / Pause primary CTA (never looks dead/broken when chapter is unselected)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val startEnabled = controlsEnabled
+                    val primaryBg = when {
+                        isRunning && !isPaused -> com.example.ui.theme.AppPalette.accent
+                        else -> com.example.ui.theme.AppPalette.ink
+                    }
                     Box(
                         modifier = Modifier
-                            .size(76.dp)
+                            .size(80.dp)
                             .clip(CircleShape)
-                            .background(if (startEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+                            .background(primaryBg)
                             .clickable(enabled = !isSavingCompletion) {
                                 if (!hasChapterSelected) {
                                     showTopicSelectionSheet = true
@@ -862,37 +978,41 @@ fun TimerScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            if (isRunning && !isPaused) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            imageVector = when {
+                                !hasChapterSelected -> Icons.Outlined.MenuBook
+                                isRunning && !isPaused -> Icons.Default.Pause
+                                else -> Icons.Default.PlayArrow
+                            },
                             contentDescription = if (isRunning && !isPaused) "Pause" else "Start or Resume",
-                            tint = if (startEnabled) MaterialTheme.colorScheme.onPrimary else FocusTextGray,
-                            modifier = Modifier.size(32.dp)
+                            tint = com.example.ui.theme.AppPalette.surface,
+                            modifier = Modifier.size(if (!hasChapterSelected) 28.dp else 36.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        when {
+                        text = when {
+                            !hasChapterSelected -> "Pick Chapter"
                             isRunning && !isPaused -> "Pause"
                             isPaused || elapsedMs > 0 -> "Resume"
                             else -> "Start"
                         },
-                        fontSize = 11.sp,
-                        color = FocusTextGray,
-                        fontWeight = FontWeight.Medium
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = com.example.ui.theme.AppPalette.ink
                     )
                 }
 
-                Spacer(modifier = Modifier.width(32.dp))
+                Spacer(modifier = Modifier.width(30.dp))
 
                 // Skip
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val skipClickable = controlsEnabled
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
+                            .size(56.dp)
                             .clip(CircleShape)
                             .alpha(if (skipClickable) 1f else 0.45f)
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            .background(com.example.ui.theme.AppPalette.surface)
+                            .border(com.example.ui.theme.AppBorder.hairline, com.example.ui.theme.AppPalette.line, CircleShape)
                             .clickable(enabled = skipClickable) {
                                 viewModel.skipSession(
                                     chapterId = currentChapterId,
@@ -907,65 +1027,41 @@ fun TimerScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Default.SkipNext,
+                            imageVector = Icons.Default.SkipNext,
                             contentDescription = "Skip",
-                            tint = if (skipClickable) FocusTextDark else FocusTextGray,
-                            modifier = Modifier.size(20.dp)
+                            tint = if (skipClickable) com.example.ui.theme.AppPalette.ink else com.example.ui.theme.AppPalette.muted,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Skip",
-                        fontSize = 11.sp,
-                        color = FocusTextGray,
-                        fontWeight = FontWeight.Medium
+                        text = "Skip",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = com.example.ui.theme.AppPalette.muted
                     )
                 }
             }
 
-            // ---------- 5. SESSION LENGTH ----------
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 26.dp)) {
-                SectionKicker("SESSION LENGTH")
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(15, 25, 45, 60, 90).forEach { mins ->
-                        val isSelected = mins == focusDurationMins
-                        val presetEnabled = !isRunning && !isPaused && !isBreakSession
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .alpha(if (presetEnabled) 1f else 0.4f)
-                                .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                .border(
-                                    1.dp,
-                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
-                                    RoundedCornerShape(10.dp)
-                                )
-                                .clickable(enabled = presetEnabled) { updateActiveDuration(mins) }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                "${mins}m",
-                                fontSize = 12.sp,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else FocusTextGray
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // ---------- 7. PREMIUM CONTROLS (logic & testTags unchanged) ----------
+            // ---------- 7. STOP DIALOG (logic & testTags unchanged) ----------
             if (showStopDialog) {
                 AlertDialog(
+                    containerColor = com.example.ui.theme.AppPalette.surface,
+                    shape = RoundedCornerShape(com.example.ui.theme.AppRadius.card),
                     onDismissRequest = { showStopDialog = false },
-                    title = { Text("End Study Session?") },
-                    text = { Text("Would you like to save and complete this revision session, or discard it without changing your revision count?") },
+                    title = {
+                        Text(
+                            "End Study Session?",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = com.example.ui.theme.AppPalette.ink
+                        )
+                    },
+                    text = {
+                        Text(
+                            "Would you like to save and complete this revision session, or discard it without changing your revision count?",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = com.example.ui.theme.AppPalette.muted
+                        )
+                    },
                     confirmButton = {
                         TextButton(
                             enabled = !isSavingCompletion,
@@ -1005,7 +1101,7 @@ fun TimerScreen(
                             },
                             modifier = Modifier.testTag("confirm_complete_session_button")
                         ) {
-                            Text("Complete & Save", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                            Text("Complete & Save", color = com.example.ui.theme.AppPalette.accent, fontWeight = FontWeight.SemiBold)
                         }
                     },
                     dismissButton = {
@@ -1018,60 +1114,19 @@ fun TimerScreen(
                                 },
                                 modifier = Modifier.testTag("discard_session_button")
                             ) {
-                                Text("Discard", color = Color.Red)
+                                Text("Discard", color = com.example.ui.theme.AppPalette.danger)
                             }
                             TextButton(onClick = { showStopDialog = false }) {
-                                Text("Cancel", color = FocusTextGray)
+                                Text("Cancel", color = com.example.ui.theme.AppPalette.muted)
                             }
                         }
                     }
                 )
             }
 
-
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // ---------- 7. AMBIENT SOUND ----------
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-                    .clickable { showAmbientSoundSheet = true }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Outlined.MusicNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Ambient sound", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = FocusTextDark)
-                    Text(
-                        if (settings.ambientSound == "None" || !settings.soundEnabled) "Off" else settings.ambientSound,
-                        fontSize = 11.sp,
-                        color = FocusTextGray
-                    )
-                }
-                Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = FocusTextGray, modifier = Modifier.size(16.dp))
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // ---------- 9. ROTATING FOCUS TIP (new premium feature) ----------
-            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                FocusTipCard()
-            }
-
-            // ---------- 10. COMPLETE & SAVE (unchanged logic) ----------
+            // ---------- 8. COMPLETE & SAVE BUTTON (topic-linked sessions) ----------
             if (effectiveTopicId.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(22.dp))
                 Button(
                     onClick = {
                         if (isSavingCompletion) return@Button
@@ -1105,81 +1160,201 @@ fun TimerScreen(
                     enabled = !isSavingCompletion,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .height(50.dp)
+                        .height(52.dp)
                         .testTag("complete_session_button"),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(com.example.ui.theme.AppRadius.button),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                        containerColor = com.example.ui.theme.AppPalette.accent,
+                        contentColor = com.example.ui.theme.AppPalette.surface
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (isSavingCompletion) "Saving..." else "Complete & save",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             }
 
-            // ---------- 12. TODAY'S SUMMARY ----------
-            Spacer(modifier = Modifier.height(24.dp))
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // ---------- 9. AMBIENT SOUND STRIP ----------
+            com.example.ui.theme.AppSurfaceCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(com.example.ui.theme.AppRadius.cardCompact))
+                    .clickable { showAmbientSoundSheet = true },
+                cornerRadius = com.example.ui.theme.AppRadius.cardCompact,
+                containerColor = com.example.ui.theme.AppPalette.surface,
+                borderColor = com.example.ui.theme.AppPalette.line
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    com.example.ui.theme.AppIconBadge(
+                        icon = if (isAmbientActive) Icons.Outlined.MusicNote else Icons.Default.VolumeOff,
+                        tint = if (isAmbientActive) com.example.ui.theme.AppPalette.accent else com.example.ui.theme.AppPalette.inkSoft,
+                        backgroundColor = if (isAmbientActive) com.example.ui.theme.AppPalette.accentSoft else com.example.ui.theme.AppPalette.canvasAlt,
+                        size = 38.dp,
+                        iconSize = 18.dp,
+                        cornerRadius = 11.dp
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Ambient sound",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = com.example.ui.theme.AppPalette.ink
+                        )
+                        Text(
+                            text = if (!isAmbientActive) "Off · Silent studio" else settings.ambientSound,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = com.example.ui.theme.AppPalette.muted
+                        )
+                    }
+                    Text(
+                        text = if (isAmbientActive) "Change" else "On",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = com.example.ui.theme.AppPalette.accent
+                    )
+                    Spacer(modifier = Modifier.width(2.dp))
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = com.example.ui.theme.AppPalette.mutedLight,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            // ---------- 10. TODAY'S PROGRESS (clean 2x2 hairline grid) ----------
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Today", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = FocusTextDark)
-                        Text("Your progress at a glance", fontSize = 11.sp, color = FocusTextGray)
-                    }
+                    com.example.ui.theme.Eyebrow(text = "Today", color = com.example.ui.theme.AppPalette.muted)
                     Row(
-                        modifier = Modifier.clickable { navController.navigate(AnalyticsRoute) { popUpTo(DashboardRoute) } },
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { navController.navigate(AnalyticsRoute) { popUpTo(DashboardRoute) } }
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Details", color = MaterialTheme.colorScheme.primary, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                        Text(
+                            text = "Details",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = com.example.ui.theme.AppPalette.accent
+                        )
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = com.example.ui.theme.AppPalette.accent,
+                            modifier = Modifier.size(15.dp)
+                        )
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Card(
+
+                com.example.ui.theme.AppSurfaceCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    cornerRadius = com.example.ui.theme.AppRadius.cardCompact,
+                    containerColor = com.example.ui.theme.AppPalette.surface,
+                    borderColor = com.example.ui.theme.AppPalette.line
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
                     ) {
-                        SummaryColumnItem("Study time", todayStudyTimeStr)
-                        Box(modifier = Modifier.width(1.dp).height(26.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        SummaryColumnItem("Sessions", "$focusSessionsToday")
-                        Box(modifier = Modifier.width(1.dp).height(26.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        SummaryColumnItem("Chapters", "$chaptersCompletedToday")
-                        Box(modifier = Modifier.width(1.dp).height(26.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        SummaryColumnItem("Accuracy", accuracyValue)
+                        SummaryColumnItem(
+                            title = "Study time",
+                            value = todayStudyTimeStr,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(com.example.ui.theme.AppBorder.hairline)
+                                .fillMaxHeight()
+                                .background(com.example.ui.theme.AppPalette.lineSoft)
+                        )
+                        SummaryColumnItem(
+                            title = "Sessions",
+                            value = "$focusSessionsToday",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    com.example.ui.theme.Hairline(color = com.example.ui.theme.AppPalette.lineSoft)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
+                    ) {
+                        SummaryColumnItem(
+                            title = "Chapters",
+                            value = "$chaptersCompletedToday",
+                            modifier = Modifier.weight(1f)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(com.example.ui.theme.AppBorder.hairline)
+                                .fillMaxHeight()
+                                .background(com.example.ui.theme.AppPalette.lineSoft)
+                        )
+                        SummaryColumnItem(
+                            title = "Accuracy",
+                            value = accuracyValue,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // ---------- 11. ROTATING FOCUS TIP ----------
+            FocusTipCard()
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
 
 @Composable
-fun SummaryColumnItem(title: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Text(value, fontSize = 17.sp, color = FocusTextDark, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(title, fontSize = 10.sp, color = FocusTextGray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun SummaryColumnItem(title: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        horizontalAlignment = Alignment.Start,
+        modifier = modifier.padding(horizontal = 18.dp, vertical = 16.dp)
+    ) {
+        Text(
+            text = value,
+            fontFamily = com.example.ui.theme.Fraunces,
+            fontWeight = FontWeight.Medium,
+            fontSize = 22.sp,
+            lineHeight = 25.sp,
+            letterSpacing = (-0.4).sp,
+            color = com.example.ui.theme.AppPalette.ink,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodySmall,
+            color = com.example.ui.theme.AppPalette.muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -1529,19 +1704,21 @@ fun AmbientSoundBottomSheet(
    Pure UI building blocks — no new data sources, no changes to timer logic.
    ============================================================================ */
 
-/** Minimal timer ring — one accent, thin stroke, no decoration. */
+/** Minimal watchmaker timer ring — hairline track, smooth accent arc, crisp leading tip dot. */
 @Composable
 private fun PremiumTimerRing(
     progress: Float,
     isBreak: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val accent = if (isBreak) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    val accent = if (isBreak) com.example.ui.theme.AppPalette.warning else com.example.ui.theme.AppPalette.accent
+    val trackColor = com.example.ui.theme.AppPalette.line
+    val surfaceColor = com.example.ui.theme.AppPalette.surface
     Canvas(modifier = modifier) {
-        val stroke = 6.dp.toPx()
-        val radius = (size.minDimension - stroke) / 2f
-        val arcTopLeft = Offset(size.width / 2f - radius, size.height / 2f - radius)
+        val stroke = 7.dp.toPx()
+        val radius = (size.minDimension - stroke - 4.dp.toPx()) / 2f
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val arcTopLeft = Offset(center.x - radius, center.y - radius)
         val arcSize = Size(radius * 2f, radius * 2f)
 
         drawArc(
@@ -1554,7 +1731,8 @@ private fun PremiumTimerRing(
             style = Stroke(width = stroke)
         )
 
-        val sweep = 360f * progress.coerceIn(0f, 1f)
+        val clamped = progress.coerceIn(0f, 1f)
+        val sweep = 360f * clamped
         if (sweep > 0.5f) {
             drawArc(
                 color = accent,
@@ -1565,11 +1743,26 @@ private fun PremiumTimerRing(
                 size = arcSize,
                 style = Stroke(width = stroke, cap = StrokeCap.Round)
             )
+
+            // Crisp tip marker dot on the leading edge of the progress arc
+            val angleRad = Math.toRadians((-90f + sweep).toDouble())
+            val tipX = center.x + (radius * kotlin.math.cos(angleRad)).toFloat()
+            val tipY = center.y + (radius * kotlin.math.sin(angleRad)).toFloat()
+            drawCircle(
+                color = surfaceColor,
+                radius = stroke * 0.85f,
+                center = Offset(tipX, tipY)
+            )
+            drawCircle(
+                color = accent,
+                radius = stroke * 0.55f,
+                center = Offset(tipX, tipY)
+            )
         }
     }
 }
 
-/** Minimal segmented chip used by the mode selector. */
+/** Crisp white active capsule inside the soft linen segmented mode bar. */
 @Composable
 private fun ModePill(
     label: String,
@@ -1577,42 +1770,43 @@ private fun ModePill(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val pillShape = RoundedCornerShape(com.example.ui.theme.AppRadius.pill)
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .alpha(if (enabled) 1f else 0.4f)
-            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .clip(pillShape)
+            .alpha(if (enabled || selected) 1f else 0.55f)
+            .background(if (selected) com.example.ui.theme.AppPalette.surface else Color.Transparent)
             .border(
-                width = 1.dp,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(10.dp)
+                width = com.example.ui.theme.AppBorder.hairline,
+                color = if (selected) com.example.ui.theme.AppPalette.line else Color.Transparent,
+                shape = pillShape
             )
             .clickable(enabled = enabled) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .padding(horizontal = 15.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
-            label,
-            fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else FocusTextGray
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                fontSize = 12.sp
+            ),
+            color = if (selected) com.example.ui.theme.AppPalette.ink else com.example.ui.theme.AppPalette.inkSoft,
+            maxLines = 1
         )
     }
 }
 
-/** Small uppercase section label used across the new timer screen. */
+/** Small uppercase section label used across the timer screen. */
 @Composable
 private fun SectionKicker(text: String) {
-    Text(
+    com.example.ui.theme.Eyebrow(
         text = text,
-        fontSize = 10.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.3.sp,
-        color = MaterialTheme.colorScheme.primary
+        color = com.example.ui.theme.AppPalette.muted
     )
 }
 
-/** Rotating motivation card — purely visual, auto-advances every 7 seconds. */
+/** Editorial rotating focus tip card — auto-advances every 7 seconds. */
 @Composable
 private fun FocusTipCard() {
     val tips = listOf(
@@ -1629,34 +1823,30 @@ private fun FocusTipCard() {
             index = (index + 1) % tips.size
         }
     }
-    Card(
+    com.example.ui.theme.AppSurfaceCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        cornerRadius = com.example.ui.theme.AppRadius.cardCompact,
+        containerColor = com.example.ui.theme.AppPalette.surface,
+        borderColor = com.example.ui.theme.AppPalette.line
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(
-                "FOCUS TIP",
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.2.sp,
-                color = MaterialTheme.colorScheme.primary
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            com.example.ui.theme.Eyebrow(
+                text = "Focus Note",
+                color = com.example.ui.theme.AppPalette.muted
             )
             Spacer(modifier = Modifier.height(6.dp))
             AnimatedContent(
                 targetState = index,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(220)) },
                 label = "focus_tip"
             ) { idx ->
                 Text(
-                    text = tips[idx],
-                    fontSize = 12.5.sp,
-                    color = FocusTextDark,
-                    lineHeight = 19.sp
+                    text = "“${tips[idx]}”",
+                    style = com.example.ui.theme.EditorialQuoteStyle,
+                    color = com.example.ui.theme.AppPalette.inkSoft
                 )
             }
         }
     }
 }
+
