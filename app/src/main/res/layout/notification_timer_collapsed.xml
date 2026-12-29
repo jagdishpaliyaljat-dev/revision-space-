@@ -1,76 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="64dp"
-    android:background="#FFFFFF"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:background="@android:color/transparent"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:paddingStart="2dp"
+    android:paddingEnd="2dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
-    <ImageView
-        android:id="@+id/app_logo"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="8dp"
-        android:src="@drawable/ic_stat_revision"
-        android:background="@drawable/circle_bg"
-        android:padding="8dp"/>
-
+    <!-- Left: Live indicator + single-line title + slim pill progress bar -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="16dp"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/text_title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="REVISION SPACE"
-            android:textColor="#1E293B"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/text_time"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="24:15 remaining"
-            android:textColor="#3B82F6"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/status_dot"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:contentDescription="@null"
+                android:src="@drawable/notif_dot_signal" />
+
+            <TextView
+                android:id="@+id/text_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Focus Session"
+                android:textColor="@color/alabaster_ink"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <ProgressBar
             android:id="@+id/progress_bar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="4dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="7dp"
             android:max="100"
-            android:progressDrawable="@drawable/custom_progress_drawable"
-            android:progress="60" />
+            android:progress="0"
+            android:progressDrawable="@drawable/custom_progress_drawable" />
 
+        <ProgressBar
+            android:id="@+id/progress_bar_break"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="7dp"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/custom_progress_drawable_break"
+            android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Hero countdown timer (tabular numerals prevent horizontal jitter) -->
+    <TextView
+        android:id="@+id/text_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:fontFamily="monospace"
+        android:fontFeatureSettings="tnum"
+        android:includeFontPadding="false"
+        android:letterSpacing="-0.02"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:text="25:00"
+        android:textColor="@color/alabaster_accent"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- Primary circular Pause / Resume button -->
     <ImageButton
         android:id="@+id/btn_pause_resume"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="8dp"
-        android:background="@android:color/transparent"
-        android:src="@android:drawable/ic_media_pause"
-        app:tint="#3B82F6" />
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/circle_bg_primary"
+        android:contentDescription="Pause or resume timer"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_notif_pause" />
 
+    <!-- Secondary soft circular Stop / Skip button -->
     <ImageButton
         android:id="@+id/btn_stop"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:background="@android:color/transparent"
-        android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="#EF4444" />
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/notif_circle_danger_soft"
+        android:contentDescription="Stop timer"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_notif_stop" />
 
 </LinearLayout>

@@ -2,16 +2,16 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <corners android:radius="4dp" />
-            <solid android:color="#E2E8F0" />
+            <corners android:radius="99dp" />
+            <solid android:color="@color/alabaster_line" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
-        <clip>
+        <scale android:scaleWidth="100%">
             <shape android:shape="rectangle">
-                <corners android:radius="4dp" />
-                <solid android:color="#3B82F6" />
+                <corners android:radius="99dp" />
+                <solid android:color="@color/alabaster_accent" />
             </shape>
-        </clip>
+        </scale>
     </item>
 </layer-list>

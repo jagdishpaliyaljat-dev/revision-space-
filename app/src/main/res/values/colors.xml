@@ -5,8 +5,19 @@
     <color name="alabaster_canvas_alt">#FFF1EFEA</color>
     <color name="alabaster_line">#FFE8E5DF</color>
     <color name="alabaster_ink">#FF111110</color>
+    <color name="alabaster_ink_soft">#FF4A4A46</color>
+    <color name="alabaster_muted">#FF7D7C76</color>
+    <color name="alabaster_muted_light">#FFAAA8A1</color>
     <color name="alabaster_accent">#FF0E5A46</color>
     <color name="alabaster_accent_soft">#FFEAF2EF</color>
+    <color name="alabaster_accent_deep">#FF093E30</color>
+    <color name="alabaster_signal">#FF1F8A68</color>
+    <color name="alabaster_danger">#FFB8422B</color>
+    <color name="alabaster_danger_soft">#FFFCEEEB</color>
+    <color name="alabaster_danger_border">#FFF5D5CF</color>
+    <color name="alabaster_warning">#FF9E6312</color>
+    <color name="alabaster_warning_soft">#FFFBF2E1</color>
+    <color name="alabaster_warning_border">#FFF0DDB6</color>
     <color name="black">#FF111110</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

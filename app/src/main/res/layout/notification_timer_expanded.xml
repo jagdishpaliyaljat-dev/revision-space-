@@ -1,124 +1,263 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="120dp"
-    android:background="#FFFFFF"
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingStart="2dp"
+    android:paddingEnd="2dp"
+    android:paddingTop="2dp"
+    android:paddingBottom="4dp">
 
+    <!-- Header row: Status badge + title/subject on left, hero countdown on right -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-        
-        <ImageView
-            android:id="@+id/app_logo"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@drawable/ic_stat_revision"
-            android:background="@drawable/circle_bg"
-            android:padding="8dp"/>
-            
-         <LinearLayout
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_marginStart="12dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:orientation="vertical">
+
+            <!-- Eyebrow status pill -->
+            <LinearLayout
+                android:id="@+id/badge_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/notif_badge_accent_soft"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp">
+
+                <ImageView
+                    android:id="@+id/status_dot"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/notif_dot_signal" />
+
+                <TextView
+                    android:id="@+id/text_status_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.06"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="DEEP FOCUS"
+                    android:textColor="@color/alabaster_accent_deep"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/text_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="REVISION SPACE"
-                android:textColor="#1E293B"
-                android:textSize="12sp"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Focus Session"
+                android:textColor="@color/alabaster_ink"
+                android:textSize="16sp"
                 android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/text_subject"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Focusing: Rajasthan GK"
-                android:textColor="#64748B"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Stay locked in"
+                android:textColor="@color/alabaster_muted"
                 android:textSize="12sp" />
-         </LinearLayout>
+        </LinearLayout>
 
-         <LinearLayout
+        <!-- Right: Editorial hero countdown -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="end">
-             <TextView
+            android:layout_marginStart="12dp"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
                 android:id="@+id/text_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="24:15"
-                android:textColor="#3B82F6"
-                android:textSize="20sp"
+                android:fontFamily="monospace"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.03"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="25:00"
+                android:textColor="@color/alabaster_accent"
+                android:textSize="28sp"
                 android:textStyle="bold" />
-              <TextView
+
+            <TextView
+                android:id="@+id/text_time_caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="remaining"
-                android:textColor="#94A3B8"
-                android:textSize="10sp" />
-         </LinearLayout>
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="REMAINING"
+                android:textColor="@color/alabaster_muted"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-    
+
+    <!-- Progress row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:layout_marginTop="12dp"
-        android:gravity="center_vertical">
-        
-         <ProgressBar
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ProgressBar
             android:id="@+id/progress_bar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="0dp"
-            android:layout_weight="1"
             android:layout_height="6dp"
+            android:layout_weight="1"
             android:max="100"
-            android:progressDrawable="@drawable/custom_progress_drawable"
-            android:progress="60" />
+            android:progress="0"
+            android:progressDrawable="@drawable/custom_progress_drawable" />
 
-         <TextView
+        <ProgressBar
+            android:id="@+id/progress_bar_break"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_weight="1"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/custom_progress_drawable_break"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/text_progress_percent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="60%"
-            android:textColor="#64748B"
-            android:textSize="10sp" />
+            android:layout_marginStart="10dp"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:minWidth="28dp"
+            android:gravity="end"
+            android:text="0%"
+            android:textColor="@color/alabaster_ink_soft"
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Action pill row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:layout_marginTop="12dp"
-        android:gravity="end">
-        
-         <Button
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/text_footer_hint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:text="Tap to open Focus Studio"
+            android:textColor="@color/alabaster_muted_light"
+            android:textSize="11sp" />
+
+        <!-- Secondary pill: Give Up / Skip -->
+        <LinearLayout
             android:id="@+id/btn_give_up"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:text="Give Up"
-            android:textColor="#EF4444"
-            android:background="@android:color/transparent"
-            android:textSize="12sp"
-            android:paddingHorizontal="16dp"/>
-            
-          <ImageButton
-            android:id="@+id/btn_pause_resume"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:layout_marginStart="8dp"
-            android:background="@drawable/circle_bg_primary"
-            android:src="@android:drawable/ic_media_pause"
-            app:tint="#FFFFFF" />
+            android:background="@drawable/notif_pill_danger_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="14dp">
 
+            <ImageView
+                android:id="@+id/icon_give_up"
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_notif_stop" />
+
+            <TextView
+                android:id="@+id/text_give_up"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Give Up"
+                android:textColor="@color/alabaster_danger"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Primary pill: Pause / Resume -->
+        <LinearLayout
+            android:id="@+id/btn_pause_resume"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/notif_pill_accent"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="13dp"
+            android:paddingEnd="15dp">
+
+            <ImageView
+                android:id="@+id/icon_pause_resume"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_notif_pause" />
+
+            <TextView
+                android:id="@+id/text_pause_resume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Pause"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>

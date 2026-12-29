@@ -18,6 +18,7 @@ import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
 import com.example.data.FocusSettings
@@ -403,7 +404,7 @@ class FocusTimerService : Service() {
         Companion.isRunning.value = false
         Companion.isPaused.value = true
         saveState()
-        updateNotification(pausedRemainingMs)
+        updateNotification(pausedRemainingMs, force = true)
         releaseWakeLock()
     }
 
@@ -416,7 +417,7 @@ class FocusTimerService : Service() {
         Companion.isPaused.value = false
         acquireWakeLock()
         saveState()
-        updateNotification(pausedRemainingMs)
+        updateNotification(pausedRemainingMs, force = true)
         resumeTimerLoop()
     }
 
@@ -556,11 +557,16 @@ class FocusTimerService : Service() {
             this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
+        val accentColor = ContextCompat.getColor(
+            this,
+            if (isBreak) R.color.alabaster_warning else R.color.alabaster_accent
+        )
         val b = NotificationCompat.Builder(this, channelId)
             .setContentTitle(titleText)
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             .setSmallIcon(R.drawable.ic_stat_revision)
+            .setColor(accentColor)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(true)
@@ -597,7 +603,7 @@ class FocusTimerService : Service() {
     }
 
     private fun formatTime(ms: Long): String {
-        val totalSecs = ms / 1000
+        val totalSecs = ms.coerceAtLeast(0L) / 1000
         val m = totalSecs / 60
         val s = totalSecs % 60
         return String.format("%02d:%02d", m, s)
@@ -610,59 +616,149 @@ class FocusTimerService : Service() {
         val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val collapsedView = RemoteViews(packageName, R.layout.notification_timer_collapsed)
         val expandedView = RemoteViews(packageName, R.layout.notification_timer_expanded)
-        
-        val timeStr = formatTime(remainingMs)
-        val progressPercent = if (totalDurationMs > 0) ((totalDurationMs - remainingMs).toFloat() / totalDurationMs * 100).toInt() else 0
-        
+
+        val safeRemainingMs = remainingMs.coerceAtLeast(0L)
+        val timeStr = formatTime(safeRemainingMs)
+        val progressPercent = if (totalDurationMs > 0) {
+            (((totalDurationMs - safeRemainingMs).toFloat() / totalDurationMs) * 100f)
+                .toInt()
+                .coerceIn(0, 100)
+        } else 0
+
+        val isBreak = currentSessionType.value == "Break"
+        val displayTitle = sessionTitle.ifBlank {
+            if (isBreak) "Short Break" else "Focus Session"
+        }
+        val displaySubtitle = subjectName.ifBlank {
+            if (isBreak) "Recharge before next session" else "Stay locked in"
+        }
+
+        val accentColor = ContextCompat.getColor(
+            this,
+            if (isBreak) R.color.alabaster_warning else R.color.alabaster_accent
+        )
+        val accentDeepColor = ContextCompat.getColor(
+            this,
+            if (isBreak) R.color.alabaster_warning else R.color.alabaster_accent_deep
+        )
+        val mutedColor = ContextCompat.getColor(this, R.color.alabaster_ink_soft)
+        val dangerColor = ContextCompat.getColor(this, R.color.alabaster_danger)
+
+        val statusDotRes = when {
+            isPaused -> R.drawable.notif_dot_muted
+            isBreak -> R.drawable.notif_dot_warning
+            else -> R.drawable.notif_dot_signal
+        }
+        val badgeBgRes = when {
+            isPaused -> R.drawable.notif_badge_muted_soft
+            isBreak -> R.drawable.notif_badge_warning_soft
+            else -> R.drawable.notif_badge_accent_soft
+        }
+        val badgeText = when {
+            isPaused -> "PAUSED"
+            isBreak -> "BREAK TIME"
+            else -> "DEEP FOCUS"
+        }
+        val badgeTextColor = if (isPaused) mutedColor else accentDeepColor
+        val timeColor = if (isPaused) mutedColor else accentColor
+        val captionText = if (isPaused) "PAUSED" else "REMAINING"
+        val footerHint = when {
+            isPaused -> "Paused · tap Resume to continue"
+            isBreak -> "Break · tap to open Focus Studio"
+            else -> "Tap to open Focus Studio"
+        }
+
+        val primaryCircleBgRes = if (isBreak) R.drawable.notif_circle_warning else R.drawable.circle_bg_primary
+        val primaryPillBgRes = if (isBreak) R.drawable.notif_pill_warning else R.drawable.notif_pill_accent
+        val secondaryCircleBgRes = if (isBreak) R.drawable.notif_circle_warning_soft else R.drawable.notif_circle_danger_soft
+        val secondaryPillBgRes = if (isBreak) R.drawable.notif_pill_warning_soft else R.drawable.notif_pill_danger_soft
+        val secondaryIconRes = if (isBreak) R.drawable.ic_notif_skip else R.drawable.ic_notif_stop
+        val secondaryLabel = if (isBreak) "Skip" else "Give Up"
+        val secondaryTextColor = if (isBreak) accentColor else dangerColor
+
+        // ---- Collapsed RemoteViews ----
+        collapsedView.setImageViewResource(R.id.status_dot, statusDotRes)
+        collapsedView.setTextViewText(R.id.text_title, displayTitle)
         collapsedView.setTextViewText(R.id.text_time, timeStr)
-        collapsedView.setTextViewText(R.id.text_title, sessionTitle)
-        collapsedView.setProgressBar(R.id.progress_bar, 100, progressPercent, false)
-        
+        collapsedView.setTextColor(R.id.text_time, timeColor)
+        collapsedView.setInt(R.id.btn_pause_resume, "setBackgroundResource", primaryCircleBgRes)
+        collapsedView.setInt(R.id.btn_stop, "setBackgroundResource", secondaryCircleBgRes)
+        collapsedView.setImageViewResource(R.id.btn_stop, secondaryIconRes)
+        if (isBreak) {
+            collapsedView.setViewVisibility(R.id.progress_bar, android.view.View.GONE)
+            collapsedView.setViewVisibility(R.id.progress_bar_break, android.view.View.VISIBLE)
+            collapsedView.setProgressBar(R.id.progress_bar_break, 100, progressPercent, false)
+        } else {
+            collapsedView.setViewVisibility(R.id.progress_bar, android.view.View.VISIBLE)
+            collapsedView.setViewVisibility(R.id.progress_bar_break, android.view.View.GONE)
+            collapsedView.setProgressBar(R.id.progress_bar, 100, progressPercent, false)
+        }
+
+        // ---- Expanded RemoteViews ----
+        expandedView.setInt(R.id.badge_status, "setBackgroundResource", badgeBgRes)
+        expandedView.setImageViewResource(R.id.status_dot, statusDotRes)
+        expandedView.setTextViewText(R.id.text_status_badge, badgeText)
+        expandedView.setTextColor(R.id.text_status_badge, badgeTextColor)
+        expandedView.setTextViewText(R.id.text_title, displayTitle)
+        expandedView.setTextViewText(R.id.text_subject, displaySubtitle)
         expandedView.setTextViewText(R.id.text_time, timeStr)
-        expandedView.setTextViewText(R.id.text_title, sessionTitle)
-        expandedView.setTextViewText(R.id.text_subject, subjectName)
-        expandedView.setProgressBar(R.id.progress_bar, 100, progressPercent, false)
+        expandedView.setTextColor(R.id.text_time, timeColor)
+        expandedView.setTextViewText(R.id.text_time_caption, captionText)
         expandedView.setTextViewText(R.id.text_progress_percent, "$progressPercent%")
-        
+        expandedView.setTextViewText(R.id.text_footer_hint, footerHint)
+        expandedView.setInt(R.id.btn_pause_resume, "setBackgroundResource", primaryPillBgRes)
+        expandedView.setInt(R.id.btn_give_up, "setBackgroundResource", secondaryPillBgRes)
+        expandedView.setImageViewResource(R.id.icon_give_up, secondaryIconRes)
+        expandedView.setTextViewText(R.id.text_give_up, secondaryLabel)
+        expandedView.setTextColor(R.id.text_give_up, secondaryTextColor)
+        if (isBreak) {
+            expandedView.setViewVisibility(R.id.progress_bar, android.view.View.GONE)
+            expandedView.setViewVisibility(R.id.progress_bar_break, android.view.View.VISIBLE)
+            expandedView.setProgressBar(R.id.progress_bar_break, 100, progressPercent, false)
+        } else {
+            expandedView.setViewVisibility(R.id.progress_bar, android.view.View.VISIBLE)
+            expandedView.setViewVisibility(R.id.progress_bar_break, android.view.View.GONE)
+            expandedView.setProgressBar(R.id.progress_bar, 100, progressPercent, false)
+        }
+
         val pauseIntent = Intent(this, TimerActionReceiver::class.java).apply { action = TimerActionReceiver.ACTION_PAUSE }
         val resumeIntent = Intent(this, TimerActionReceiver::class.java).apply { action = TimerActionReceiver.ACTION_RESUME }
         val stopIntent = Intent(this, TimerActionReceiver::class.java).apply { action = TimerActionReceiver.ACTION_GIVE_UP }
         val skipIntent = Intent(this, TimerActionReceiver::class.java).apply { action = TimerActionReceiver.ACTION_SKIP_BREAK }
-        
+
         val pPause = PendingIntent.getBroadcast(this, 1, pauseIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val pResume = PendingIntent.getBroadcast(this, 2, resumeIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val pStop = PendingIntent.getBroadcast(this, 3, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val pSkip = PendingIntent.getBroadcast(this, 5, skipIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        
-        val isBreak = currentSessionType.value == "Break"
-        
+
         if (isPaused) {
-            collapsedView.setImageViewResource(R.id.btn_pause_resume, android.R.drawable.ic_media_play)
+            collapsedView.setImageViewResource(R.id.btn_pause_resume, R.drawable.ic_notif_play)
             collapsedView.setOnClickPendingIntent(R.id.btn_pause_resume, pResume)
-            expandedView.setImageViewResource(R.id.btn_pause_resume, android.R.drawable.ic_media_play)
+            expandedView.setImageViewResource(R.id.icon_pause_resume, R.drawable.ic_notif_play)
+            expandedView.setTextViewText(R.id.text_pause_resume, "Resume")
             expandedView.setOnClickPendingIntent(R.id.btn_pause_resume, pResume)
         } else {
-            collapsedView.setImageViewResource(R.id.btn_pause_resume, android.R.drawable.ic_media_pause)
+            collapsedView.setImageViewResource(R.id.btn_pause_resume, R.drawable.ic_notif_pause)
             collapsedView.setOnClickPendingIntent(R.id.btn_pause_resume, pPause)
-            expandedView.setImageViewResource(R.id.btn_pause_resume, android.R.drawable.ic_media_pause)
+            expandedView.setImageViewResource(R.id.icon_pause_resume, R.drawable.ic_notif_pause)
+            expandedView.setTextViewText(R.id.text_pause_resume, "Pause")
             expandedView.setOnClickPendingIntent(R.id.btn_pause_resume, pPause)
         }
-        
+
         if (isBreak) {
             collapsedView.setOnClickPendingIntent(R.id.btn_stop, pSkip)
-            expandedView.setOnClickPendingIntent(R.id.btn_stop, pSkip)
             expandedView.setOnClickPendingIntent(R.id.btn_give_up, pSkip)
         } else {
             collapsedView.setOnClickPendingIntent(R.id.btn_stop, pStop)
-            expandedView.setOnClickPendingIntent(R.id.btn_stop, pStop)
             expandedView.setOnClickPendingIntent(R.id.btn_give_up, pStop)
         }
-        
+
         val channelId = if (isBreak) CHANNEL_BREAK else CHANNEL_FOCUS
 
         return try {
             NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_stat_revision)
+                .setColor(accentColor)
                 .setCustomContentView(collapsedView)
                 .setCustomBigContentView(expandedView)
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -675,9 +771,10 @@ class FocusTimerService : Service() {
                 .build()
         } catch (e: Exception) {
             NotificationCompat.Builder(this, channelId)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle(sessionTitle)
-                .setContentText("$subjectName • $timeStr")
+                .setSmallIcon(R.drawable.ic_stat_revision)
+                .setColor(accentColor)
+                .setContentTitle(displayTitle)
+                .setContentText("$displaySubtitle • $timeStr")
                 .setContentIntent(pendingIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -686,14 +783,14 @@ class FocusTimerService : Service() {
         }
     }
 
-    private fun updateNotification(remainingMs: Long) {
+    private fun updateNotification(remainingMs: Long, force: Boolean = false) {
         serviceScope.launch(Dispatchers.Default) {
-            if (!isRunning || isPaused) return@launch
+            if (!force && (!isRunning || isPaused)) return@launch
             try {
                 if (!com.example.notification.NotificationHelper.notificationsAllowed(this@FocusTimerService)) return@launch
                 val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val notification = buildNotification(remainingMs)
-                if (!isRunning || isPaused) return@launch
+                if (!force && (!isRunning || isPaused)) return@launch
                 manager.notify(NOTIFICATION_ID, notification)
             } catch (e: Exception) {}
         }
