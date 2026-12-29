@@ -58,8 +58,8 @@ jobs:
           keytool -list -v -keystore my-upload-key.jks -storepass "$UPLOAD_STORE_PASSWORD" -alias "${UPLOAD_KEY_ALIAS:-upload}" | grep 'SHA1:' | head -1
           echo "=== UPLOAD_SHA1_END ==="
 
-      - name: Build release AAB
-        run: gradle :app:bundleRelease --stacktrace --no-daemon
+      - name: Build release AAB and APK
+        run: gradle :app:bundleRelease :app:assembleRelease --stacktrace --no-daemon
 
       - name: Upload AAB artifact
         if: success()
@@ -67,6 +67,14 @@ jobs:
         with:
           name: smartrevise-release-aab
           path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Upload release APK artifact
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: smartrevise-release-apk
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload build reports on failure
