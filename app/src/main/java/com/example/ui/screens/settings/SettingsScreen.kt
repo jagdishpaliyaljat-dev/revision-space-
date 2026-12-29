@@ -811,6 +811,28 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                 onClick = { showPrivacyDialog = true }
             )
 
+            // Privacy Policy (Web)
+            SettingsItemRow(
+                icon = Icons.Default.Policy,
+                iconBg = MaterialTheme.colorScheme.primaryContainer,
+                iconTint = MaterialTheme.colorScheme.primary,
+                title = "Privacy Policy",
+                subtitle = "View our full online privacy policy",
+                testTag = "settings_privacy_policy_web_item",
+                onClick = { LegalLinks.openUrl(context, LegalLinks.PRIVACY_POLICY_URL) }
+            )
+
+            // Terms & Conditions
+            SettingsItemRow(
+                icon = Icons.Default.Description,
+                iconBg = MaterialTheme.colorScheme.surfaceVariant,
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                title = "Terms & Conditions",
+                subtitle = "Usage terms and service policies",
+                testTag = "settings_terms_item",
+                onClick = { LegalLinks.openUrl(context, LegalLinks.TERMS_URL) }
+            )
+
             // Help & Support
             SettingsItemRow(
                 icon = Icons.Default.HelpOutline,
@@ -831,6 +853,17 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
                 subtitle = "Permanently erase all local study data",
                 testTag = "settings_delete_data_item",
                 onClick = { showDeleteDialog = true }
+            )
+
+            // Delete Account & Cloud Data (Play Store requirement)
+            SettingsItemRow(
+                icon = Icons.Default.PersonRemove,
+                iconBg = MaterialTheme.colorScheme.errorContainer,
+                iconTint = MaterialTheme.colorScheme.error,
+                title = "Delete Account & Cloud Data",
+                subtitle = "Request permanent Firebase account removal",
+                testTag = "settings_delete_account_item",
+                onClick = { LegalLinks.openUrl(context, LegalLinks.DELETE_ACCOUNT_URL) }
             )
 
             // About App
@@ -988,6 +1021,16 @@ fun SettingsScreen(viewModel: RevisionViewModel, navController: NavController) {
             confirmButton = {
                 TextButton(onClick = { showPrivacyDialog = false }) {
                     Text("Got it", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showPrivacyDialog = false
+                        LegalLinks.openUrl(context, LegalLinks.PRIVACY_POLICY_URL)
+                    }
+                ) {
+                    Text("Full Policy", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )

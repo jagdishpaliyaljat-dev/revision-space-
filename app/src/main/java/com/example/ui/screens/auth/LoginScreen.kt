@@ -20,7 +20,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.example.ui.utils.LegalLinks
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -585,12 +587,42 @@ fun LoginScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text(
-                        text = "By continuing you agree to our Terms & Privacy Policy.",
-                        color = AppPalette.mutedLight,
-                        style = MaterialTheme.typography.labelMedium,
-                        textAlign = TextAlign.Center
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "By continuing you agree to our ",
+                            color = AppPalette.mutedLight,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Text(
+                            text = "Terms",
+                            color = AppPalette.accent,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            modifier = Modifier.clickable {
+                                LegalLinks.openUrl(context, LegalLinks.TERMS_URL)
+                            }
+                        )
+                        Text(
+                            text = " & ",
+                            color = AppPalette.mutedLight,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Text(
+                            text = "Privacy Policy",
+                            color = AppPalette.accent,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            modifier = Modifier.clickable {
+                                LegalLinks.openUrl(context, LegalLinks.PRIVACY_POLICY_URL)
+                            }
+                        )
+                        Text(
+                            text = ".",
+                            color = AppPalette.mutedLight,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
                 }
             }
         }
