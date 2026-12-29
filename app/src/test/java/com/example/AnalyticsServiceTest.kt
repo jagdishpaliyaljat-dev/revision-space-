@@ -532,4 +532,256 @@ class AnalyticsServiceTest {
         assertFalse(decreasingResult.first)
         assertEquals("Intervals must be in strictly increasing order (e.g., 1, 3, 7)", decreasingResult.second)
     }
+
+    @Test
+    fun testCompletedRevisionWithUpcomingRevisionStillCounts() {
+        val now = System.currentTimeMillis()
+        val startOfToday = getStartOfDayMs()
+        val topic = TopicWithSubjectAndChapter(
+            topicId = "topic_1",
+            topicName = "Thermodynamics",
+            subjectId = "sub_phys",
+            subjectName = "Physics",
+            examIds = listOf("examA"),
+            status = "Complete",
+            totalRevisions = 1,
+            completedRevisions = 1
+        )
+        val completedRev = Revision(
+            id = "rev_done",
+            topicId = "topic_1",
+            subjectId = "sub_phys",
+            status = "Completed",
+            lastRevisionDateMs = now
+        )
+        val nextScheduledRev = Revision(
+            id = "rev_next",
+            topicId = "topic_1",
+            subjectId = "sub_phys",
+            status = "Upcoming",
+            nextRevisionDateMs = startOfToday + 86400000L * 3
+        )
+        val history = listOf(
+            com.example.data.RevisionHistoryRecord(
+                id = "h1",
+                topicId = "topic_1",
+                topicName = "Thermodynamics",
+                completedDateMs = now,
+                revisionNumber = 1,
+                durationMs = 30L * 60_000L
+            )
+        )
+
+        val metrics = analyticsService.calculateAnalyticsMetrics(
+            allTopics = listOf(topic),
+            activeId = "examA",
+            logs = emptyList(),
+            profile = null,
+            timeFilter = "Overall",
+            revisions = listOf(completedRev, nextScheduledRev),
+            recentHistory = history
+        )
+
+        assertEquals(1, metrics.totalRevisions)
+        assertEquals(100, metrics.productivityScore)
+        assertEquals(100, metrics.retentionRate)
+        assertEquals(1, metrics.recentSessions.size)
+    }
+
+    @Test
+    fun testOverdueRevisionLowersRetentionRate() {
+        val startOfToday = getStartOfDayMs()
+        val topic1 = TopicWithSubjectAndChapter(topicId = "t1", topicName = "Topic 1", examIds = listOf("e1"), totalRevisions = 1)
+        val topic2 = TopicWithSubjectAndChapter(topicId = "t2", topicName = "Topic 2", examIds = listOf("e1"), totalRevisions = 1)
+        val revisions = listOf(
+            Revision(id = "r1_done", topicId = "t1", status = "Completed", lastRevisionDateMs = startOfToday - 86400000L * 5),
+            Revision(id = "r1_up", topicId = "t1", status = "Upcoming", nextRevisionDateMs = startOfToday + 86400000L * 2),
+            Revision(id = "r2_done", topicId = "t2", status = "Completed", lastRevisionDateMs = startOfToday - 86400000L * 5),
+            Revision(id = "r2_over", topicId = "t2", status = "Overdue", nextRevisionDateMs = startOfToday - 86400000L)
+        )
+
+        val metrics = analyticsService.calculateAnalyticsMetrics(
+            allTopics = listOf(topic1, topic2),
+            activeId = "e1",
+            logs = emptyList(),
+            profile = null,
+            timeFilter = "Overall",
+            revisions = revisions
+        )
+
+        assertEquals(50, metrics.retentionRate)
+        assertEquals(50, metrics.productivityScore)
+    }
+
+    @Test
+    fun testFocusInsightsComputedFromStudyLogs() {
+        val today = dayStringOffset(0)
+        val logs = listOf(
+            StudyLog(
+                id = "log_1",
+                dateString = today,
+                studyTimeMs = 90L * 60_000L, // 1h 30m
+                revisionTimeMs = 30L * 60_000L, // 30m
+                focusSessions = 3,
+                deepFocusTimeMs = 80L * 60_000L,
+                longestSessionMs = 50L * 60_000L,
+                totalDistractions = 4
+            )
+        )
+
+        val metrics = analyticsService.calculateAnalyticsMetrics(
+            allTopics = emptyList(),
+            activeId = "all",
+            logs = logs,
+            profile = null,
+            timeFilter = "Today",
+            revisions = emptyList()
+        )
+
+        assertEquals("2h 0m", metrics.totalStudyTimeStr)
+        assertEquals(3, metrics.focusSessions)
+        assertEquals("1h 20m", metrics.deepFocusTimeStr)
+        assertEquals("40 min", metrics.averageSessionStr)
+        assertEquals("0h 50m", metrics.longestSessionStr)
+        assertEquals(4, metrics.distractionCount)
+        assertEquals(1, metrics.daysCompleted)
+        assertEquals(1, metrics.currentStreak)
+        assertEquals(1, metrics.bestStreak)
+    }
+
+    @Test
+    fun testComputeStreaksFromLogsHandlesActiveBrokenAndBest() {
+        val logs = listOf(
+            StudyLog(id = "1", dateString = dayStringOffset(-10), studyTimeMs = 60_000L),
+            StudyLog(id = "2", dateString = dayStringOffset(-9), studyTimeMs = 60_000L),
+            StudyLog(id = "3", dateString = dayStringOffset(-8), studyTimeMs = 60_000L),
+            StudyLog(id = "4", dateString = dayStringOffset(-7), studyTimeMs = 60_000L),
+            StudyLog(id = "5", dateString = dayStringOffset(-2), studyTimeMs = 60_000L),
+            StudyLog(id = "6", dateString = dayStringOffset(-1), studyTimeMs = 60_000L),
+            // Duplicate date should not inflate streak
+            StudyLog(id = "7", dateString = dayStringOffset(-1), revisionTimeMs = 60_000L)
+        )
+
+        // Ending yesterday still counts as current streak = 2, best streak = 4
+        val (current, best) = AnalyticsService.computeStreaksFromLogs(logs)
+        assertEquals(2, current)
+        assertEquals(4, best)
+
+        // Old logs with gap before yesterday => current streak = 0, best streak = 3
+        val brokenLogs = listOf(
+            StudyLog(id = "a", dateString = dayStringOffset(-6), studyTimeMs = 60_000L),
+            StudyLog(id = "b", dateString = dayStringOffset(-5), studyTimeMs = 60_000L),
+            StudyLog(id = "c", dateString = dayStringOffset(-4), studyTimeMs = 60_000L)
+        )
+        val (brokenCurrent, brokenBest) = AnalyticsService.computeStreaksFromLogs(brokenLogs)
+        assertEquals(0, brokenCurrent)
+        assertEquals(3, brokenBest)
+    }
+
+    @Test
+    fun testMultiExamCommonSubjectAndTestScoreFiltering() {
+        val now = System.currentTimeMillis()
+        val commonSubject = com.example.data.Subject(
+            id = "sub_polity",
+            examId = "examA",
+            examIds = listOf("examA", "examB"),
+            name = "Polity"
+        )
+        val examBOnlySubject = com.example.data.Subject(
+            id = "sub_econ",
+            examId = "examB",
+            examIds = listOf("examB"),
+            name = "Economy"
+        )
+        val chapter = com.example.data.Chapter(
+            id = "ch_1",
+            subjectId = "sub_polity",
+            name = "Constitution",
+            totalStudyTimeMs = 45L * 60_000L
+        )
+        val topic = TopicWithSubjectAndChapter(
+            topicId = "t_polity",
+            topicName = "Preamble",
+            subjectId = "sub_polity",
+            chapterId = "ch_1",
+            examIds = listOf("examA", "examB"),
+            status = "Complete",
+            studyTimeMs = 15L * 60_000L
+        )
+        val tests = listOf(
+            com.example.data.SubjectTest(id = "t1", subjectId = "sub_polity", marksObtained = 80f, totalMarks = 100f, dateMs = now),
+            com.example.data.SubjectTest(id = "t2", subjectId = "sub_econ", marksObtained = 20f, totalMarks = 100f, dateMs = now),
+            com.example.data.SubjectTest(id = "t3", subjectId = "sub_polity", marksObtained = 40f, totalMarks = 100f, dateMs = now - 86400000L * 40)
+        )
+
+        val metricsExamB = analyticsService.calculateAnalyticsMetrics(
+            allTopics = listOf(topic),
+            activeId = "examB",
+            logs = emptyList(),
+            profile = null,
+            timeFilter = "Today",
+            revisions = emptyList(),
+            tests = tests,
+            allChapters = listOf(chapter),
+            allSubjects = listOf(commonSubject, examBOnlySubject)
+        )
+
+        val polityProgress = metricsExamB.subjectProgress.find { it.id == "sub_polity" }
+        assertTrue(polityProgress != null)
+        // 15m from topic + 45m from chapter = 60m real tracked time
+        assertEquals(60, polityProgress?.studyTimeMins)
+        // Today's tests for examB: t1 (80%) and t2 (20%) -> average 50%; t3 (40 days ago) excluded
+        assertEquals(50, metricsExamB.averageScore)
+
+        val metricsExamA = analyticsService.calculateAnalyticsMetrics(
+            allTopics = listOf(topic),
+            activeId = "examA",
+            logs = emptyList(),
+            profile = null,
+            timeFilter = "Today",
+            revisions = emptyList(),
+            tests = tests,
+            allChapters = listOf(chapter),
+            allSubjects = listOf(commonSubject, examBOnlySubject)
+        )
+        // Exam A only includes Polity (80%), NOT Economy (20%) and NOT old test t3
+        assertEquals(80, metricsExamA.averageScore)
+        assertTrue(metricsExamA.subjectProgress.none { it.id == "sub_econ" })
+    }
+
+    @Test
+    fun testCompletedTopicWithoutLoggedTimeDoesNotFabricateMinutes() {
+        val subject = com.example.data.Subject(id = "s1", examId = "e1", name = "History")
+        val topic = TopicWithSubjectAndChapter(
+            topicId = "t1",
+            topicName = "Ancient India",
+            subjectId = "s1",
+            examIds = listOf("e1"),
+            status = "Completed",
+            studyTimeMs = 0L,
+            revisionTimeMs = 0L
+        )
+        val metrics = analyticsService.calculateAnalyticsMetrics(
+            allTopics = listOf(topic),
+            activeId = "e1",
+            logs = emptyList(),
+            profile = null,
+            timeFilter = "Overall",
+            revisions = emptyList(),
+            allSubjects = listOf(subject)
+        )
+        val hist = metrics.subjectProgress.find { it.id == "s1" }
+        assertEquals(100, hist?.completionPercentage)
+        assertEquals(0, hist?.studyTimeMins)
+        assertEquals(100, metrics.overallCompletionPercentage)
+    }
+
+    private fun dayStringOffset(offsetDays: Int): String {
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.DAY_OF_YEAR, offsetDays)
+        val year = cal.get(Calendar.YEAR)
+        val month = cal.get(Calendar.MONTH) + 1
+        val day = cal.get(Calendar.DAY_OF_MONTH)
+        return "$year-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
+    }
 }

@@ -71,7 +71,8 @@ fun exportReport(context: Context, format: String, metrics: AnalyticsMetrics): F
             
             sb.append("\nSubject,Completion,Study Time Mins\n")
             metrics.subjectProgress.forEach {
-                sb.append("${it.name},${it.percentage}%,${it.studyTimeMins}%\n")
+                val safeName = "\"${it.name.replace("\"", "\"\"")}\""
+                sb.append("$safeName,${it.percentage},${it.studyTimeMins}\n")
             }
             
             file.writeText(sb.toString())

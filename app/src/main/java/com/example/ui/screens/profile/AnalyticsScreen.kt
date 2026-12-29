@@ -150,7 +150,7 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
                                     showDownloadMenu = false
                                     isGeneratingPdf = true
                                     coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                        val file = generateStudyProgressReportPdf(context, analyticsMetrics, profile)
+                                        val file = generateStudyProgressReportPdf(context, readinessMetrics, profile)
                                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                                             previewPdfFile = file
                                             isGeneratingPdf = false
@@ -164,7 +164,7 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
                                     showDownloadMenu = false
                                     isGeneratingPdf = true
                                     coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                        val file = exportReport(context, "csv", analyticsMetrics)
+                                        val file = exportReport(context, "csv", readinessMetrics)
                                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                                             if (file != null) {
                                                 shareReportFile(context, file, "text/csv")
@@ -200,8 +200,13 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
                     analyticsMetrics.totalRevisions > 0 ||
                     analyticsMetrics.focusSessions > 0 ||
                     analyticsMetrics.totalStudyTimeStr != "0h 0m" ||
+                    analyticsMetrics.recentSessions.isNotEmpty() ||
+                    analyticsMetrics.currentStreak > 0 ||
+                    analyticsMetrics.bestStreak > 0 ||
+                    analyticsMetrics.averageScore > 0 ||
                     (profile?.currentStreak ?: 0) > 0 ||
-                    analyticsMetrics.averageScore > 0
+                    (profile?.longestStreak ?: 0) > 0 ||
+                    (profile?.studyTimeMinutes ?: 0) > 0
 
             item {
                 if (!hasAnalyticsData) {
@@ -214,7 +219,7 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
             if (hasAnalyticsData) {
                 item { KeyStatsRow(analyticsMetrics) }
                 item { FocusInsightsCard(analyticsMetrics) }
-                item { DailyStudyHoursChart(analyticsMetrics) }
+                item { DailyStudyHoursChart(analyticsMetrics, timeFilter = timeFilter) }
                 item { SubjectTimeDonutChart(analyticsMetrics) }
                 item { StreaksCard(metrics = analyticsMetrics, isStreakSystemEnabled = globalConfig.isStreakSystemEnabled) }
                 item { RevisionStats(metrics = analyticsMetrics) }
@@ -255,15 +260,21 @@ fun AnalyticsScreen(viewModel: RevisionViewModel, navController: NavController) 
 
 @Composable
 fun SegmentedTimeFilters(selectedFilter: String, onFilterSelected: (String) -> Unit) {
-    val filters = listOf("Today", "Week", "Month", "Yearly")
+    val filters = listOf(
+        "Today" to "Today",
+        "Week" to "Week",
+        "Month" to "Month",
+        "Year" to "Yearly",
+        "All" to "Overall"
+    )
     // Map existing strings to standard UI labels
-    val mappedFilter = when(selectedFilter) {
+    val mappedFilter = when (selectedFilter) {
         "Today" -> "Today"
         "Week", "This Week" -> "Week"
         "Month", "This Month" -> "Month"
-        "Yearly", "This Year" -> "Yearly"
-        "Overall" -> "Yearly" // fallback
-        else -> if (selectedFilter.startsWith("Custom")) "Custom" else "Today"
+        "Yearly", "This Year", "Year" -> "Year"
+        "Overall", "All", "All Time" -> "All"
+        else -> if (selectedFilter.startsWith("Custom")) "Custom" else "All"
     }
 
     Row(
@@ -274,27 +285,28 @@ fun SegmentedTimeFilters(selectedFilter: String, onFilterSelected: (String) -> U
             .padding(4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        filters.forEach { filter ->
-            val isSelected = mappedFilter == filter
+        filters.forEach { (label, filterValue) ->
+            val isSelected = mappedFilter == label
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(20.dp))
                     .background(if (isSelected) Color.White else Color.Transparent)
-                    .clickable { onFilterSelected(filter) }
+                    .clickable { onFilterSelected(filterValue) }
                     .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = filter,
+                    text = label,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false,
                     color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
-    
 }
 
 @Composable
@@ -343,8 +355,11 @@ fun StudyRecommendationsCard(metrics: AnalyticsMetrics) {
         recommendations.add("Your distraction rate is high. Try a 25-minute Pomodoro session with Strict Mode.")
     }
     
-    val avgSessionTokens = metrics.averageSessionStr.split(" ")
-    val avgMins = avgSessionTokens.firstOrNull()?.toIntOrNull() ?: 0
+    val avgMins = remember(metrics.averageSessionStr) {
+        val hoursMatch = Regex("(\\d+)h").find(metrics.averageSessionStr)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+        val minsMatch = Regex("(\\d+)\\s*m").find(metrics.averageSessionStr)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+        (hoursMatch * 60) + minsMatch
+    }
     if (avgMins < 20 && metrics.focusSessions > 0) {
         recommendations.add("Increase your average session duration beyond $avgMins mins for deeper focus.")
     }
@@ -532,7 +547,12 @@ fun InsightItem(icon: ImageVector, title: String, value: String, iconColor: Colo
 }
 
 @Composable
-fun DailyStudyHoursChart(metrics: AnalyticsMetrics) {
+fun DailyStudyHoursChart(metrics: AnalyticsMetrics, timeFilter: String = "Overall") {
+    val chartTitle = if (timeFilter.startsWith("Custom:")) {
+        "Study Hours (Custom Range)"
+    } else {
+        "Study Hours (This Week)"
+    }
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -540,17 +560,24 @@ fun DailyStudyHoursChart(metrics: AnalyticsMetrics) {
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("Study Hours (This Week)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(chartTitle, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             Spacer(modifier = Modifier.height(24.dp))
-            
-            com.example.ui.components.VicoStudyTrendsChart(studyHoursPerDay = metrics.dailyHours)
+
+            com.example.ui.components.VicoStudyTrendsChart(
+                studyHoursPerDay = metrics.dailyHours,
+                dayLabels = metrics.weeklyActivity.map { it.day }
+            )
         }
     }
 }
 
 @Composable
 fun SubjectTimeDonutChart(metrics: AnalyticsMetrics) {
-    val subjects = metrics.subjectProgress.filter { it.studyTimeMins > 0 }
+    val subjects = remember(metrics.subjectProgress) {
+        metrics.subjectProgress
+            .filter { it.studyTimeMins > 0 }
+            .sortedByDescending { it.studyTimeMins }
+    }
     val totalMins = subjects.sumOf { it.studyTimeMins }
     
     var isAnimate by remember { mutableStateOf(false) }
@@ -717,7 +744,7 @@ fun ExamReadinessCard(metrics: AnalyticsMetrics) {
                     Canvas(modifier = Modifier.size(90.dp)) {
                         val strokeWidth = 16.dp.toPx()
                         drawArc(Color(0xFFFFE4E6), 0f, 360f, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
-                        drawArc(Color(0xFFB8422B), 270f, (metrics.readinessPercentage / 100f) * 360f, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
+                        drawArc(Color(0xFFB8422B), 270f, animatedProgress * 360f, false, style = Stroke(strokeWidth, cap = StrokeCap.Round))
                     }
                     Text("${metrics.readinessPercentage}%", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }

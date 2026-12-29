@@ -1164,7 +1164,7 @@ class RevisionViewModel(private val repository: RevisionRepository) : ViewModel(
         },
         currentUserProfile,
         analyticsTimeFilter,
-        combine(allRevisions, allChapters, allSubjects) { revisions, chapters, subjects ->
+        combine(repository.allRevisions, allChapters, allSubjects) { revisions, chapters, subjects ->
             Triple(revisions, chapters, subjects)
         },
         repository.recentRevisionHistory
@@ -1674,7 +1674,13 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
         manager.cancel(102)
     }
 
-    fun savePomodoroSession(status: String, durationMs: Long, isCompleted: Boolean, sessionType: String = currentSessionType.value) {
+    fun savePomodoroSession(
+        status: String,
+        durationMs: Long,
+        isCompleted: Boolean,
+        sessionType: String = currentSessionType.value,
+        recordUnlinkedStudyTime: Boolean = false
+    ) {
         val uid = repository.userId
         if (uid.isEmpty()) return
 
@@ -1702,11 +1708,13 @@ fun addTopic(chapterId: String, name: String, tags: List<String> = emptyList()) 
             
             if (sessionType != "Break" && durationMs > 0 && isCompleted && status == "Completed") {
                 val isKnownTopic = activeTopicId.isNotEmpty() && (try { repository.getTopicById(activeTopicId) != null } catch (e: Exception) { false })
+                val isRevision = (currentUserProfile.value?.focusSettings?.selectedStudyMode == "Revision Mode")
                 if (isKnownTopic) {
                     completeTopicTimerSessionSuspend(activeTopicId, durationMs)
                 } else if (activeChapterId.isNotEmpty()) {
-                    val isRevision = (currentUserProfile.value?.focusSettings?.selectedStudyMode == "Revision Mode")
                     repository.recordChapterStudySessionTransaction(activeChapterId, isRevision, durationMs, dateStr)
+                } else if (recordUnlinkedStudyTime) {
+                    repository.recordStudyTime(dateStr, isRevision, durationMs)
                 }
             }
 

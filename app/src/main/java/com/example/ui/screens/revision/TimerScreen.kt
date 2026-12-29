@@ -1090,7 +1090,7 @@ fun TimerScreen(
                                                 viewModel.awardCoins(earnedBaseCoins, "Study Session (${mins} mins)", sessionId)
                                             }
                                         } else {
-                                            viewModel.savePomodoroSession("Completed", actualElapsedMs, true, "Focus")
+                                            viewModel.savePomodoroSession("Completed", actualElapsedMs, true, "Focus", recordUnlinkedStudyTime = true)
                                             viewModel.resetTimer()
                                         }
                                         onSessionComplete(mins, 1, earnedBaseCoins)

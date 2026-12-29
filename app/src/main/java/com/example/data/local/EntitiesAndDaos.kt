@@ -367,6 +367,9 @@ interface StudyLogDao {
     @Query("SELECT * FROM study_logs WHERE userId = :userId")
     fun getStudyLogs(userId: String = "offline_user"): Flow<List<StudyLogEntity>>
 
+    @Query("SELECT * FROM study_logs WHERE userId = :userId")
+    suspend fun getStudyLogsList(userId: String = "offline_user"): List<StudyLogEntity>
+
     @Query("SELECT * FROM study_logs WHERE userId = :userId AND dateString = :dateStr LIMIT 1")
     suspend fun getStudyLogForDate(userId: String = "offline_user", dateStr: String): StudyLogEntity?
 
@@ -406,7 +409,7 @@ interface ExamDao {
 
 @Dao
 interface RevisionHistoryDao {
-    @Query("SELECT * FROM revision_history WHERE userId = :userId ORDER BY completedDateMs DESC LIMIT 20")
+    @Query("SELECT * FROM revision_history WHERE userId = :userId ORDER BY completedDateMs DESC")
     fun getHistory(userId: String = "offline_user"): Flow<List<RevisionHistoryEntity>>
 
     @Query("SELECT * FROM revision_history WHERE topicId = :topicId ORDER BY completedDateMs DESC")

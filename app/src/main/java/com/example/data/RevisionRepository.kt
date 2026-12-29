@@ -2012,7 +2012,7 @@ open class RevisionRepository {
             }
 
             val finalTopic = finalTopicResult ?: return
-            recordStudyTime(dateRaw, !isFirstStudyResult, durationMs)
+            recordStudyTime(dateRaw, !isFirstStudyResult, durationMs, updateProfileStudyTime = false)
 
             try {
                 val context = com.example.MyApplication.instance.applicationContext
@@ -2873,8 +2873,15 @@ open class RevisionRepository {
         awaitClose { listener.remove() }
     }
 
-    open suspend fun recordStudyTime(dateRaw: String, isRevision: Boolean, durationMs: Long) {
+    open suspend fun recordStudyTime(
+        dateRaw: String,
+        isRevision: Boolean,
+        durationMs: Long,
+        updateProfileStudyTime: Boolean = true
+    ) {
         if (userId.isEmpty()) return
+        val deepFocusThresholdMs = 25L * 60_000L
+        val deepFocusDelta = if (durationMs >= deepFocusThresholdMs) durationMs else 0L
         val rDb = roomDb
         if (rDb != null) {
             val localUser = userId.ifEmpty { "offline_user" }
@@ -2887,22 +2894,48 @@ open class RevisionRepository {
                     dateString = dateRaw,
                     studyTimeMs = if (!isRevision) durationMs else 0L,
                     revisionTimeMs = if (isRevision) durationMs else 0L,
-                    focusSessions = 1
+                    focusSessions = 1,
+                    deepFocusTimeMs = deepFocusDelta,
+                    longestSessionMs = durationMs.coerceAtLeast(0L)
                 )
             } else {
                 if (isRevision) {
                     existing.copy(
                         revisionTimeMs = existing.revisionTimeMs + durationMs,
-                        focusSessions = existing.focusSessions + 1
+                        focusSessions = existing.focusSessions + 1,
+                        deepFocusTimeMs = existing.deepFocusTimeMs + deepFocusDelta,
+                        longestSessionMs = maxOf(existing.longestSessionMs, durationMs)
                     )
                 } else {
                     existing.copy(
                         studyTimeMs = existing.studyTimeMs + durationMs,
-                        focusSessions = existing.focusSessions + 1
+                        focusSessions = existing.focusSessions + 1,
+                        deepFocusTimeMs = existing.deepFocusTimeMs + deepFocusDelta,
+                        longestSessionMs = maxOf(existing.longestSessionMs, durationMs)
                     )
                 }
             }
             rDb.studyLogDao().insert(updated.toEntity())
+
+            // Keep offline UserProfile studyTimeMinutes, lastActiveTimeMs, and streaks accurate
+            try {
+                val allLogs = rDb.studyLogDao().getStudyLogsList(localUser).map { it.toDomain() }
+                val (computedCurrent, computedBest) = com.example.services.AnalyticsService.computeStreaksFromLogs(allLogs)
+                val existingProfile = rDb.userProfileDao().getProfileSync(localUser)?.toDomain()
+                    ?: UserProfile(id = localUser, name = "Student", email = "user@mobile.local")
+                val addMins = if (updateProfileStudyTime && durationMs > 0L) {
+                    kotlin.math.ceil(durationMs / 60000.0).toInt()
+                } else 0
+                val updatedProfile = existingProfile.copy(
+                    studyTimeMinutes = existingProfile.studyTimeMinutes + addMins,
+                    currentStreak = computedCurrent,
+                    longestStreak = maxOf(existingProfile.longestStreak, computedBest, computedCurrent),
+                    lastActiveTimeMs = System.currentTimeMillis()
+                )
+                rDb.userProfileDao().insert(updatedProfile.toEntity())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
             return
         }
         try {
@@ -2920,7 +2953,9 @@ open class RevisionRepository {
                     dateString = dateRaw,
                     studyTimeMs = if (!isRevision) durationMs else 0L,
                     revisionTimeMs = if (isRevision) durationMs else 0L,
-                    focusSessions = 1
+                    focusSessions = 1,
+                    deepFocusTimeMs = deepFocusDelta,
+                    longestSessionMs = durationMs.coerceAtLeast(0L)
                 )
                 ref.set(log).await()
             } else {
@@ -2929,12 +2964,16 @@ open class RevisionRepository {
                 val updatedLog = if (isRevision) {
                     log.copy(
                         revisionTimeMs = log.revisionTimeMs + durationMs,
-                        focusSessions = log.focusSessions + 1
+                        focusSessions = log.focusSessions + 1,
+                        deepFocusTimeMs = log.deepFocusTimeMs + deepFocusDelta,
+                        longestSessionMs = maxOf(log.longestSessionMs, durationMs)
                     )
                 } else {
                     log.copy(
                         studyTimeMs = log.studyTimeMs + durationMs,
-                        focusSessions = log.focusSessions + 1
+                        focusSessions = log.focusSessions + 1,
+                        deepFocusTimeMs = log.deepFocusTimeMs + deepFocusDelta,
+                        longestSessionMs = maxOf(log.longestSessionMs, durationMs)
                     )
                 }
                 db.collection("study_logs").document(log.id).set(updatedLog).await()

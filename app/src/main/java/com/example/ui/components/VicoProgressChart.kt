@@ -21,18 +21,24 @@ import com.patrykandpatrick.vico.core.axis.AxisPosition
 import com.patrykandpatrick.vico.core.axis.formatter.AxisValueFormatter
 
 @Composable
-fun VicoStudyTrendsChart(studyHoursPerDay: List<Float>) {
-    val chartEntryModelProducer = remember(studyHoursPerDay) {
-        val entries = studyHoursPerDay.mapIndexed { index, value ->
-            FloatEntry(x = index.toFloat(), y = value)
+fun VicoStudyTrendsChart(
+    studyHoursPerDay: List<Float>,
+    dayLabels: List<String> = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+) {
+    val safeHours = if (studyHoursPerDay.isEmpty()) listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f) else studyHoursPerDay
+    val chartEntryModelProducer = remember(safeHours) {
+        val entries = safeHours.mapIndexed { index, value ->
+            FloatEntry(x = index.toFloat(), y = value.coerceAtLeast(0f))
         }
         ChartEntryModelProducer(entries)
     }
 
-    val daysOfWeek = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    val bottomAxisFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> { value, _ ->
-        val idx = ((value.toInt() % 7) + 7) % 7
-        daysOfWeek.getOrElse(idx) { "" }
+    val safeLabels = if (dayLabels.isNotEmpty()) dayLabels else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    val bottomAxisFormatter = remember(safeLabels) {
+        AxisValueFormatter<AxisPosition.Horizontal.Bottom> { value, _ ->
+            val idx = value.toInt()
+            safeLabels.getOrElse(idx) { "" }
+        }
     }
 
     Chart(
