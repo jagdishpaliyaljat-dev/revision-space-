@@ -539,7 +539,7 @@ fun CoinsAndRewardsTab(viewModel: RevisionViewModel) {
     var showRejectDialog by remember { mutableStateOf<com.example.data.WithdrawalRequest?>(null) }
     var rejectReasonText by remember { mutableStateOf("") }
 
-    val currentAdminEmail = FirebaseAuth.getInstance().currentUser?.email ?: "admin@revisionspace.com"
+    val currentAdminEmail = FirebaseAuth.getInstance().currentUser?.email ?: ""
     val currentAdminId = FirebaseAuth.getInstance().currentUser?.uid ?: "admin_uid"
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1327,7 +1327,7 @@ fun NotificationsTab(viewModel: RevisionViewModel) {
     val broadcastList by viewModel.broadcastAnalytics.collectAsStateWithLifecycle()
     val notificationLogs = adminLogs.filter { it.action == "Broadcast Notification" }
     
-    val adminEmail = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: "admin@revisionspace.com"
+    val adminEmail = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email ?: ""
     
     val totalSentCount = broadcastList.sumOf { it.targetCount }
     val totalDeliveredCount = broadcastList.sumOf { it.deliveredCount }

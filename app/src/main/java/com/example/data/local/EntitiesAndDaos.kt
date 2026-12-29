@@ -147,9 +147,9 @@ data class StudyLogEntity(
 @Entity(tableName = "user_profiles", indices = [Index(value = ["id"])])
 data class UserProfileEntity(
     @PrimaryKey val id: String = "offline_user",
-    val name: String = "Student",
+    val name: String = "",
     val bio: String = "",
-    val email: String = "user@mobile.local",
+    val email: String = "",
     val phoneNumber: String = "",
     val createdAtMs: Long = System.currentTimeMillis(),
     val lastActiveTimeMs: Long = System.currentTimeMillis(),

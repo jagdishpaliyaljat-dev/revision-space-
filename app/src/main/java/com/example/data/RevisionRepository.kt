@@ -65,10 +65,10 @@ open class RevisionRepository {
         val rDb = roomDb
         if (rDb != null) {
             emitAll(rDb.userProfileDao().getProfile("offline_user").map { entity ->
-                entity?.toDomain() ?: UserProfile(id = "offline_user", name = "Student", email = "user@mobile.local")
+                entity?.toDomain() ?: UserProfile(id = "offline_user")
             })
         } else {
-            emit(UserProfile(id = "offline_user", name = "Student", email = "user@mobile.local"))
+            emit(UserProfile(id = "offline_user"))
         }
     }
 
@@ -2922,7 +2922,7 @@ open class RevisionRepository {
                 val allLogs = rDb.studyLogDao().getStudyLogsList(localUser).map { it.toDomain() }
                 val (computedCurrent, computedBest) = com.example.services.AnalyticsService.computeStreaksFromLogs(allLogs)
                 val existingProfile = rDb.userProfileDao().getProfileSync(localUser)?.toDomain()
-                    ?: UserProfile(id = localUser, name = "Student", email = "user@mobile.local")
+                    ?: UserProfile(id = localUser)
                 val addMins = if (updateProfileStudyTime && durationMs > 0L) {
                     kotlin.math.ceil(durationMs / 60000.0).toInt()
                 } else 0
@@ -3965,7 +3965,7 @@ open class RevisionRepository {
                 val guestEmail = "guest_${userId.take(6)}@revisionspace.app"
                 val profile = UserProfile(
                     id = userId,
-                    name = "Guest Student",
+                    name = "",
                     email = guestEmail,
                     referralCode = generateReferralCodeForEmail(guestEmail),
                     createdAtMs = System.currentTimeMillis()
@@ -4011,7 +4011,7 @@ open class RevisionRepository {
                 if (userId.isNotEmpty()) {
                     val profile = UserProfile(
                         id = userId,
-                        name = "Guest Student",
+                        name = "",
                         email = guestEmail,
                         referralCode = generateReferralCodeForEmail(guestEmail),
                         createdAtMs = System.currentTimeMillis()
@@ -4050,9 +4050,9 @@ open class RevisionRepository {
         if (!doc.exists()) {
             val profile = UserProfile(
                 id = userId,
-                name = "Offline Student",
-                email = "offline@revisionspace.app",
-                referralCode = generateReferralCodeForEmail("offline@revisionspace.app"),
+                name = "",
+                email = "",
+                referralCode = "",
                 createdAtMs = System.currentTimeMillis()
             )
             try {

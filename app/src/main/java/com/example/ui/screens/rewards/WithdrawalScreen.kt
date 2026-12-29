@@ -235,7 +235,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             OutlinedTextField(
                                 value = upiId,
                                 onValueChange = { upiId = it.trim() },
-                                placeholder = { Text("e.g. mobile@ybl") },
+                                placeholder = { Text("Enter UPI ID") },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -251,7 +251,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             OutlinedTextField(
                                 value = bankAccountName,
                                 onValueChange = { bankAccountName = it },
-                                placeholder = { Text("John Doe") },
+                                placeholder = { Text("Enter account holder name") },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -268,7 +268,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             OutlinedTextField(
                                 value = bankAccountNumber,
                                 onValueChange = { bankAccountNumber = it.trim() },
-                                placeholder = { Text("123456789012") },
+                                placeholder = { Text("Enter account number") },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -286,7 +286,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             OutlinedTextField(
                                 value = bankIfscCode,
                                 onValueChange = { bankIfscCode = it.uppercase().trim() },
-                                placeholder = { Text("SBIN0001234") },
+                                placeholder = { Text("Enter IFSC code") },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -309,7 +309,7 @@ fun WithdrawalScreen(viewModel: RevisionViewModel, navController: NavController)
                             OutlinedTextField(
                                 value = coinAmountText,
                                 onValueChange = { coinAmountText = it.filter { char -> char.isDigit() } },
-                                placeholder = { Text("e.g. 100000") },
+                                placeholder = { Text("Enter coins to withdraw") },
                                 modifier = Modifier.weight(1f),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

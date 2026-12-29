@@ -86,12 +86,7 @@ fun StreakDetailsScreen(viewModel: RevisionViewModel, navController: NavControll
             val revisionTimeMs = log?.revisionTimeMs ?: 0L
             val totalTimeMs = studyTimeMs + revisionTimeMs
             
-            val status = when {
-                totalTimeMs > 0L -> "STUDIED"
-                // Categorize some empty days as MISSED and some as NO_ACTIVITY for display variation
-                (dateCal.get(Calendar.DAY_OF_WEEK) in listOf(Calendar.TUESDAY, Calendar.THURSDAY)) && dateCal.timeInMillis < System.currentTimeMillis() - 86400000L -> "MISSED"
-                else -> "NO_ACTIVITY"
-            }
+            val status = if (totalTimeMs > 0L) "STUDIED" else "NO_ACTIVITY"
             
             list.add(
                 StreakDayInfo(
