@@ -68,7 +68,8 @@ class AnalyticsService {
                 } else {
                     topic.nextRevisionDateMs
                 }
-                val isCompleted = (rev.status == "Completed" || rev.status == "Complete" || topic.status == "Completed" || topic.status == "Complete") && effectiveNextDate <= 0L
+                val isRevCompleted = rev.status == "Completed" || rev.status == "Complete"
+                val isCompleted = isRevCompleted || ((topic.status == "Completed" || topic.status == "Complete") && effectiveNextDate <= 0L)
                 val calculatedStatus = if (isCompleted) {
                     "Completed"
                 } else if (effectiveNextDate <= 0L) {
